@@ -214,16 +214,17 @@ function loadTikNationAccountSdk(index = 0) {
     initializeSupabase();
     return Promise.resolve(!!supabase);
   }
-  // Load the actual browser UMD file directly, avoiding package-root redirects.
+  // Prefer the version-pinned, same-origin browser bundle. CDNs remain fallback only.
   const sources = [
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
-    "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+    "./vendor/supabase.js",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",
+    "https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
   ];
   if (index >= sources.length) {
     const message = $("#auth-message");
     if (message) message.textContent = "The account library could not load. Check your connection and refresh TikNation.";
-    accountSdkFailure = "TikNation could not load its account library from either supported CDN. The page itself loaded, but the account library did not.";
-    console.error("TikNation: both account-library CDNs failed.");
+    accountSdkFailure = "TikNation could not load its account library from the local copy or either backup CDN. The page itself loaded, but the account library did not.";
+    console.error("TikNation: local and backup account-library sources failed.");
     return Promise.resolve(false);
   }
   return new Promise(resolve => {
