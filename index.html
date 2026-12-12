@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8ef">
+  <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+  <title>TikNation — Create. Connect. Belong.</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="TikNation home"><span class="brand-mark">t</span><span>Tik<span>Nation</span></span></a>
+      <div class="top-actions"><button class="icon-button" id="search-toggle" aria-label="Search">⌕</button><button class="avatar avatar-small" id="profile-open" aria-label="Open profile">M</button></div>
+    </header>
+    <div class="search-panel hidden" id="search-panel"><input id="search-input" type="search" placeholder="Search creators, videos, communities…" aria-label="Search TikNation"><button id="search-close">✕</button></div>
+    <main id="main-content">
+      <section class="page active" id="page-home">
+        <div class="welcome-row"><div><p class="eyebrow">YOUR CREATIVE UNIVERSE</p><h1>Make some <span>noise.</span></h1><p class="subcopy">A place for the things only you can create.</p></div><div class="sparkle">✦</div></div>
+        <div class="hero-card"><div class="hero-art"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="hero-star">✦</span><span class="hero-note">YOUR NEXT<br>BIG THING<br>STARTS HERE.</span></div><div class="hero-copy"><div><span class="pill pill-coral">MADE FOR CREATORS</span><h2>Your world.<br>Your people.</h2><p>Share a moment, find your community, or go live when you're ready.</p></div><button class="primary-button" data-go="create">Create something <span>↗</span></button></div></div>
+        <div class="section-heading"><div><p class="eyebrow">HAPPENING NOW</p><h2>Live Worlds</h2></div><button class="text-button" data-go="live">See all ↗</button></div>
+        <div class="live-strip" id="home-live"></div>
+        <div class="section-heading"><div><p class="eyebrow">FRESH FROM THE NATION</p><h2>For you</h2></div><button class="text-button" data-go="discover">Explore ↗</button></div>
+        <div class="feed" id="home-feed"></div>
+      </section>
+      <section class="page" id="page-discover"><div class="page-intro"><p class="eyebrow">FIND YOUR NEXT FAVORITE</p><h1>Explore <span>more.</span></h1><p class="subcopy">New voices, fresh ideas, and communities to call your own.</p></div><div class="category-row"><button class="chip selected">Trending</button><button class="chip">Art & design</button><button class="chip">Gaming</button><button class="chip">Music</button><button class="chip">Comedy</button></div><div class="feed" id="discover-feed"></div></section>
+      <section class="page" id="page-live"><div class="page-intro"><p class="eyebrow">THE MOMENT IS YOURS</p><h1>Live <span>Worlds.</span></h1><p class="subcopy">Drop into conversations, performances, and shared experiences.</p></div><div class="notice"><span>✦</span><div><strong>Live streaming is in preview</strong><p>Explore the stage. Broadcasting will open to approved creators as the platform grows.</p></div></div><div class="live-grid" id="live-grid"></div></section>
+      <section class="page" id="page-create"><div class="page-intro"><p class="eyebrow">MAKE IT YOURS</p><h1>What will you <span>create?</span></h1><p class="subcopy">Every great thing starts with sharing it.</p></div><div class="create-options"><button class="create-option" id="new-post"><span class="option-icon peach">✎</span><span><strong>Share a post</strong><small>A thought, photo, or moment.</small></span><b>↗</b></button><button class="create-option" id="new-video"><span class="option-icon lavender">▶</span><span><strong>Upload a video</strong><small>Show the Nation what you've made.</small></span><b>↗</b></button><button class="create-option" id="start-live"><span class="option-icon mint">◉</span><span><strong>Go live</strong><small>For approved creators, coming soon.</small></span><b>↗</b></button></div><div class="creator-tip"><span>✦ CREATOR NOTE</span><p>Be original. Be kind. Make a space where others feel welcome to create, too.</p></div></section>
+      <section class="page" id="page-community"><div class="page-intro"><p class="eyebrow">BETTER TOGETHER</p><h1>Find your <span>people.</span></h1><p class="subcopy">Communities built around the things you love.</p></div><div class="community-list" id="community-list"></div><div class="community-footer"><strong>Good things grow together.</strong><p>Find your people. Share what you love. Make room for others.</p></div></section>
+      <section class="page" id="page-profile"><div class="profile-banner"></div><div class="profile-head"><div class="avatar avatar-large">M</div><div><h2>MattOnLive <span class="verified">✓</span></h2><p>@MattOnLive · Creator</p></div><button class="outline-button" id="edit-profile">Edit profile</button></div><p class="profile-bio">Making things, meeting people, and creating the impossible. ✨</p><div class="stats"><div><strong>5</strong><span>Creations</span></div><div><strong>1</strong><span>Followers</span></div><div><strong>1</strong><span>Following</span></div><div><strong>200</strong><span>Test coins</span></div></div><div class="profile-tabs"><button class="selected">Creations</button><button>About</button></div><div class="empty-state"><span>✦</span><h3>Your creative space</h3><p>Your published creations will appear here.</p></div></section>
+    </main>
+    <nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-page="home"><span>⌂</span><small>Home</small></button><button class="nav-item" data-page="discover"><span>⌕</span><small>Discover</small></button><button class="nav-create" data-page="create" aria-label="Create"><span>＋</span></button><button class="nav-item" data-page="live"><span class="live-nav-icon">◉</span><small>Live</small></button><button class="nav-item" data-page="community"><span>♡</span><small>Community</small></button></nav>
+  </div>
+  <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
