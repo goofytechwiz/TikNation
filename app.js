@@ -155,6 +155,7 @@ $("#auth-open").addEventListener("click", openAuthDialog);
 $("#auth-close").addEventListener("click", () => $("#auth-dialog").close());
 $("#auth-switch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("#auth-form").addEventListener("submit", async event => {
+  event.__tiknationAuthHandled = true;
   event.preventDefault();
   if (!supabase) {
     $("#auth-message").textContent = "Connecting to the account service…";
