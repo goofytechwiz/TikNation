@@ -33,6 +33,17 @@
     if(button.classList.contains("chip")){event.preventDefault();event.stopImmediatePropagation();$$(".chip").forEach(c=>c.classList.toggle("selected",c===button));toast("Showing "+button.textContent.trim()+" picks");return;}
     if(button.matches("[data-join]")){event.preventDefault();event.stopImmediatePropagation();const joined=button.textContent.trim()!=="Joined ✓";button.textContent=joined?"Joined ✓":"Join +";button.style.background=joined?"#e5f5eb":"white";button.style.borderColor=joined?"#c6e8d3":"#ffd0c6";toast(joined?"Added to your communities.":"Left the community.");}
   }, true);
+  document.addEventListener("submit", event=>{
+    if(event.target?.id!=="auth-form") return;
+    // Prevent a native form navigation if the application submit handler failed to attach.
+    event.preventDefault();
+    queueMicrotask(()=>{
+      if(event.__tiknationAuthHandled) return;
+      const message=$("#auth-message");
+      if(message){message.textContent="TikNation's sign-in code did not start correctly. Please refresh the page and try again.";message.classList.add("error");}
+      console.error("TikNation: auth form submitted without the application handler.");
+    });
+  }, true);
   document.addEventListener("input", event=>{
     if(event.target.id==="search-input"){const q=event.target.value.toLowerCase().trim();const cards=$$("#discover-feed .post-card");cards.forEach(card=>card.hidden=!!q&&!card.textContent.toLowerCase().includes(q));}
     if(event.target.id==="post-text"){const count=$("#char-count");if(count)count.textContent=event.target.value.length+" / 500";}
