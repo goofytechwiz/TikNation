@@ -45,15 +45,19 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.a
 
 /* TikNation account and database connection */
 let supabase = null;
+let accountSdkFailure = "";
 function initializeSupabase() {
-  if (supabase) return;
+  if (supabase) return true;
   if (!window.TIKNATION_SUPABASE_URL || !window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) {
-    console.error("TikNation: Supabase project URL or publishable key is missing.");
-    const message = $("#auth-message");
-    if (message) message.textContent = "TikNation's account settings could not load. Please try again shortly.";
-    return;
+    accountSdkFailure = "TikNation's account configuration did not load. Please refresh and try again.";
+    console.error("TikNation: account configuration is missing.");
+    return false;
   }
-  if (!window.supabase || !window.supabase.createClient) return;
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    accountSdkFailure = "TikNation loaded the page, but its account library did not initialize.";
+    console.error("TikNation: Supabase browser library did not expose createClient.");
+    return false;
+  }
   try {
     supabase = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY);
     supabase.auth.onAuthStateChange((_event, session) => {
@@ -62,9 +66,13 @@ function initializeSupabase() {
       updateAccountUI();
     });
     refreshSession();
+    accountSdkFailure = "";
+    return true;
   } catch (error) {
+    accountSdkFailure = "TikNation found its account library, but could not initialize the account client (" + (error?.name || "initialization error") + ").";
     console.error("TikNation account service could not initialize:", error);
     toast("Account features are temporarily unavailable. You can still explore TikNation.");
+    return false;
   }
 }
 let currentUser = null;
@@ -153,7 +161,7 @@ $("#auth-form").addEventListener("submit", async event => {
     await accountSdkReady;
   }
   if (!supabase) {
-    $("#auth-message").textContent = "TikNation could not connect to its account service. Check your connection and try refreshing the page.";
+    $("#auth-message").textContent = accountSdkFailure || "TikNation could not initialize its account service. Please refresh and try again.";
     return;
   }
   const email = $("#auth-email").value.trim();
@@ -214,6 +222,7 @@ function loadTikNationAccountSdk(index = 0) {
   if (index >= sources.length) {
     const message = $("#auth-message");
     if (message) message.textContent = "The account library could not load. Check your connection and refresh TikNation.";
+    accountSdkFailure = "TikNation could not load its account library from either supported CDN. The page itself loaded, but the account library did not.";
     console.error("TikNation: both account-library CDNs failed.");
     return Promise.resolve(false);
   }
@@ -222,15 +231,17 @@ function loadTikNationAccountSdk(index = 0) {
     script.src = sources[index];
     script.async = true;
     script.onload = () => {
-      if (window.supabase && window.supabase.createClient) {
-        initializeSupabase();
-        resolve(!!supabase);
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        const initialized = initializeSupabase();
+        resolve(!!initialized && !!supabase);
       } else {
+        accountSdkFailure = "The account library downloaded, but did not expose the expected browser client. Trying the backup source…";
         script.remove();
         resolve(loadTikNationAccountSdk(index + 1));
       }
     };
     script.onerror = () => {
+      accountSdkFailure = "TikNation could not download its account library. Trying the backup source…";
       script.remove();
       resolve(loadTikNationAccountSdk(index + 1));
     };
