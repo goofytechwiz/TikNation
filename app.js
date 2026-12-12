@@ -198,9 +198,10 @@ function loadTikNationAccountSdk(index = 0) {
     initializeSupabase();
     return;
   }
+  // Supabase documents the package-root CDN URLs as its browser UMD build.
   const sources = [
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
-    "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://unpkg.com/@supabase/supabase-js@2"
   ];
   if (index >= sources.length) {
     const message = $("#auth-message");
