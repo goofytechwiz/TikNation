@@ -1,0 +1,10 @@
+{
+  "name": "TikNation",
+  "short_name": "TikNation",
+  "description": "Create. Connect. Belong.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffaf3",
+  "theme_color": "#fff8ef",
+  "icons": []
+}
