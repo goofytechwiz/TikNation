@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v2";
+const CACHE = "tiknation-shell-v3";
 const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
 
 self.addEventListener("install", event => {
@@ -22,10 +22,16 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  const isAppScript = url.origin === self.location.origin &&
-    (url.pathname.endsWith("/app.js") || url.pathname.endsWith("/supabase-config.js"));
+  if (url.origin !== self.location.origin) return;
 
-  if (isAppScript) {
+  const isHtml = request.mode === "navigate" ||
+    url.pathname.endsWith("/index.html") ||
+    url.pathname === "/TikNation/" ||
+    url.pathname === "/TikNation";
+  const isAppScript = url.pathname.endsWith("/app.js") ||
+    url.pathname.endsWith("/supabase-config.js");
+
+  if (isHtml || isAppScript) {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then(response => {
@@ -35,12 +41,10 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }
-
-  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
     caches.match(request).then(cached => {
