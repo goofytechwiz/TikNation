@@ -175,12 +175,8 @@ $("#sign-out").addEventListener("click", async () => {
 if (supabase) {
   supabase.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
-    if (!currentUser) { currentProfile = null; updateAccountUI(); return; }
-    Promise.resolve().then(async () => {
-      try { await loadOrCreateProfile(currentUser); }
-      catch (error) { console.warn("Profile setup:", error.message); }
-      await loadRemotePosts();
-    });
+    if (!currentUser) currentProfile = null;
+    updateAccountUI();
   });
   refreshSession();
 } else {
