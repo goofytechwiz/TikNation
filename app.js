@@ -46,7 +46,14 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.a
 /* TikNation account and database connection */
 let supabase = null;
 function initializeSupabase() {
-  if (supabase || !window.supabase || !window.supabase.createClient || !window.TIKNATION_SUPABASE_URL || !window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) return;
+  if (supabase) return;
+  if (!window.TIKNATION_SUPABASE_URL || !window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) {
+    console.error("TikNation: Supabase project URL or publishable key is missing.");
+    const message = $("#auth-message");
+    if (message) message.textContent = "TikNation's account settings could not load. Please try again shortly.";
+    return;
+  }
+  if (!window.supabase || !window.supabase.createClient) return;
   try {
     supabase = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY);
     supabase.auth.onAuthStateChange((_event, session) => {
@@ -186,6 +193,29 @@ $("#sign-out").addEventListener("click", async () => {
   if (result.error) { toast(result.error.message); return; }
   currentUser = null; currentProfile = null; updateAccountUI(); toast("You've signed out.");
 });
-window.addEventListener("tiknation-supabase-ready", initializeSupabase);
-if (window.supabase && window.supabase.createClient) initializeSupabase();
-else console.info("TikNation core loaded; account service is connecting separately.");
+function loadTikNationAccountSdk(index = 0) {
+  if (window.supabase && window.supabase.createClient) {
+    initializeSupabase();
+    return;
+  }
+  const sources = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://unpkg.com/@supabase/supabase-js@2"
+  ];
+  if (index >= sources.length) {
+    const message = $("#auth-message");
+    if (message) message.textContent = "The account library could not load. Check your connection and refresh TikNation.";
+    console.error("TikNation: both account-library CDNs failed.");
+    return;
+  }
+  const script = document.createElement("script");
+  script.src = sources[index];
+  script.async = true;
+  script.onload = () => {
+    if (window.supabase && window.supabase.createClient) initializeSupabase();
+    else { script.remove(); loadTikNationAccountSdk(index + 1); }
+  };
+  script.onerror = () => { script.remove(); loadTikNationAccountSdk(index + 1); };
+  document.head.appendChild(script);
+}
+loadTikNationAccountSdk();
