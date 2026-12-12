@@ -44,8 +44,22 @@ renderPosts();renderLive();renderCommunities();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* TikNation account and database connection */
-const supabaseReady = Boolean(window.supabase && window.supabase.createClient && window.TIKNATION_SUPABASE_URL && window.TIKNATION_SUPABASE_PUBLISHABLE_KEY);
-const supabase = supabaseReady ? window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) : null;
+let supabase = null;
+function initializeSupabase() {
+  if (supabase || !window.supabase || !window.supabase.createClient || !window.TIKNATION_SUPABASE_URL || !window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) return;
+  try {
+    supabase = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY);
+    supabase.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      if (!currentUser) currentProfile = null;
+      updateAccountUI();
+    });
+    refreshSession();
+  } catch (error) {
+    console.error("TikNation account service could not initialize:", error);
+    toast("Account features are temporarily unavailable. You can still explore TikNation.");
+  }
+}
 let currentUser = null;
 let currentProfile = null;
 let authMode = "signin";
@@ -172,14 +186,6 @@ $("#sign-out").addEventListener("click", async () => {
   if (result.error) { toast(result.error.message); return; }
   currentUser = null; currentProfile = null; updateAccountUI(); toast("You've signed out.");
 });
-if (supabase) {
-  supabase.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
-    if (!currentUser) currentProfile = null;
-    updateAccountUI();
-  });
-  refreshSession();
-} else {
-  $("#auth-open").addEventListener("click", () => toast("Account setup is temporarily unavailable."));
-  console.warn("TikNation Supabase configuration is missing.");
-}
+window.addEventListener("tiknation-supabase-ready", initializeSupabase);
+if (window.supabase && window.supabase.createClient) initializeSupabase();
+else console.info("TikNation core loaded; account service is connecting separately.");
