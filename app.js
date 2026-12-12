@@ -199,8 +199,8 @@ function loadTikNationAccountSdk(index = 0) {
     return;
   }
   const sources = [
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-    "https://unpkg.com/@supabase/supabase-js@2"
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js",
+    "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
   ];
   if (index >= sources.length) {
     const message = $("#auth-message");
