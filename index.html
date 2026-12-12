@@ -62,6 +62,23 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./app.js"></script>
-  <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.dispatchEvent(new Event('tiknation-supabase-ready'))"></script>
+  <script>
+    (function loadTikNationAccountSdk(index) {
+      const sources = ["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "https://unpkg.com/@supabase/supabase-js@2"];
+      if (window.supabase && window.supabase.createClient) { window.dispatchEvent(new Event("tiknation-supabase-ready")); return; }
+      if (index >= sources.length) {
+        const message = document.getElementById("auth-message");
+        if (message) message.textContent = "The account library could not load. Check your connection and try again.";
+        console.error("TikNation: both account-library CDNs failed."); return;
+      }
+      const script = document.createElement("script"); script.src = sources[index]; script.async = true;
+      script.onload = function () {
+        if (window.supabase && window.supabase.createClient) window.dispatchEvent(new Event("tiknation-supabase-ready"));
+        else { script.remove(); loadTikNationAccountSdk(index + 1); }
+      };
+      script.onerror = function () { script.remove(); loadTikNationAccountSdk(index + 1); };
+      document.head.appendChild(script);
+    })(0);
+  </script>
 </body>
 </html>
