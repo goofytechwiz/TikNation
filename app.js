@@ -133,7 +133,7 @@ async function loadRemotePosts() {
   if (result.data && result.data.length) { posts = result.data.map(mapRemotePost).concat(samples); renderPosts(); }
 }
 async function refreshSession() {
-  if (!supabase) { $("#auth-open").disabled = true; $("#auth-open").textContent = "Unavailable"; return; }
+  if (!supabase) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
   const result = await supabase.auth.getSession();
   if (result.error) { console.warn(result.error.message); return; }
   currentUser = result.data.session?.user || null;
