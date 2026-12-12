@@ -61,6 +61,7 @@
   <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
-  <script src="./app.js?v=20261212-vendored-supabase"></script>
+  <script src="./vendor/supabase.js?v=20261212-static-sdk" defer></script>
+  <script src="./app.js?v=20261212-static-sdk" defer></script>
 </body>
 </html>
