@@ -22,6 +22,7 @@
     const page=button.dataset.page||button.dataset.go;
     if(page){event.preventDefault();event.stopImmediatePropagation();go(page);return;}
     if(button.id==="profile-open"){event.preventDefault();event.stopImmediatePropagation();go("profile");return;}
+    if(button.id==="auth-open"){event.preventDefault();event.stopImmediatePropagation();const dialog=$("#auth-dialog");const title=$("#auth-title");const intro=$("#auth-intro");const message=$("#auth-message");const submit=$("#auth-submit");const switchCopy=$("#auth-switch-copy");const switchButton=$("#auth-switch");const signup=$("#signup-fields");if(title)title.textContent="Welcome back";if(intro)intro.textContent="Sign in to share creations and make your profile yours.";if(message)message.textContent="";if(submit)submit.textContent="Sign in ↗";if(switchCopy)switchCopy.textContent="New to TikNation?";if(switchButton)switchButton.textContent="Create an account";if(signup)signup.classList.add("hidden");if(dialog&&!dialog.open&&typeof dialog.showModal==="function")dialog.showModal();return;}
     if(button.id==="search-toggle"){event.preventDefault();event.stopImmediatePropagation();$("#search-panel")?.classList.toggle("hidden");$("#search-input")?.focus();return;}
     if(button.id==="search-close"){event.preventDefault();event.stopImmediatePropagation();$("#search-panel")?.classList.add("hidden");return;}
     if(button.id==="new-post"){event.preventDefault();event.stopImmediatePropagation();open("post-dialog");return;}
