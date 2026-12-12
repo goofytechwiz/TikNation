@@ -70,6 +70,7 @@ function initializeSupabase() {
 let currentUser = null;
 let currentProfile = null;
 let authMode = "signin";
+let accountSdkReady = Promise.resolve(false);
 
 function setAuthMode(mode) {
   authMode = mode;
@@ -147,7 +148,14 @@ $("#auth-close").addEventListener("click", () => $("#auth-dialog").close());
 $("#auth-switch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("#auth-form").addEventListener("submit", async event => {
   event.preventDefault();
-  if (!supabase) { $("#auth-message").textContent = "Account service is not connected yet."; return; }
+  if (!supabase) {
+    $("#auth-message").textContent = "Connecting to the account service…";
+    await accountSdkReady;
+  }
+  if (!supabase) {
+    $("#auth-message").textContent = "TikNation could not connect to its account service. Check your connection and try refreshing the page.";
+    return;
+  }
   const email = $("#auth-email").value.trim();
   const password = $("#auth-password").value;
   const button = $("#auth-submit"); button.disabled = true; button.textContent = "Please wait…";
@@ -196,7 +204,7 @@ $("#sign-out").addEventListener("click", async () => {
 function loadTikNationAccountSdk(index = 0) {
   if (window.supabase && window.supabase.createClient) {
     initializeSupabase();
-    return;
+    return Promise.resolve(!!supabase);
   }
   // Supabase documents the package-root CDN URLs as its browser UMD build.
   const sources = [
@@ -207,16 +215,26 @@ function loadTikNationAccountSdk(index = 0) {
     const message = $("#auth-message");
     if (message) message.textContent = "The account library could not load. Check your connection and refresh TikNation.";
     console.error("TikNation: both account-library CDNs failed.");
-    return;
+    return Promise.resolve(false);
   }
-  const script = document.createElement("script");
-  script.src = sources[index];
-  script.async = true;
-  script.onload = () => {
-    if (window.supabase && window.supabase.createClient) initializeSupabase();
-    else { script.remove(); loadTikNationAccountSdk(index + 1); }
-  };
-  script.onerror = () => { script.remove(); loadTikNationAccountSdk(index + 1); };
-  document.head.appendChild(script);
+  return new Promise(resolve => {
+    const script = document.createElement("script");
+    script.src = sources[index];
+    script.async = true;
+    script.onload = () => {
+      if (window.supabase && window.supabase.createClient) {
+        initializeSupabase();
+        resolve(!!supabase);
+      } else {
+        script.remove();
+        resolve(loadTikNationAccountSdk(index + 1));
+      }
+    };
+    script.onerror = () => {
+      script.remove();
+      resolve(loadTikNationAccountSdk(index + 1));
+    };
+    document.head.appendChild(script);
+  });
 }
-loadTikNationAccountSdk();
+accountSdkReady = loadTikNationAccountSdk();
