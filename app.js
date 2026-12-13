@@ -19,10 +19,35 @@ const communities = [
  {name:"Everyday Positivity",desc:"Little wins, kind words, and good energy.",count:"4.7k members",icon:"🌻",color:"#d9f0df"}
 ];
 let posts = [...samples];
+let creatorWorks = [];
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){return `<article class="post-card"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div></div></article>`}
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
+function renderCreatorPortfolio(){
+  const grid=$("#portfolio-grid"),empty=$("#portfolio-empty"),count=$("#portfolio-count");
+  if(!grid||!empty)return;
+  const own=creatorWorks.filter(item=>item&&item.status!=="draft");
+  if(count)count.textContent=own.length+" "+(own.length===1?"CREATION":"CREATIONS");
+  empty.classList.toggle("hidden",own.length>0);grid.classList.toggle("hidden",own.length===0);
+  grid.innerHTML=own.map(item=>{
+    const title=escaped(item.title||"Untitled creation"),caption=escaped(item.description||item.title||"Shared a new creation.");
+    let media="";try{const u=new URL(item.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)media=u.href}catch{}
+    const video=media&&String(item.media_type||"").toLowerCase().includes("video");
+    let visual="<div class=\"portfolio-art\"><span>✦</span><b>"+escaped((currentProfile?.display_name||currentProfile?.username||"T")[0].toUpperCase())+"</b><small>TIKNATION CREATION</small></div>";
+    if(media&&video)visual="<video class=\"portfolio-media\" controls playsinline preload=\"metadata\" src=\""+escaped(media)+"\"></video>";
+    else if(media)visual="<img class=\"portfolio-media\" src=\""+escaped(media)+"\" alt=\""+title+"\" loading=\"lazy\">";
+    const date=item.created_at?new Date(item.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Recently shared";
+    return "<article class=\"portfolio-work-card\"><div class=\"portfolio-work-visual\">"+visual+"</div><div class=\"portfolio-work-copy\"><span class=\"portfolio-work-type\">"+(video?"VIDEO":media?"IMAGE":"POST")+"</span><h4>"+title+"</h4><p>"+caption+"</p><small>"+escaped(date)+"</small></div></article>";
+  }).join("");
+}
+async function loadCreatorPortfolio(){
+  if(!supabaseClient||!currentUser){creatorWorks=[];renderCreatorPortfolio();return}
+  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status").eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
+  if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
+  creatorWorks=result.data||[];renderCreatorPortfolio();
+}
+
 function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=short.map(x=>`<div class="live-person"><div class="live-ring"><div class="live-face">${x.emoji}</div></div><strong>${x.name}</strong><small>${x.viewers}</small></div>`).join("");$("#live-grid").innerHTML=live.map(x=>`<article class="live-card"><div class="live-cover" style="background:${x.bg}">${x.emoji}</div><div class="live-card-body"><strong>${x.name}</strong><p>${x.host}</p><span class="viewers">● ${x.viewers}</span></div></article>`).join("")}
 function renderCommunities(){$("#community-list").innerHTML=communities.map((x,i)=>`<article class="community-item"><div class="community-icon" style="background:${x.color}">${x.icon}</div><div class="community-info"><strong>${x.name}</strong><p>${x.desc}</p><small>${x.count}</small></div><button class="join-button" data-join="${i}">Join +</button></article>`).join("")}
 function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400)}
@@ -39,7 +64,7 @@ $("#new-video").addEventListener("click",()=>toast("Video uploads are coming in 
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
 $("#edit-profile").addEventListener("click",openProfileEditor);
 $("#post-text").addEventListener("input",e=>$("#char-count").textContent=e.target.value.length+" / 500");
-$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";go("home");toast("Your post is live on TikNation!")});
+$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";go("home");toast("Your post is live on TikNation!")});
 $("#community-list").addEventListener("click",e=>{const b=e.target.closest("[data-join]");if(!b)return;b.textContent=b.textContent==="Joined ✓"?"Join +":"Joined ✓";b.style.background=b.textContent==="Joined ✓"?"#e5f5eb":"white";b.style.borderColor=b.textContent==="Joined ✓"?"#c6e8d3":"#ffd0c6";toast(b.textContent==="Joined ✓"?"Added to your communities.":"Left the community.")});
 renderPosts();renderLive();renderCommunities();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
@@ -153,6 +178,7 @@ async function refreshSession() {
   }
   updateAccountUI();
   await loadRemotePosts();
+  await loadCreatorPortfolio();
 }
 async function openProfileEditor() {
   if (!currentUser || !currentProfile) { openAuthDialog(); return; }
