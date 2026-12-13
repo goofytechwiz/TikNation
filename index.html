@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-verification-system-v28">
+  <link rel="stylesheet" href="./styles.css?v=20261213-verification-review-desk-v29">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -263,6 +263,12 @@
             <label for="verification-contact">Contact email (optional)</label><input id="verification-contact" type="email" maxlength="254" placeholder="A contact email for the review team">
             <button class="settings-action verification-submit" id="verification-submit" type="submit">Submit verification application ↗</button><small class="verification-privacy-note">Your application and reviewer notes are private to you and authorized TikNation reviewers. Reviews are manual; approval is not guaranteed.</small>
           </form>
+        </section>
+        <section class="settings-group verification-review-group hidden" id="verification-review-group">
+          <div class="verification-review-heading"><div><p class="eyebrow">TRUST & IDENTITY OPERATIONS</p><h2>Verification Review Desk</h2><p class="settings-group-copy">Private application queue for the founder. Approvals publish the badge; rejections include a private explanation and allow reapplication.</p></div><span class="verification-star">✦</span></div>
+          <div class="verification-review-toolbar"><span id="verification-review-summary">Checking founder security…</span><button class="settings-action" id="verification-review-refresh" type="button">Refresh queue ↻</button></div>
+          <div id="verification-review-list" aria-live="polite"><p class="blocked-empty">Loading private applications…</p></div>
+          <p class="verification-privacy-note">This desk requires the founder account and an active two-step authenticated session. Contact emails and application statements are never shown on public profiles.</p>
         </section>
         <div class="settings-group hidden" id="moderation-group">
           <h2>Moderation desk</h2>
