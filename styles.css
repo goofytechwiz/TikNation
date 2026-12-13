@@ -1108,3 +1108,18 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 #report-dialog .auth-intro{font-size:12px;line-height:1.6;color:var(--muted)}
 #report-dialog select,#report-dialog textarea{width:100%;border:1px solid #e5dfeb;border-radius:12px;padding:12px;background:#fff;color:var(--ink);font:12px 'DM Sans';margin:7px 0 12px}
 @media(max-width:520px){.post-safety-actions{justify-content:flex-start}.post-safety-actions button{padding:8px 10px}.blocked-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Private moderation desk */
+.moderation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;color:var(--muted);font-size:11px}
+#moderation-refresh{width:auto;white-space:nowrap;padding:9px 12px}
+.moderation-report{border:1px solid #e9e2ef;border-radius:15px;padding:14px;margin:10px 0;background:#fff}
+.moderation-report-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.moderation-report strong{font:700 13px 'Space Grotesk';color:var(--ink)}
+.moderation-report small{font-size:10px;color:var(--muted)}
+.moderation-report p{font-size:12px;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.moderation-report textarea{width:100%;min-height:66px;border:1px solid #e5dfeb;border-radius:10px;padding:10px;font:12px 'DM Sans';resize:vertical}
+.moderation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.moderation-actions button{border:1px solid #e6dfee;border-radius:10px;padding:9px 12px;background:#f8f4fb;color:#63477a;font-size:11px;font-weight:700}
+.moderation-actions button:last-child{background:#fff4f2;color:#9a5148}
+.moderation-empty{padding:14px;border-radius:12px;background:#f8f6fa;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:520px){.moderation-toolbar{align-items:flex-start;flex-direction:column}.moderation-report-head{flex-direction:column}}
