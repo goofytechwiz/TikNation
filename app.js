@@ -363,6 +363,14 @@ function syncTikNationSettings(){
   if(reset){reset.disabled=!currentUser;reset.title=currentUser?"Send a password reset link to your account email":"Sign in to manage your password"}
   if(document.body.dataset.currentPage==="settings")loadBlockedAccounts();
 }
+$("#settings-reset-preferences").addEventListener("click",()=>{
+  if(!window.confirm("Reset display and profile appearance preferences on this device?"))return;
+  ["tiknation-reduced-motion","tiknation-extra-contrast","tiknation-profile-theme"].forEach(key=>localStorage.removeItem(key));
+  applyProfileTheme("sunrise");
+  syncTikNationSettings();
+  $("#settings-preferences-message").textContent="Your device preferences have been reset.";
+  toast("Display and appearance preferences reset.");
+});
 $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem("tiknation-reduced-motion",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Reduced motion enabled.":"Animations restored.")});
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
 $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEditor()});
