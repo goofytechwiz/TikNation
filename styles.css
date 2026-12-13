@@ -1075,3 +1075,8 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 #page-profile[data-profile-theme="orchid"] .avatar-large{background:linear-gradient(135deg,#a77bea,#ed91c7)}
 #page-profile[data-profile-theme="meadow"] .avatar-large{background:linear-gradient(135deg,#68c99a,#c3d86e)}
 @media(max-width:390px){.profile-theme-options{gap:5px}.profile-theme-choice{font-size:9px;padding:9px 2px}}
+
+
+/* Creator profile photo presentation */
+.profile-photo-help{display:block;margin:-7px 0 5px;font-size:10px;line-height:1.5;color:var(--muted)}
+.avatar.has-profile-photo{background-position:center;background-size:cover;background-repeat:no-repeat;color:transparent!important}
