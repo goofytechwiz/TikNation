@@ -879,7 +879,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 
 /* Founder Lock Room: sensitive actions are enforced by two-step-gated server RPCs. */
 (function initFounderLockRoom(){
- const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),cases=$("#lock-recovery-list");
+ const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),cases=$("#lock-recovery-list"),audit=$("#lock-audit-list");
  if(!room||!status)return;
  let founder=false,busy=false;
  const categories=[
@@ -892,6 +892,13 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   room.classList.toggle("hidden",!founder);
   status.textContent=founder?"Founder access verified · two-step session active.":"Founder Lock Room is locked. Sign in as the founder and complete two-step authentication.";
   return founder;
+ }
+ async function loadAudit(){
+  if(!await checkFounder())return;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_account_audit");
+  if(error){audit.innerHTML="<p class='blocked-empty'>Audit history could not be loaded.</p>";return}
+  if(!data?.length){audit.innerHTML="<p class='lock-empty'>No administrative actions have been recorded yet.</p>";return}
+  audit.innerHTML=data.map(a=>"<article class='lock-audit-row'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(a.reason||"")+"</p><small>"+(a.target_user_id?"Account ID: "+esc(a.target_user_id):"Recovery case")+"</small></article>").join("");
  }
  async function loadCases(){
   if(!await checkFounder())return;
@@ -942,7 +949,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(error)toast(error.message||"Recovery case update failed.");else{toast("Recovery case updated.");await loadCases()}
  });
  $("#lock-room-refresh")?.addEventListener("click",async()=>{await checkFounder();await loadCases()});
- $("#lock-recovery-refresh")?.addEventListener("click",loadCases);
+ $("#lock-recovery-refresh")?.addEventListener("click",loadCases);\n $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
  $("#account-recovery-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const out=$("#recovery-submit-status");if(!currentUser){out.textContent="Sign in before submitting this request.";return}
   const button=e.submitter;button.disabled=true;out.textContent="Submitting privately…";
@@ -950,5 +957,5 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   button.disabled=false;out.textContent=error?(error.message||"Request could not be submitted."):"Your private request has been received. Do not send anyone your password or sign-in codes.";
   if(!error)e.target.reset();
  });
- window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder())await loadCases()};
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadCases(),loadAudit()])}};
 })();
