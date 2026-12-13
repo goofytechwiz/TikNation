@@ -1035,3 +1035,18 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .profile-about-meta span{display:block;margin-bottom:5px;color:#82918e;font-size:8px;font-weight:900;letter-spacing:1px}
 .profile-about-meta strong{display:block;color:#263b49;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:480px){.profile-about-panel{padding:15px}.profile-about-meta{grid-template-columns:1fr}}
+
+
+/* Safety Center */
+#safety-dialog{max-height:88vh;overflow:auto}
+.safety-content{padding:24px;display:grid;gap:14px}
+.safety-content .dialog-head h2{font:700 25px 'Space Grotesk';margin:0}
+.safety-intro{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.safety-card{padding:16px;border:1px solid #ece4f2;border-radius:16px;background:linear-gradient(145deg,#fff,#fff9fc 65%,#f2fffa)}
+.safety-card h3{font:700 15px 'Space Grotesk';margin:0 0 9px;color:var(--ink)}
+.safety-card p,.safety-card li{font-size:12px;line-height:1.65;color:#666a80}
+.safety-card p{margin:0}
+.safety-card ul{padding-left:19px;margin:0}
+.safety-card li+li{margin-top:5px}
+.safety-note{font-size:10px;line-height:1.6;color:#77788d;margin:0}
+@media(max-width:600px){.safety-content{padding:19px;gap:11px}.safety-card{padding:14px}}
