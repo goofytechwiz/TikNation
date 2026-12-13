@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v17";
+const CACHE = "tiknation-shell-v18";
 const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
 
 self.addEventListener("install", event => {
@@ -30,6 +30,25 @@ self.addEventListener("fetch", event => {
     url.pathname === "/TikNation";
   const isAppScript = url.pathname.endsWith("/app.js") ||
     url.pathname.endsWith("/supabase-config.js");
+
+  const isStylesheet = url.pathname.endsWith("/styles.css");
+
+  // Always check the deployed stylesheet first so visual updates cannot be
+  // hidden behind an older cache entry. Keep a cached copy for offline use.
+  if (isStylesheet) {
+    event.respondWith(
+      fetch(request, { cache: "no-store" })
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then(cached => cached || caches.match("./styles.css")))
+    );
+    return;
+  }
 
   if (isHtml || isAppScript) {
     event.respondWith(
