@@ -361,8 +361,60 @@ function syncTikNationSettings(){
   if(pill){pill.textContent=currentUser?"Connected":"Guest";pill.style.background=currentUser?"#e5f8ed":"#fff0dc";pill.style.color=currentUser?"#42886b":"#a36b39"}
   const reset=$("#settings-reset-password");
   if(reset){reset.disabled=!currentUser;reset.title=currentUser?"Send a password reset link to your account email":"Sign in to manage your password"}
-  if(document.body.dataset.currentPage==="settings")loadBlockedAccounts();
+  if(document.body.dataset.currentPage==="settings"){loadBlockedAccounts();loadAccountPreferences();}
 }
+
+/* Account-owned privacy and notification preferences */
+const PRIVACY_DEFAULTS={private_account:false,spam_filter_level:"standard",who_can_message:"everyone",searchable:true,activity_visible:true,allow_mentions:true,show_mature_content_when_available:false,preferred_topics:[],hide_sensitive_content:true,reduce_repeated_topics:false,autoplay_videos:false,captions_enabled:true,preferred_language:"en",show_followers:true,show_following:true,who_can_comment:"everyone",who_can_tag:"everyone",require_tag_approval:false,allow_content_downloads:false,allow_reposts:true,allow_content_remix:false};
+const NOTIFICATION_DEFAULTS={likes:true,comments:true,follows:true,messages:true,appeal_updates:true,creator_updates:true,sounds:true,event_reminders:true};
+let privacyPreferences={...PRIVACY_DEFAULTS},notificationPreferences={...NOTIFICATION_DEFAULTS},preferenceLoadUserId="",preferenceSaveQueue=Promise.resolve();
+function renderAccountPreferences(){
+  document.querySelectorAll("[data-privacy-setting]").forEach(control=>{const key=control.dataset.privacySetting;control.disabled=!currentUser;if(control.type==="checkbox")control.checked=!!privacyPreferences[key];else control.value=privacyPreferences[key]||"everyone"});
+  document.querySelectorAll("[data-notification-setting]").forEach(control=>{control.disabled=!currentUser;control.checked=!!notificationPreferences[control.dataset.notificationSetting]});
+  const p=$("#privacy-save-status"),n=$("#notification-save-status");
+  if(p)p.textContent=currentUser?"Privacy settings are connected to your account. Changes save automatically.":"Sign in to manage account privacy.";
+  if(n)n.textContent=currentUser?"Notification preferences are connected to your account. Changes save automatically.":"Sign in to manage notification preferences.";
+}
+async function loadAccountPreferences(){
+  if(!currentUser||!supabaseClient){preferenceLoadUserId="";privacyPreferences={...PRIVACY_DEFAULTS};notificationPreferences={...NOTIFICATION_DEFAULTS};renderAccountPreferences();return}
+  if(preferenceLoadUserId===currentUser.id)return;
+  const uid=currentUser.id;preferenceLoadUserId=uid;
+  const [privacyResult,notificationResult]=await Promise.all([
+    supabaseClient.from("tiknation_privacy_settings").select("*").eq("user_id",uid).maybeSingle(),
+    supabaseClient.from("notification_preferences").select("*").eq("user_id",uid).maybeSingle()
+  ]);
+  if(!currentUser||currentUser.id!==uid)return;
+  if(privacyResult.error){$("#privacy-save-status").textContent="Could not load privacy settings. Please refresh.";console.warn(privacyResult.error.message)}
+  else privacyPreferences={...PRIVACY_DEFAULTS,...(privacyResult.data||{})};
+  if(notificationResult.error){$("#notification-save-status").textContent="Could not load notification preferences. Please refresh.";console.warn(notificationResult.error.message)}
+  else notificationPreferences={...NOTIFICATION_DEFAULTS,...(notificationResult.data||{})};
+  renderAccountPreferences();
+}
+function saveAccountPreference(table,payload,status){
+  if(!currentUser||!supabaseClient){toast("Sign in to save this setting.");return}
+  const uid=currentUser.id;
+  const snapshot={...payload,user_id:uid,updated_at:new Date().toISOString()};
+  const message=$(status);if(message)message.textContent="Saving…";
+  preferenceSaveQueue=preferenceSaveQueue.then(async()=>{
+    if(!currentUser||currentUser.id!==uid)throw new Error("Your account changed before this setting could be saved.");
+    const result=await supabaseClient.from(table).upsert(snapshot,{onConflict:"user_id"});
+    if(result.error)throw result.error;
+    if(message&&currentUser?.id===uid)message.textContent="Saved to your account.";
+  }).catch(error=>{
+    if(message&&currentUser?.id===uid)message.textContent="Couldn't save this change. Please try again.";
+    toast(error.message||"Your setting could not be saved.");
+    loadAccountPreferences();
+  });
+}
+document.querySelectorAll("[data-privacy-setting]").forEach(control=>control.addEventListener("change",()=>{
+  const key=control.dataset.privacySetting;privacyPreferences[key]=control.type==="checkbox"?control.checked:control.value;
+  saveAccountPreference("tiknation_privacy_settings",privacyPreferences,"#privacy-save-status");
+}));
+document.querySelectorAll("[data-notification-setting]").forEach(control=>control.addEventListener("change",()=>{
+  const key=control.dataset.notificationSetting;notificationPreferences[key]=control.checked;
+  saveAccountPreference("notification_preferences",notificationPreferences,"#notification-save-status");
+}));
+
 $("#settings-reset-preferences").addEventListener("click",()=>{
   if(!window.confirm("Reset display and profile appearance preferences on this device?"))return;
   ["tiknation-reduced-motion","tiknation-extra-contrast","tiknation-profile-theme"].forEach(key=>localStorage.removeItem(key));
