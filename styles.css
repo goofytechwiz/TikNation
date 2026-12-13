@@ -573,3 +573,8 @@ body:before{
 @media(max-width:600px){.holo-open{padding:9px 10px}.holo-open span{display:none}.holo-stage{height:270px}.holo-city{inset-inline:3%}.holo-orbit{width:78%}.holo-orbit-b{width:62%}}
 @media(prefers-reduced-motion:reduce){.holo-stage *{animation:none!important}}
 body.reduce-motion .holo-stage *{animation:none!important}
+
+/* HoloVision dialog visibility fallback */
+#holovision-dialog[open]{display:block;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:99999}
+#holovision-dialog:not([open]){display:none}
+#holovision-open{position:relative;z-index:10002;pointer-events:auto;cursor:pointer;touch-action:manipulation}
