@@ -881,3 +881,25 @@ button,a,.post-card,.live-card,.community-card{transition:background-color .16s 
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+
+
+/* A little TikNation magic: restrained light, four brand colors, no visual clutter */
+.nation-world-glow{background:radial-gradient(circle,#d9ff4544 0,#49d9ff2c 39%,#a98bff1c 58%,transparent 73%)}
+.nation-logo{animation:nationLogoHeartbeat 6s ease-in-out infinite}
+.nation-logo b{background:linear-gradient(140deg,#d9ff45 5%,#ff9b78 55%,#9f8cff 100%)}
+.nation-node{transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.node-create{border-color:#d9ff4588}.node-live{border-color:#ff826b88}.node-community{border-color:#a98bff88}.node-discover{border-color:#49d9ff88}
+.holo-stage:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 50% 52%,#d9ff4510,transparent 22%),radial-gradient(circle at 18% 28%,#ff765f0b,transparent 26%),radial-gradient(circle at 84% 25%,#a98bff12,transparent 25%);opacity:.75}
+.holo-stage.is-projecting .holo-emblem{filter:drop-shadow(0 0 14px #49d9ff77) drop-shadow(0 0 12px #a98bff44)}
+.holo-stage.is-projecting .holo-world-node{border-color:var(--world-accent,#49d9ff88)}
+.holo-stage.portal-awakening:after{content:"";position:absolute;inset:8%;z-index:2;pointer-events:none;border:1px solid #d9ff4588;border-radius:50%;animation:portalAwaken 1.05s ease-out both}
+.holo-stage.portal-awakening .holo-platform{animation:portalPlatform 1.1s ease-out}
+.holo-stage.portal-awakening .holo-emblem{animation:portalEmblem 1.1s ease-out}
+@keyframes portalAwaken{0%{transform:scale(.55);opacity:0;box-shadow:0 0 0 #49d9ff00}35%{opacity:.85;box-shadow:0 0 45px #49d9ff55}100%{transform:scale(1.2);opacity:0;box-shadow:0 0 70px #a98bff00}}
+@keyframes portalPlatform{0%{filter:brightness(2.1);transform:translateX(-50%) scale(.7)}100%{filter:brightness(1);transform:translateX(-50%) scale(1)}}
+@keyframes portalEmblem{0%{transform:translateY(10px) scale(.88);filter:brightness(1.8)}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+@keyframes nationLogoHeartbeat{0%,100%{filter:drop-shadow(0 0 8px #49d9ff44)}50%{filter:drop-shadow(0 0 15px #d9ff4566)}}
+.holo-world-node[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 18px var(--world-accent,#49d9ff77),inset 0 0 10px #fff1}
+@media(prefers-reduced-motion:reduce){.nation-logo{animation:none!important}.holo-stage.portal-awakening:after{display:none}}
+body.reduce-motion .nation-logo{animation:none!important}
+body.reduce-motion .holo-stage.portal-awakening:after{display:none}
