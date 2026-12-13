@@ -362,8 +362,8 @@ function syncTikNationSettings(){
   const reset=$("#settings-reset-password");
   if(reset){reset.disabled=!currentUser;reset.title=currentUser?"Send a password reset link to your account email":"Sign in to manage your password"}
   const deleteButton=$("#settings-delete-account"),managementStatus=$("#settings-management-status");
-  if(deleteButton){deleteButton.disabled=!currentUser;deleteButton.title=currentUser?"Open the secure account deletion confirmation":"Sign in to manage your account"}
-  if(managementStatus)managementStatus.textContent=currentUser?"Account recovery is available above. Permanent deletion requires your current password.":"Sign in to manage your account.";
+  if(deleteButton){deleteButton.disabled=true;deleteButton.title="Secure account deletion is not available yet"}
+  if(managementStatus)managementStatus.textContent=currentUser?"Secure account deletion is still being built and is not available yet. Your account remains active.":"Sign in to manage your account.";
   if(document.body.dataset.currentPage==="settings"){loadBlockedAccounts();loadAccountPreferences();}
 }
 
