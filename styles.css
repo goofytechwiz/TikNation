@@ -409,3 +409,65 @@ dialog{background:#fffdfd!important;color:#252545!important;border:1px solid #f1
 @media(prefers-reduced-motion:reduce){
  .live-person,.live-card,.live-cover:before,.post-art:before{animation:none!important}
 }
+
+
+/* POLISH PASS — richer depth, clearer navigation, and softer motion */
+.nav-item{
+  position:relative;isolation:isolate;min-height:48px;
+  padding:5px 8px;border-radius:15px;
+}
+.nav-item:before{
+  content:"";position:absolute;inset:1px 0;z-index:-1;border-radius:15px;
+  background:linear-gradient(135deg,#ffe5ec,#f0eaff 55%,#e2fbf4);
+  opacity:0;transform:scale(.86);
+  transition:opacity .22s ease,transform .22s ease;
+}
+.nav-item.active:before{opacity:1;transform:scale(1)}
+.nav-item.active{color:#e95f83!important}
+.nav-item.active span{filter:drop-shadow(0 2px 5px #f18aa355)}
+.nav-create{position:relative;overflow:hidden}
+.nav-create:before{
+  content:"";position:absolute;inset:2px;border:1px solid #ffffff8c;
+  border-radius:13px;pointer-events:none;
+}
+.live-card,.post-card,.community-item,.create-option{
+  position:relative;isolation:isolate;
+}
+.live-card:before,.post-card:before,.community-item:before,.create-option:before{
+  content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;
+  pointer-events:none;opacity:.72;
+  background:linear-gradient(125deg,#ffffff80 0%,transparent 23%,transparent 72%,#b8a5ff12 100%);
+}
+.live-card:after,.post-card:after{
+  content:"";position:absolute;top:0;left:-75%;width:42%;height:100%;
+  pointer-events:none;z-index:2;
+  background:linear-gradient(100deg,transparent,#ffffff70,transparent);
+  transform:skewX(-18deg);transition:left .65s ease;
+}
+.live-card:hover:after,.post-card:hover:after{left:135%}
+.community-icon,.option-icon,.mini-avatar{
+  box-shadow:inset 0 2px 5px #ffffffb8,inset 0 -5px 10px #64528b18,0 5px 12px #766b9b18;
+}
+.profile-banner{position:relative;overflow:hidden}
+.profile-banner:after{
+  content:"";position:absolute;width:230px;height:230px;right:8%;top:-125px;
+  border:1px solid #ffffff9c;border-radius:50%;
+  box-shadow:0 0 0 18px #ffffff20,0 0 0 38px #ffffff12;
+  animation:profile-orbit 16s linear infinite;
+}
+@keyframes profile-orbit{to{transform:rotate(360deg)}}
+.section-heading{position:relative}
+.section-heading:after{
+  content:"";height:3px;width:42px;position:absolute;left:0;bottom:-9px;
+  border-radius:9px;background:linear-gradient(90deg,#ff718d,#ffbf67,#69d9c5);
+}
+@media(max-width:600px){
+  .nav-item{min-width:48px;padding-left:5px;padding-right:5px}
+  .nav-item.active:before{inset:2px -1px}
+  .section-heading{margin-top:38px}
+  .live-card:after,.post-card:after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .profile-banner:after{animation:none!important}
+  .live-card:after,.post-card:after{display:none!important}
+}
