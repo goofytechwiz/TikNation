@@ -918,9 +918,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
    if(reason.length<12){toast("Add a reason of at least 12 characters.");return}
    if(!window.confirm((state==="active"?"Restore":state==="banned"?"Ban":state==="deactivated"?"Shut down":"Suspend")+" @"+card.querySelector("b").textContent.replace("@","")+"?"))return;
    busy=true;stateBtn.disabled=true;
-   const {data,error}=await supabaseClient.rpc("tiknation_founder_set_account_state",{p_user_id:card.dataset.userId,p_state:state,p_reason:reason});
+   const {data,error}=await supabaseClient.functions.invoke("tiknation-account-control",{body:{user_id:card.dataset.userId,state,reason}});
    busy=false;stateBtn.disabled=false;
-   if(error)toast(error.message||"Account action failed.");else{toast("Account status updated.");await searchAccounts($("#lock-account-query").value.trim())}
+   if(error||data?.error)toast(data?.error||error?.message||"Account action failed.");else{toast(state==="active"?"Account restored and sign-in ban lifted.":"Account status saved and sign-in access blocked.");await searchAccounts($("#lock-account-query").value.trim())}
   }
   if(badgeBtn){
    const grant=badgeBtn.dataset.badgeAction==="grant",badgeReason=card.querySelector("[data-badge-reason]")?.value.trim()||"";
