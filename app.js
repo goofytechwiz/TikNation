@@ -21,6 +21,8 @@ const communities = [
 let posts = [...samples];
 let creatorWorks = [];
 let creatorPublishedTotal = 0;
+let creatorFollowerTotal = 0;
+let creatorLikeTotal = 0;
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){const safety=p.remote&&p.user_id?`<div class="post-safety-actions"><button type="button" data-report-post="${escaped(p.id)}" aria-label="Report post by ${escaped(p.name)}">Report</button><button type="button" data-block-user="${escaped(p.user_id)}" data-block-name="${escaped(p.name)}">Block creator</button></div>`:"";return `<article class="post-card" data-post-id="${escaped(p.id||"")}"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div>${safety}</div></article>`}
 document.body.dataset.currentPage="home";
@@ -31,6 +33,11 @@ function renderCreatorPortfolio(){
   const own=creatorWorks.filter(item=>item&&item.status!=="draft");
   if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
   const published=$("#creator-dashboard-published"),recent=$("#creator-dashboard-recent"),mix=$("#creator-dashboard-mix"),latest=$("#creator-dashboard-latest");
+  const followers=$("#creator-dashboard-followers"),likes=$("#creator-dashboard-likes"),views=$("#creator-dashboard-views");
+  if(followers)followers.textContent=currentUser?String(creatorFollowerTotal):"—";
+  if(likes)likes.textContent=currentUser?String(creatorLikeTotal):"—";
+  if(views)views.textContent="Not tracked";
+
   if(published)published.textContent=currentUser?String(creatorPublishedTotal):"—";
   if(recent)recent.textContent=currentUser?String(own.length):"—";
   if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
@@ -49,10 +56,18 @@ function renderCreatorPortfolio(){
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;renderCreatorPortfolio();return}
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorLikeTotal=0;renderCreatorPortfolio();return}
   const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
   if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
-  creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;renderCreatorPortfolio();
+  creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;
+  const postIds=creatorWorks.map(item=>item.id).filter(Boolean);
+  const [followerResult,likeResult]=await Promise.all([
+    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),
+    postIds.length?supabaseClient.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",postIds):Promise.resolve({count:0,error:null})
+  ]);
+  creatorFollowerTotal=followerResult.error?0:(followerResult.count??0);
+  creatorLikeTotal=likeResult.error?0:(likeResult.count??0);
+  renderCreatorPortfolio();
 }
 
 function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=short.map(x=>`<div class="live-person"><div class="live-ring"><div class="live-face">${x.emoji}</div></div><strong>${x.name}</strong><small>${x.viewers}</small></div>`).join("");$("#live-grid").innerHTML=live.map(x=>`<article class="live-card"><div class="live-cover" style="background:${x.bg}">${x.emoji}</div><div class="live-card-body"><strong>${x.name}</strong><p>${x.host}</p><span class="viewers">● ${x.viewers}</span></div></article>`).join("")}
