@@ -968,6 +968,61 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(!error)e.target.reset();
  });
  window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()])}};
+
+ let founderFactorId="",founderChallengeId="";
+ const accessStatus=$("#founder-access-status"),mfaPanel=$("#founder-mfa-panel"),mfaMessage=$("#founder-mfa-message");
+ async function startFounderMfa(){
+  if(!supabaseClient||!currentUser){accessStatus.textContent="Please sign in first.";return}
+  if(String(currentUser.email||"").toLowerCase()!=="tiknationstudio@gmail.com"){accessStatus.textContent="This area is reserved for the founder account.";return}
+  accessStatus.textContent="Checking your authenticator setup…";
+  const {data:factors,error}=await supabaseClient.auth.mfa.listFactors();
+  if(error){accessStatus.textContent=error.message||"Could not check authenticator factors.";return}
+  const verified=(factors?.totp||[]).find(f=>f.status==="verified");
+  if(verified){
+   founderFactorId=verified.id;
+   const challenge=await supabaseClient.auth.mfa.challenge({factorId:founderFactorId});
+   if(challenge.error){accessStatus.textContent=challenge.error.message||"Could not start authenticator verification.";return}
+   founderChallengeId=challenge.data.id;
+   $("#founder-mfa-qr").classList.add("hidden");$("#founder-mfa-secret").classList.add("hidden");
+   $("#founder-mfa-instructions").textContent="Enter the current six-digit code from your already enrolled authenticator app.";
+  }else{
+   const pending=(factors?.totp||[]).find(f=>f.status==="unverified");
+   if(pending){founderFactorId=pending.id}
+   else{
+    const enrolled=await supabaseClient.auth.mfa.enroll({factorType:"totp",friendlyName:"TikNation Founder Authenticator"});
+    if(enrolled.error){accessStatus.textContent=enrolled.error.message||"Authenticator setup could not start.";return}
+    founderFactorId=enrolled.data.id;
+    $("#founder-mfa-qr").src=enrolled.data.totp.qr_code;
+    $("#founder-mfa-qr").classList.remove("hidden");
+    $("#founder-mfa-secret").textContent="Manual setup key: "+enrolled.data.totp.secret;
+    $("#founder-mfa-secret").classList.remove("hidden");
+   }
+   $("#founder-mfa-instructions").textContent="Scan this QR code with an authenticator app (such as Google Authenticator or Microsoft Authenticator). Then enter the current six-digit code.";
+   const challenge=await supabaseClient.auth.mfa.challenge({factorId:founderFactorId});
+   if(challenge.error){accessStatus.textContent=challenge.error.message||"Could not start authenticator setup.";return}
+   founderChallengeId=challenge.data.id;
+  }
+  mfaMessage.textContent="";$("#founder-mfa-code").value="";mfaPanel.classList.remove("hidden");
+  accessStatus.textContent="Authenticator verification is ready.";
+ }
+ $("#founder-mfa-setup")?.addEventListener("click",startFounderMfa);
+ $("#founder-access-open")?.addEventListener("click",async()=>{
+  if(await checkFounder()){accessStatus.textContent="Founder access confirmed.";room.scrollIntoView({behavior:"smooth",block:"start"});}
+  else if(currentUser&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com"){accessStatus.textContent="Two-step verification is required. Use the authenticator setup button above.";await startFounderMfa();}
+  else accessStatus.textContent="Sign in using TikNationStudio@gmail.com to continue.";
+ });
+ $("#founder-mfa-form")?.addEventListener("submit",async e=>{
+  e.preventDefault();const code=$("#founder-mfa-code").value.trim(),button=$("#founder-mfa-verify");
+  if(!/^\\d{6}$/.test(code)){mfaMessage.textContent="Enter the six-digit code from your authenticator app.";return}
+  button.disabled=true;button.textContent="Verifying…";mfaMessage.textContent="";
+  const verified=await supabaseClient.auth.mfa.verify({factorId:founderFactorId,challengeId:founderChallengeId,code});
+  button.disabled=false;button.textContent="Verify and unlock ↗";
+  if(verified.error){mfaMessage.textContent=verified.error.message||"That code could not be verified. Try the newest code.";return}
+  mfaPanel.classList.add("hidden");
+  const allowed=await checkFounder();
+  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
+  else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
+ });
  async function initializeLockRoom(){
   if(!supabaseClient){room.classList.add("hidden");return}
   const {data}=await supabaseClient.auth.getSession();
