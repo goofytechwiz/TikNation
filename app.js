@@ -879,7 +879,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 
 /* Founder Lock Room: sensitive actions are enforced by two-step-gated server RPCs. */
 (function initFounderLockRoom(){
- const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),cases=$("#lock-recovery-list"),audit=$("#lock-audit-list");
+ const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),cases=$("#lock-recovery-list"),audit=$("#lock-audit-list"),verifiedCases=$("#lock-verified-recovery-list");
  if(!room||!status)return;
  let founder=false,busy=false;
  const categories=[
@@ -892,6 +892,13 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   room.classList.toggle("hidden",!founder);
   status.textContent=founder?"Founder access verified · two-step session active.":"Founder Lock Room is locked. Sign in as the founder and complete two-step authentication.";
   return founder;
+ }
+ async function loadVerifiedRecoveryQueue(){
+  if(!await checkFounder())return;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_verified_recovery_queue");
+  if(error){verifiedCases.innerHTML="<p class='blocked-empty'>Existing recovery queue could not be loaded.</p>";return}
+  if(!data?.length){verifiedCases.innerHTML="<p class='lock-empty'>No existing recovery requests are waiting for review.</p>";return}
+  verifiedCases.innerHTML=data.map(c=>`<article class="lock-case" data-verified-case-id="${esc(c.id)}"><div><b>@${esc(c.username||"unknown account")}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Contact channel:</b> ${esc(c.contact_method||"Not supplied")}</p><p>${esc(c.recovery_reason)}</p><p><b>Ownership verified:</b> ${c.ownership_verified?"Yes":"No"} · <b>Recovery channel confirmed:</b> ${c.recovery_channel_confirmed?"Yes":"No"}</p>${c.verification_evidence_note?"<p class='lock-note'>Evidence note: "+esc(c.verification_evidence_note)+"</p>":""}<label>Verification method</label><select data-recovery-method><option value="trusted_email_or_phone">Trusted email or phone</option><option value="recovery_code">Recovery code</option><option value="account_history_and_content">Account history and content</option><option value="authorized_representative">Authorized representative</option><option value="other">Other documented method</option></select><label>Independent evidence checked (at least 20 characters)</label><textarea data-recovery-evidence maxlength="1200" placeholder="Describe what was independently checked. Do not record passwords or one-time codes."></textarea><label class="lock-confirm-label"><input type="checkbox" data-owner-verified> I independently verified this person owns the account.</label><label class="lock-confirm-label"><input type="checkbox" data-channel-verified> I independently confirmed they control the recovery email or phone.</label><div class="lock-actions"><button type="button" data-recovery-decision="under_review">Investigate</button><button type="button" data-recovery-decision="needs_information">Need more information</button><button type="button" data-recovery-decision="approved">Approve verified recovery</button><button type="button" data-recovery-decision="rejected">Reject</button></div></article>`).join("");
  }
  async function loadAudit(){
   if(!await checkFounder())return;
@@ -939,6 +946,20 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
    if(error)toast(error.message||"Badge action failed.");else toast(grant?"Badge granted.":"Badge removed.");
   }
  });
+ verifiedCases?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-recovery-decision]");if(!button||busy||!await checkFounder())return;
+  const card=button.closest("[data-verified-case-id]"),statusValue=button.dataset.recoveryDecision;
+  const evidence=card.querySelector("[data-recovery-evidence]").value.trim();
+  const method=card.querySelector("[data-recovery-method]").value;
+  const ownerVerified=card.querySelector("[data-owner-verified]").checked;
+  const channelVerified=card.querySelector("[data-channel-verified]").checked;
+  if(statusValue==="approved"&&(!ownerVerified||!channelVerified||evidence.length<20)){toast("Approval requires independent ownership proof, a verified recovery channel, and detailed evidence notes.");return}
+  if(!window.confirm(statusValue==="approved"?"Approve this recovery only after independently verifying account ownership and recovery-channel control?": "Save this recovery decision?"))return;
+  busy=true;button.disabled=true;
+  const {error}=await supabaseClient.rpc("tiknation_founder_review_verified_recovery",{p_request_id:card.dataset.verifiedCaseId,p_status:statusValue,p_method:method,p_evidence_note:evidence,p_ownership_verified:ownerVerified,p_channel_confirmed:channelVerified});
+  busy=false;button.disabled=false;
+  if(error)toast(error.message||"Recovery decision could not be saved.");else{toast("Recovery decision recorded.");await loadVerifiedRecoveryQueue();await loadAudit()}
+ });
  cases?.addEventListener("click",async e=>{
   const button=e.target.closest("[data-case-status]");if(!button||busy||!await checkFounder())return;
   const card=button.closest("[data-case-id]"),note=card.querySelector("[data-case-note]").value.trim();
@@ -949,13 +970,14 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(error)toast(error.message||"Recovery case update failed.");else{toast("Recovery case updated.");await loadCases()}
  });
  $("#lock-room-refresh")?.addEventListener("click",async()=>{await checkFounder();await loadCases()});
- $("#lock-recovery-refresh")?.addEventListener("click",loadCases);\n $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
+ $("#lock-recovery-refresh")?.addEventListener("click",loadCases);\n $("#lock-audit-refresh")?.addEventListener("click",loadAudit);\n $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
  $("#account-recovery-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const out=$("#recovery-submit-status");if(!currentUser){out.textContent="Sign in before submitting this request.";return}
   const button=e.submitter;button.disabled=true;out.textContent="Submitting privately…";
-  const {error}=await supabaseClient.rpc("tiknation_submit_recovery_case",{p_username:$("#recovery-username").value.trim().replace(/^@/,""),p_contact_email:$("#recovery-contact").value.trim(),p_details:$("#recovery-details").value.trim()});
-  button.disabled=false;out.textContent=error?(error.message||"Request could not be submitted."):"Your private request has been received. Do not send anyone your password or sign-in codes.";
+  const details="Username: @"+$("#recovery-username").value.trim().replace(/^@/,"")+"\\n"+$("#recovery-details").value.trim();
+  const {data,error}=await supabaseClient.functions.invoke("tiknation-account-safety",{body:{action:"submit_recovery",reason:details,contact_method:$("#recovery-contact").value.trim()}});
+  button.disabled=false;out.textContent=error?(data?.error||error.message||"Request could not be submitted."):(data?.message||"Your private recovery request has been received. Do not send anyone your password or sign-in codes.");
   if(!error)e.target.reset();
  });
- window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadCases(),loadAudit()])}};
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadCases(),loadAudit(),loadVerifiedRecoveryQueue()])}};
 })();
