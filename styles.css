@@ -1151,3 +1151,11 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 
 /* Compact six-item mobile navigation */
 @media(max-width:600px){.bottom-nav{gap:2px;justify-content:space-around;padding-left:6px;padding-right:6px}.bottom-nav .nav-item{flex:1;min-width:0;padding:6px 2px}.bottom-nav .nav-item span{font-size:20px}.bottom-nav .nav-item small{font-size:8px}.bottom-nav .nav-create{flex:0 0 42px;width:42px;height:42px;min-width:42px;border-radius:14px}}
+
+.creator-dashboard{margin:22px 0;padding:20px;border:1px solid rgba(110,154,255,.22);border-radius:22px;background:linear-gradient(135deg,rgba(226,242,255,.9),rgba(246,237,255,.88) 55%,rgba(255,246,225,.9));box-shadow:0 12px 32px rgba(51,75,125,.07)}
+.creator-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.creator-dashboard-head h3{margin:5px 0;font-size:1.25rem;color:#24345b}.creator-dashboard-head p{margin:0;color:#66718a;font-size:.9rem}
+.creator-dashboard-refresh{width:40px;height:40px;border:1px solid rgba(86,112,170,.2);border-radius:13px;background:#fff;color:#435c9a;font-size:1.45rem}
+.creator-dashboard-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0 12px}.creator-dashboard-metrics article{min-width:0;padding:13px 11px;border-radius:15px;background:rgba(255,255,255,.78);border:1px solid rgba(115,139,190,.13)}
+.creator-dashboard-metrics article span,.creator-dashboard-metrics article small{display:block;color:#78839a;font-size:.65rem;letter-spacing:.07em}.creator-dashboard-metrics article strong{display:block;margin:5px 0;color:#273b68;font-size:1.45rem;line-height:1.1}.creator-dashboard-metrics article small{font-size:.68rem;letter-spacing:0}
+.creator-dashboard-latest{padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.64);color:#52617e;font-size:.85rem;line-height:1.45}.creator-dashboard-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.creator-dashboard-actions button{border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#40598e;font-weight:700;font-size:.8rem}
+@media(max-width:420px){.creator-dashboard{padding:16px}.creator-dashboard-metrics{gap:6px}.creator-dashboard-metrics article{padding:11px 8px}.creator-dashboard-metrics article strong{font-size:1.2rem}.creator-dashboard-metrics article small{font-size:.62rem}}
