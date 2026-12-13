@@ -703,7 +703,7 @@ $("#report-form").addEventListener("submit",async event=>{
     result.textContent="✓ Training completion is saved to your private reviewer record.";
     submit.disabled=true;submit.textContent="Academy completed ✓";
    }else{
-    status.textContent="Reviewer training required · "+(remaining>0?remaining+" day(s) remaining in probation. Complete the lessons and pass the quiz.");
+    status.textContent="Reviewer training required · "+(remaining>0?remaining+" day(s) remaining in probation. Complete the lessons and pass the quiz.":"Your 30-day probation is complete. Pass the quiz to unlock reviews.");
     submit.disabled=false;submit.textContent="Submit academy quiz ↗";
    }
   }catch(error){status.textContent="The Academy could not verify your access. Please refresh and try again.";console.warn("Verification Academy:",error)}
