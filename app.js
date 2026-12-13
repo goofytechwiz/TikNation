@@ -107,7 +107,7 @@ async function loadVerificationPanel(){
   status.innerHTML="<strong>Latest application: "+(names[row.status]||"Received")+"</strong><span>"+String(row.category||"").replaceAll("_"," ")+"</span>"+(row.reviewer_note?"<p>"+escaped(row.reviewer_note)+"</p>":"")+(row.status==="rejected"?"<small>You may reapply after addressing the review feedback.</small>":"");
   if(row.status==="pending"){submit.disabled=true;submit.textContent="Application under review"}else{submit.disabled=false;submit.textContent="Submit a new application ↗"}
 }
-function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.()}}
+function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
@@ -875,3 +875,80 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(result.error){status.textContent=result.error.message||"Your application could not be submitted. Please try again.";button.disabled=false;button.textContent="Submit verification application ↗";return}
   status.innerHTML="<strong>Application received · Under review</strong><span>Our team will review the public evidence you provided. We never charge for verification.</span>";button.textContent="Application under review";toast("Your verification application was submitted.");
 });
+
+
+/* Founder Lock Room: sensitive actions are enforced by two-step-gated server RPCs. */
+(function initFounderLockRoom(){
+ const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),cases=$("#lock-recovery-list");
+ if(!room||!status)return;
+ let founder=false,busy=false;
+ const categories=[
+  ["verified_identity","🔷 Verified Identity"],["celebrity","🌟 Celebrity"],["actor_actress","🎭 Actor / Actress"],["public_figure","⭐ Public Figure"],["featured_creator","🎨 Featured Creator"],["business","🏢 Business"],["official_organization","🏛️ Official Organization"],["community_partner","🤝 Community Partner"],["musician_artist","🎵 Musician / Artist"],["athlete","🏅 Athlete / Sports Figure"],["author_writer","📚 Author / Writer"],["journalist_media","📰 Journalist / Media"],["educator","🎓 Educator"],["nonprofit_charity","💚 Nonprofit / Charity"],["public_service","🏛️ Public Service"]
+ ];
+ async function checkFounder(){
+  if(!supabaseClient||!currentUser){founder=false;room.classList.add("hidden");return false}
+  const {data,error}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+  founder=!error&&data?.currentLevel==="aal2"&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com";
+  room.classList.toggle("hidden",!founder);
+  status.textContent=founder?"Founder access verified · two-step session active.":"Founder Lock Room is locked. Sign in as the founder and complete two-step authentication.";
+  return founder;
+ }
+ async function loadCases(){
+  if(!await checkFounder())return;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_recovery_cases");
+  if(error){cases.innerHTML="<p class='blocked-empty'>Recovery queue could not be loaded securely.</p>";return}
+  if(!data?.length){cases.innerHTML="<p class='lock-empty'>No account recovery requests have been submitted.</p>";return}
+  cases.innerHTML=data.map(c=>`<article class="lock-case" data-case-id="${esc(c.id)}"><div><b>@${esc(c.claimed_username)}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Contact:</b> ${esc(c.contact_email)}</p><p>${esc(c.details)}</p>${c.reviewer_note?"<p class='lock-note'>Founder note: "+esc(c.reviewer_note)+"</p>":""}<label>Review note (at least 12 characters)</label><textarea data-case-note maxlength="2000" placeholder="Record identity checks and next steps…"></textarea><div class="lock-actions"><button type="button" data-case-status="investigating">Investigating</button><button type="button" data-case-status="verified">Identity verified</button><button type="button" data-case-status="rejected">Reject</button><button type="button" data-case-status="resolved">Resolved</button></div></article>`).join("");
+ }
+ async function searchAccounts(query){
+  if(!await checkFounder())return;
+  results.innerHTML="<p class='blocked-empty'>Searching…</p>";
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_search_accounts",{p_query:query});
+  if(error){results.innerHTML="<p class='blocked-empty'>Search failed: "+esc(error.message)+"</p>";return}
+  if(!data?.length){results.innerHTML="<p class='lock-empty'>No matching accounts found.</p>";return}
+  results.innerHTML=data.map(a=>`<article class="lock-account" data-user-id="${esc(a.user_id)}"><div class="lock-account-head"><div><b>@${esc(a.username)}</b><small>${esc(a.display_name||"")} · ${esc(a.security_state||"active")}</small>${a.security_state_reason?"<small>Reason: "+esc(a.security_state_reason)+"</small>":""}</div><span class="lock-state">${esc(a.security_state||"active")}</span></div><label>Account action reason (at least 12 characters)</label><textarea data-account-reason maxlength="2000" placeholder="Document the policy reason and evidence…"></textarea><div class="lock-actions"><button type="button" data-account-state="suspended">Suspend</button><button type="button" data-account-state="banned">Ban</button><button type="button" data-account-state="deactivated">Shut down</button><button type="button" data-account-state="active">Restore account</button></div><div class="lock-badge-controls"><label>Badge family</label><select data-badge-category>${categories.map(x=>"<option value='"+x[0]+"'>"+x[1]+"</option>").join("")}</select><input data-badge-presence maxlength="500" placeholder="Official website / evidence link (optional)"><textarea data-badge-reason maxlength="2000" placeholder="Reason for badge grant or removal (at least 12 characters)…"></textarea><div class="lock-actions"><button type="button" data-badge-action="grant">Grant badge</button><button type="button" data-badge-action="revoke">Take away badge</button></div></div></article>`).join("");
+ }
+ $("#lock-account-search")?.addEventListener("submit",async e=>{e.preventDefault();const q=$("#lock-account-query").value.trim();if(q.length<3)return;await searchAccounts(q)});
+ results?.addEventListener("click",async e=>{
+  const stateBtn=e.target.closest("[data-account-state]"),badgeBtn=e.target.closest("[data-badge-action]");if(!stateBtn&&!badgeBtn)return;
+  if(busy||!await checkFounder())return;
+  const card=e.target.closest(".lock-account"),reason=card.querySelector("[data-account-reason]")?.value.trim()||"";
+  if(stateBtn){
+   const state=stateBtn.dataset.accountState;
+   if(reason.length<12){toast("Add a reason of at least 12 characters.");return}
+   if(!window.confirm((state==="active"?"Restore":state==="banned"?"Ban":state==="deactivated"?"Shut down":"Suspend")+" @"+card.querySelector("b").textContent.replace("@","")+"?"))return;
+   busy=true;stateBtn.disabled=true;
+   const {data,error}=await supabaseClient.rpc("tiknation_founder_set_account_state",{p_user_id:card.dataset.userId,p_state:state,p_reason:reason});
+   busy=false;stateBtn.disabled=false;
+   if(error)toast(error.message||"Account action failed.");else{toast("Account status updated.");await searchAccounts($("#lock-account-query").value.trim())}
+  }
+  if(badgeBtn){
+   const grant=badgeBtn.dataset.badgeAction==="grant",badgeReason=card.querySelector("[data-badge-reason]")?.value.trim()||"";
+   if(badgeReason.length<12){toast("Add a badge decision reason of at least 12 characters.");return}
+   if(!window.confirm((grant?"Grant":"Remove")+" this badge?"))return;
+   busy=true;badgeBtn.disabled=true;
+   const {error}=await supabaseClient.rpc("tiknation_founder_set_badge",{p_user_id:card.dataset.userId,p_category:card.querySelector("[data-badge-category]").value,p_presence:card.querySelector("[data-badge-presence]").value.trim(),p_grant:grant,p_reason:badgeReason});
+   busy=false;badgeBtn.disabled=false;
+   if(error)toast(error.message||"Badge action failed.");else toast(grant?"Badge granted.":"Badge removed.");
+  }
+ });
+ cases?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-case-status]");if(!button||busy||!await checkFounder())return;
+  const card=button.closest("[data-case-id]"),note=card.querySelector("[data-case-note]").value.trim();
+  if(note.length<12){toast("Add a private review note of at least 12 characters.");return}
+  busy=true;button.disabled=true;
+  const {error}=await supabaseClient.rpc("tiknation_founder_update_recovery_case",{p_case_id:card.dataset.caseId,p_status:button.dataset.caseStatus,p_note:note});
+  busy=false;button.disabled=false;
+  if(error)toast(error.message||"Recovery case update failed.");else{toast("Recovery case updated.");await loadCases()}
+ });
+ $("#lock-room-refresh")?.addEventListener("click",async()=>{await checkFounder();await loadCases()});
+ $("#lock-recovery-refresh")?.addEventListener("click",loadCases);
+ $("#account-recovery-form")?.addEventListener("submit",async e=>{
+  e.preventDefault();const out=$("#recovery-submit-status");if(!currentUser){out.textContent="Sign in before submitting this request.";return}
+  const button=e.submitter;button.disabled=true;out.textContent="Submitting privately…";
+  const {error}=await supabaseClient.rpc("tiknation_submit_recovery_case",{p_username:$("#recovery-username").value.trim().replace(/^@/,""),p_contact_email:$("#recovery-contact").value.trim(),p_details:$("#recovery-details").value.trim()});
+  button.disabled=false;out.textContent=error?(error.message||"Request could not be submitted."):"Your private request has been received. Do not send anyone your password or sign-in codes.";
+  if(!error)e.target.reset();
+ });
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder())await loadCases()};
+})();
