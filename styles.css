@@ -1241,3 +1241,19 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 /* Expanded verification badge family */
 .badge-identity{background:linear-gradient(110deg,#e5f0ff,#e4eaff);border-color:#c7d7f1;color:#3d6197}
 .badge-founder{background:linear-gradient(110deg,#fff2d6,#fff8e6);border-color:#ecd6a5;color:#936b27}
+
+
+/* Distinct visual identities for every TikNation verification family */
+.profile-verification-badge{box-shadow:0 2px 7px rgba(35,55,80,.07);transition:transform .18s ease,box-shadow .18s ease}
+.profile-verification-badge:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(35,55,80,.13)}
+.badge-actor{background:linear-gradient(115deg,#ffe5ed,#f7dffb);border-color:#edbfd6;color:#8b4269}
+.badge-public-figure{background:linear-gradient(115deg,#fff0c9,#ffe4a5);border-color:#edce80;color:#835c16}
+.badge-business{background:linear-gradient(115deg,#dff7f4,#d8edff);border-color:#b6dfdf;color:#236d70}
+.badge-official{background:linear-gradient(115deg,#e5e9ff,#dce5ff);border-color:#c1cdf2;color:#4a5792}
+.badge-musician{background:linear-gradient(115deg,#fce2ff,#f1e3ff);border-color:#e3c4ed;color:#854c91}
+.badge-athlete{background:linear-gradient(115deg,#e1f6dc,#d6f1e7);border-color:#b9dfbd;color:#39754b}
+.badge-author{background:linear-gradient(115deg,#ffedda,#fce2d0);border-color:#ebcbb2;color:#895b3c}
+.badge-journalist{background:linear-gradient(115deg,#e1f1ff,#e1eaff);border-color:#bfd7ef;color:#38658f}
+.badge-educator{background:linear-gradient(115deg,#fff2d8,#f8e8c8);border-color:#ead4a8;color:#80632b}
+.badge-nonprofit{background:linear-gradient(115deg,#e0f6e8,#d7f0df);border-color:#b7dfc4;color:#34724d}
+.badge-public-service{background:linear-gradient(115deg,#e7eaff,#e2e4f8);border-color:#c9ccef;color:#555b91}
