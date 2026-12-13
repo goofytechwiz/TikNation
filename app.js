@@ -1013,7 +1013,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  });
  $("#founder-mfa-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const code=$("#founder-mfa-code").value.trim(),button=$("#founder-mfa-verify");
-  if(!/^\\d{6}$/.test(code)){mfaMessage.textContent="Enter the six-digit code from your authenticator app.";return}
+  if(!/^[0-9]{6}$/.test(code)){mfaMessage.textContent="Enter the six-digit code from your authenticator app.";return}
   button.disabled=true;button.textContent="Verifying…";mfaMessage.textContent="";
   const verified=await supabaseClient.auth.mfa.verify({factorId:founderFactorId,challengeId:founderChallengeId,code});
   button.disabled=false;button.textContent="Verify and unlock ↗";
