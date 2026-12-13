@@ -167,3 +167,21 @@ body{background:radial-gradient(ellipse at 8% 5%,#ffe3ed 0,transparent 34%),radi
 .nav-item.active{background:linear-gradient(120deg,#fff0f5,#f2efff);border-radius:15px}
 @media(min-width:760px){.hero-card{min-height:310px}.hero-art{border-radius:0 24px 24px 0}.quick-links button:hover{transform:translateY(-3px);box-shadow:0 13px 26px #816c9b20}}
 @media(max-width:600px){.hero-art{border-radius:22px 22px 0 0;min-height:225px}.welcome-row{border-radius:21px}.hero-card{box-shadow:0 15px 35px #77649a20}.quick-links button{min-height:48px}}
+
+
+/* MOBILE HERO READABILITY FIX — based on the live phone screenshot */
+.hero-card{background:linear-gradient(135deg,#fffafd 0%,#fff7fb 52%,#f2fbff 100%);color:#302d50;border-color:#eadff1}
+.hero-copy{color:#302d50}
+.hero-copy .pill-coral{background:linear-gradient(100deg,#ffe5ed,#eee7ff);color:#76539b;border:1px solid #ead8f1}
+.hero-copy h2{color:#38304f;background:none;-webkit-text-fill-color:initial}
+.hero-copy p{color:#66627d}
+.hero-copy .primary-button{background:linear-gradient(100deg,#f36e96,#a47be8 60%,#56bdcb);color:#fff}
+.hero-note{color:#684d91;background:rgba(255,255,255,.92);border:1px solid #fff;box-shadow:0 8px 25px #715c9c25}
+@media(max-width:600px){
+ .hero-card{grid-template-columns:1fr}
+ .hero-art{grid-row:1;min-height:190px}
+ .hero-copy{padding:23px 22px 25px}
+ .hero-copy h2{font-size:clamp(31px,9vw,39px);line-height:1.08;margin:16px 0 10px}
+ .hero-copy p{font-size:13px;line-height:1.6;margin-bottom:18px}
+ .hero-copy .pill-coral{font-size:9px;letter-spacing:.8px}
+}
