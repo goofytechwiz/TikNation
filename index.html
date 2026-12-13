@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-settings-v20">
+  <link rel="stylesheet" href="./styles.css?v=20261213-privacy-notifications-v21">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -174,6 +174,34 @@
           <button class="settings-action" id="settings-reset-preferences" type="button">Reset display and appearance preferences <span>↻</span></button>
           <p class="settings-group-copy" id="settings-preferences-message" role="status" aria-live="polite"></p>
         </div>
+        <div class="settings-group" id="privacy-preferences-group">
+          <h2>Profile visibility &amp; privacy</h2>
+          <p class="settings-group-copy">Choose who can find your profile and how people can interact with you. These choices are saved to your TikNation account.</p>
+          <p class="settings-save-status" id="privacy-save-status" role="status" aria-live="polite">Sign in to manage account privacy.</p>
+          <div class="setting-row"><div><strong>Private account</strong><p>Limit profile and content visibility to approved followers when supported.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="private_account" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Show me in search</strong><p>Allow your profile to appear in creator search.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="searchable" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Show activity status</strong><p>Let people see when you are active.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="activity_visible" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Allow mentions</strong><p>Let other creators mention your username.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="allow_mentions" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Show followers</strong><p>Display your follower list on your profile.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="show_followers" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Show following</strong><p>Display the creators you follow.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="show_following" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Who can message me</strong><p>Choose who may send you messages.</p></div><select class="settings-select" data-privacy-setting="who_can_message" disabled><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="following">People I follow</option><option value="none">Nobody</option></select></div>
+          <div class="setting-row"><div><strong>Who can comment</strong><p>Choose who may comment on your posts.</p></div><select class="settings-select" data-privacy-setting="who_can_comment" disabled><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="following">People I follow</option><option value="none">Nobody</option></select></div>
+          <div class="setting-row"><div><strong>Who can tag me</strong><p>Choose who may tag your account.</p></div><select class="settings-select" data-privacy-setting="who_can_tag" disabled><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="following">People I follow</option><option value="none">Nobody</option></select></div>
+        </div>
+        <div class="settings-group" id="notification-preferences-group">
+          <h2>Notification preferences</h2>
+          <p class="settings-group-copy">Choose the activity types you want TikNation to include in your notification preferences. Your choices are saved to your account.</p>
+          <p class="settings-save-status" id="notification-save-status" role="status" aria-live="polite">Sign in to manage notification preferences.</p>
+          <div class="setting-row"><div><strong>Likes</strong><p>Activity on your creations.</p></div><label class="switch"><input type="checkbox" data-notification-setting="likes" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Comments</strong><p>New comments on your posts.</p></div><label class="switch"><input type="checkbox" data-notification-setting="comments" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>New followers</strong><p>When someone follows you.</p></div><label class="switch"><input type="checkbox" data-notification-setting="follows" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Messages</strong><p>When someone sends you a message.</p></div><label class="switch"><input type="checkbox" data-notification-setting="messages" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Event reminders</strong><p>Reminders for creator events.</p></div><label class="switch"><input type="checkbox" data-notification-setting="event_reminders" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Creator updates</strong><p>Important TikNation creator news.</p></div><label class="switch"><input type="checkbox" data-notification-setting="creator_updates" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Appeal updates</strong><p>Updates about your submitted appeals.</p></div><label class="switch"><input type="checkbox" data-notification-setting="appeal_updates" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Notification sounds</strong><p>Allow sounds when notification delivery is available.</p></div><label class="switch"><input type="checkbox" data-notification-setting="sounds" disabled><span></span></label></div>
+          <p class="settings-group-copy settings-note">These are saved notification preferences. Push and email delivery controls will appear when those delivery channels are enabled.</p>
+        </div>
         <div class="settings-group">
           <h2>Account</h2>
           <div class="setting-row"><div><strong>Connection status</strong><p id="settings-account-status">Checking your account…</p></div><span class="setting-status" id="settings-status-pill">Checking</span></div>
@@ -283,7 +311,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-settings-v20"></script>
+  <script src="./app.js?v=20261213-privacy-notifications-v21"></script>
 
 <script>
 (function(){
