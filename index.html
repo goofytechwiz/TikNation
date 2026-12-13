@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-signal-city-cleanup-v7">
+  <link rel="stylesheet" href="./styles.css?v=20261213-tiknation-magic-v8">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -218,24 +218,25 @@
   }
   function seed(){
     var w=stage.clientWidth,h=stage.clientHeight;
-    particles=Array.from({length:95},function(){return{x:w*.5+(Math.random()-.5)*w*.62,y:h*.78+Math.random()*h*.2,vx:(Math.random()-.5)*.55,vy:-(.35+Math.random()*1.25),r:.6+Math.random()*2.1,a:.25+Math.random()*.7,hue:Math.random()>.7?75:190};});
+    var hues=[75,190,350,265];particles=Array.from({length:68},function(){return{x:w*.5+(Math.random()-.5)*w*.58,y:h*.78+Math.random()*h*.2,vx:(Math.random()-.5)*.42,vy:-(.3+Math.random()*.95),r:.55+Math.random()*1.65,a:.25+Math.random()*.55,hue:hues[Math.floor(Math.random()*hues.length)]};});
   }
   function draw(){
     if(!active)return;
     var w=stage.clientWidth,h=stage.clientHeight;ctx2.clearRect(0,0,w,h);
     var glow=ctx2.createRadialGradient(w/2,h*.7,4,w/2,h*.7,w*.48);
-    glow.addColorStop(0,"rgba(65,221,255,.12)");glow.addColorStop(1,"rgba(65,221,255,0)");
+    glow.addColorStop(0,"rgba(65,221,255,.10)");glow.addColorStop(.48,"rgba(169,139,255,.055)");glow.addColorStop(1,"rgba(65,221,255,0)");
     ctx2.fillStyle=glow;ctx2.fillRect(0,0,w,h);
     particles.forEach(function(p){
       p.x+=p.vx;p.y+=p.vy;p.a-=.0017;
       if(p.y<h*.15||p.a<=0){p.x=w*.5+(Math.random()-.5)*w*.55;p.y=h*.78+Math.random()*h*.18;p.a=.3+Math.random()*.7;p.vy=-(.35+Math.random()*1.2);}
       ctx2.beginPath();ctx2.arc(p.x,p.y,p.r,0,Math.PI*2);
-      ctx2.fillStyle=p.hue===75?"rgba(217,255,69,"+p.a+")":"rgba(73,211,255,"+p.a+")";ctx2.shadowBlur=12;ctx2.shadowColor=p.hue===75?"#d9ff45":"#49d3ff";ctx2.fill();
+      var palette={75:"217,255,69",190:"73,211,255",350:"255,118,95",265:"169,139,255"};var tint=palette[p.hue]||palette[190];ctx2.fillStyle="rgba("+tint+","+p.a+")";ctx2.shadowBlur=8;ctx2.shadowColor="rgba("+tint+",.75)";ctx2.fill();
     });
     ctx2.shadowBlur=0;frame=requestAnimationFrame(draw);
   }
   function setActive(value){
     active=value;stage.classList.toggle("is-projecting",active);
+    stage.classList.remove("portal-awakening");if(active){void stage.offsetWidth;stage.classList.add("portal-awakening");}
     activate.setAttribute("aria-pressed",String(active));
     activate.textContent=active?"◈ Projection active · Power down":"✧ Activate projection";
     if(active){resize();seed();cancelAnimationFrame(frame);draw();}
