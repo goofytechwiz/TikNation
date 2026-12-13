@@ -38,16 +38,16 @@ $("#new-video").addEventListener("click",()=>toast("Video uploads are coming in 
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
 $("#edit-profile").addEventListener("click",openProfileEditor);
 $("#post-text").addEventListener("input",e=>$("#char-count").textContent=e.target.value.length+" / 500");
-$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabase.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";go("home");toast("Your post is live on TikNation!")});
+$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";go("home");toast("Your post is live on TikNation!")});
 $("#community-list").addEventListener("click",e=>{const b=e.target.closest("[data-join]");if(!b)return;b.textContent=b.textContent==="Joined ✓"?"Join +":"Joined ✓";b.style.background=b.textContent==="Joined ✓"?"#e5f5eb":"white";b.style.borderColor=b.textContent==="Joined ✓"?"#c6e8d3":"#ffd0c6";toast(b.textContent==="Joined ✓"?"Added to your communities.":"Left the community.")});
 renderPosts();renderLive();renderCommunities();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* TikNation account and database connection */
-let supabase = null;
+let supabaseClient = null;
 let accountSdkFailure = "";
 function initializeSupabase() {
-  if (supabase) return true;
+  if (supabaseClient) return true;
   if (!window.TIKNATION_SUPABASE_URL || !window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) {
     accountSdkFailure = "TikNation's account configuration did not load. Please refresh and try again.";
     console.error("TikNation: account configuration is missing.");
@@ -59,7 +59,7 @@ function initializeSupabase() {
     return false;
   }
   try {
-    supabase = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY, {
+    supabaseClient = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
@@ -67,8 +67,8 @@ function initializeSupabase() {
         storageKey: "sb-mekzfezaefcimxncklfj-auth-token"
       }
     });
-    window.__TIKNATION_SUPABASE_CLIENT = supabase;
-    supabase.auth.onAuthStateChange((_event, session) => {
+    window.__TIKNATION_SUPABASE_CLIENT = supabaseClient;
+    supabaseClient.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
       if (!currentUser) currentProfile = null;
       updateAccountUI();
@@ -122,13 +122,13 @@ function updateAccountUI() {
   }
 }
 async function loadOrCreateProfile(user, preferredUsername) {
-  const read = await supabase.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id", user.id).maybeSingle();
+  const read = await supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id", user.id).maybeSingle();
   if (read.error) throw read.error;
   if (read.data) { currentProfile = read.data; updateAccountUI(); return read.data; }
   const raw = preferredUsername || user.user_metadata?.username || user.email?.split("@")[0] || "creator";
   const username = raw.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24) || "creator";
   const display_name = user.user_metadata?.display_name || raw;
-  const created = await supabase.from("profiles").insert({ id: user.id, username, display_name, bio: "" }).select("id,username,display_name,bio,avatar_url").single();
+  const created = await supabaseClient.from("profiles").insert({ id: user.id, username, display_name, bio: "" }).select("id,username,display_name,bio,avatar_url").single();
   if (created.error) throw created.error;
   currentProfile = created.data; updateAccountUI(); return created.data;
 }
@@ -136,14 +136,14 @@ function mapRemotePost(p) {
   return { id:p.id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", emoji:"✨", art:"art-b", likes:0, remote:true };
 }
 async function loadRemotePosts() {
-  if (!supabase) return;
-  const result = await supabase.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type").eq("status", "published").order("created_at", { ascending:false }).limit(12);
+  if (!supabaseClient) return;
+  const result = await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type").eq("status", "published").order("created_at", { ascending:false }).limit(12);
   if (result.error) { console.warn("TikNation feed could not load:", result.error.message); return; }
   if (result.data && result.data.length) { posts = result.data.map(mapRemotePost).concat(samples); renderPosts(); }
 }
 async function refreshSession() {
-  if (!supabase) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
-  const result = await supabase.auth.getSession();
+  if (!supabaseClient) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
+  const result = await supabaseClient.auth.getSession();
   if (result.error) { console.warn(result.error.message); return; }
   currentUser = result.data.session?.user || null;
   if (currentUser) {
@@ -162,11 +162,11 @@ async function openProfileEditor() {
 }
 $("#auth-open").addEventListener("click", async () => {
   if (!currentUser) { openAuthDialog(); return; }
-  if (!supabase) { toast("The account service is reconnecting. Please try again."); return; }
+  if (!supabaseClient) { toast("The account service is reconnecting. Please try again."); return; }
   const button = $("#auth-open");
   button.disabled = true;
   try {
-    const result = await supabase.auth.signOut();
+    const result = await supabaseClient.auth.signOut();
     if (result.error) throw result.error;
     currentUser = null;
     currentProfile = null;
@@ -183,11 +183,11 @@ $("#auth-switch").addEventListener("click", () => setAuthMode(authMode === "sign
 $("#auth-form").addEventListener("submit", async event => {
   event.__tiknationAuthHandled = true;
   event.preventDefault();
-  if (!supabase) {
+  if (!supabaseClient) {
     $("#auth-message").textContent = "Connecting to the account service…";
     await accountSdkReady;
   }
-  if (!supabase) {
+  if (!supabaseClient) {
     $("#auth-message").textContent = accountSdkFailure || "TikNation could not initialize its account service. Please refresh and try again.";
     return;
   }
@@ -199,7 +199,7 @@ $("#auth-form").addEventListener("submit", async event => {
       const username = $("#auth-username").value.trim();
       const display_name = $("#auth-display-name").value.trim() || username;
       if (!/^[A-Za-z0-9_.]{3,24}$/.test(username)) throw new Error("Choose a username with 3–24 letters, numbers, dots, or underscores.");
-      const result = await supabase.auth.signUp({ email, password, options:{ data:{ username, display_name } } });
+      const result = await supabaseClient.auth.signUp({ email, password, options:{ data:{ username, display_name } } });
       if (result.error) throw result.error;
       if (result.data.session && result.data.user) {
         currentUser = result.data.user; await loadOrCreateProfile(result.data.user, username); updateAccountUI();
@@ -208,7 +208,7 @@ $("#auth-form").addEventListener("submit", async event => {
         $("#auth-message").textContent = "Check your email for the confirmation link. After confirming, come back and sign in.";
       }
     } else {
-      const result = await supabase.auth.signInWithPassword({ email, password });
+      const result = await supabaseClient.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
       currentUser = result.data.user; await loadOrCreateProfile(result.data.user); updateAccountUI();
       $("#auth-dialog").close(); toast("You're signed in. Welcome back!");
@@ -226,26 +226,26 @@ $("#profile-form").addEventListener("submit", async event => {
   event.preventDefault(); if (!currentUser) return;
   const display_name = $("#edit-display-name").value.trim();
   const bio = $("#edit-bio").value.trim();
-  const result = await supabase.from("profiles").update({ display_name, bio }).eq("id", currentUser.id).select("id,username,display_name,bio,avatar_url").single();
+  const result = await supabaseClient.from("profiles").update({ display_name, bio }).eq("id", currentUser.id).select("id,username,display_name,bio,avatar_url").single();
   if (result.error) { $("#profile-message").textContent = result.error.message; $("#profile-message").classList.add("error"); return; }
   currentProfile = result.data; updateAccountUI(); $("#profile-dialog").close(); toast("Your profile has been updated.");
 });
 $("#sign-out").addEventListener("click", async () => {
-  if (!supabase) return;
-  const result = await supabase.auth.signOut();
+  if (!supabaseClient) return;
+  const result = await supabaseClient.auth.signOut();
   if (result.error) { toast(result.error.message); return; }
   currentUser = null; currentProfile = null; updateAccountUI(); toast("You've signed out.");
 });
 function loadTikNationAccountSdk(index = 0) {
   if (window.supabase && window.supabase.createClient) {
     initializeSupabase();
-    return Promise.resolve(!!supabase);
+    return Promise.resolve(!!supabaseClient);
   }
   // Prefer the version-pinned, same-origin browser bundle. CDNs remain fallback only.
   const sources = [
-    "./vendor/supabase.js",
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",
-    "https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
+    "./vendor/supabaseClient.js",
+    "https://cdn.jsdelivr.net/npm/@supabaseClient/supabaseClient-js@2.120.0/dist/umd/supabaseClient.js",
+    "https://unpkg.com/@supabaseClient/supabaseClient-js@2.120.0/dist/umd/supabaseClient.js"
   ];
   if (index >= sources.length) {
     const message = $("#auth-message");
@@ -261,7 +261,7 @@ function loadTikNationAccountSdk(index = 0) {
     script.onload = () => {
       if (window.supabase && typeof window.supabase.createClient === "function") {
         const initialized = initializeSupabase();
-        resolve(!!initialized && !!supabase);
+        resolve(!!initialized && !!supabaseClient);
       } else {
         accountSdkFailure = "The account library downloaded, but did not expose the expected browser client. Trying the backup source…";
         script.remove();
