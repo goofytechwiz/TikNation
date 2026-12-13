@@ -249,13 +249,13 @@ function updateAccountUI() {
   if(document.body.dataset.currentPage==="settings")loadVerificationPanel();
 }
 async function loadOrCreateProfile(user, preferredUsername) {
-  const read = await supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id", user.id).maybeSingle();
+  const read = await supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url,security_state").eq("id", user.id).maybeSingle();
   if (read.error) throw read.error;
-  if (read.data) { currentProfile = read.data; updateAccountUI(); return read.data; }
+  if (read.data) { if(read.data.security_state && read.data.security_state!=="active"){await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;updateAccountUI();toast("This TikNation account is currently restricted. Contact TikNation Support.");return null;} currentProfile = read.data; updateAccountUI(); return read.data; }
   const raw = preferredUsername || user.user_metadata?.username || user.email?.split("@")[0] || "creator";
   const username = raw.toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 24) || "creator";
   const display_name = user.user_metadata?.display_name || raw;
-  const created = await supabaseClient.from("profiles").insert({ id: user.id, username, display_name, bio: "" }).select("id,username,display_name,bio,avatar_url").single();
+  const created = await supabaseClient.from("profiles").insert({ id: user.id, username, display_name, bio: "" }).select("id,username,display_name,bio,avatar_url,security_state").single();
   if (created.error) throw created.error;
   currentProfile = created.data; updateAccountUI(); return created.data;
 }
