@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-account-management-v22">
+  <link rel="stylesheet" href="./styles.css?v=20261213-settings-nav-v23">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -219,9 +219,9 @@
         </div>
         <div class="settings-group" id="account-management-group">
           <h2>Account management</h2>
-          <p class="settings-group-copy">You can update your password using the recovery email above. If you decide to leave TikNation, account deletion requires your current password and a separate confirmation. This action cannot be undone.</p>
-          <button class="settings-action danger-action" id="settings-delete-account" type="button" disabled>Delete my TikNation account <span>↗</span></button>
-          <p class="settings-group-copy" id="settings-management-status" role="status" aria-live="polite">Sign in to manage your account.</p>
+          <p class="settings-group-copy">Password recovery is available above. Secure account deletion is not available yet; this control will be enabled only after the server-side deletion safeguards are built and tested.</p>
+          <button class="settings-action danger-action" id="settings-delete-account" type="button" disabled>Account deletion is not available yet</button>
+          <p class="settings-group-copy" id="settings-management-status" role="status" aria-live="polite">Secure account deletion is still being built. Your account remains active; use password recovery above for account access help.</p>
         </div>
         <div class="settings-group hidden" id="moderation-group">
           <h2>Moderation desk</h2>
@@ -238,6 +238,7 @@
       <button class="nav-create" data-page="create" aria-label="Create"><span>＋</span></button>
       <button class="nav-item" data-page="live"><span class="live-nav-icon">◉</span><small>Live</small></button>
       <button class="nav-item" data-page="community"><span>♡</span><small>Community</small></button>
+      <button class="nav-item" data-page="settings" aria-label="Settings"><span>⚙</span><small>Settings</small></button>
     </nav>
   </div>
   <dialog id="auth-dialog">
@@ -327,7 +328,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-account-management-v22"></script>
+  <script src="./app.js?v=20261213-settings-nav-v23"></script>
 
 <script>
 (function(){
