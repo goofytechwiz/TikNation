@@ -196,3 +196,54 @@ dialog{background:#18223d;color:#fff;border:1px solid #ffffff45;box-shadow:0 25p
 .auth-intro,.auth-switch-line{color:#d0d7e8}.auth-message{color:#91e6c8}.close-button{background:#ffffff18;color:#fff}
 .dialog-head h2{color:#fff}.dialog-bottom span{color:#c0c8dc}
 @media(min-width:760px){.app-shell{box-shadow:0 0 0 1px #ffffff20,0 28px 100px #000b}}
+
+
+/* LIVING MAGIC MOTION LAYER */
+body{position:relative;isolation:isolate}
+body:before{
+  content:"";position:fixed;inset:-18%;z-index:0;pointer-events:none;opacity:.42;
+  background-image:
+    radial-gradient(circle,#fff 0 1px,transparent 1.8px),
+    radial-gradient(circle,#ffd5f2 0 1px,transparent 1.8px),
+    radial-gradient(circle,#9defff 0 1px,transparent 1.8px);
+  background-size:73px 89px,117px 131px,163px 149px;
+  background-position:0 0,31px 47px,78px 19px;
+  animation:pixie-drift 38s linear infinite,star-twinkle 5s ease-in-out infinite alternate;
+}
+body:after{
+  content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;opacity:.34;
+  background:radial-gradient(ellipse at 25% 35%,#ff78b533,transparent 34%),radial-gradient(ellipse at 72% 62%,#46e5dc30,transparent 36%),radial-gradient(ellipse at 52% 10%,#a58aff2b,transparent 32%);
+  filter:blur(28px);animation:aurora-drift 24s ease-in-out infinite alternate;
+}
+.app-shell{position:relative;z-index:1}
+@keyframes pixie-drift{from{background-position:0 0,31px 47px,78px 19px}to{background-position:0 -260px,31px -180px,78px -340px}}
+@keyframes star-twinkle{0%{opacity:.22}50%{opacity:.48}100%{opacity:.3}}
+@keyframes aurora-drift{0%{transform:translate3d(-2%,1%,0) rotate(-3deg) scale(1)}100%{transform:translate3d(3%,-2%,0) rotate(4deg) scale(1.08)}}
+.brand-mark{animation:brand-hover 5s ease-in-out infinite}
+@keyframes brand-hover{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+.sparkle{animation:sparkle-turn 8s ease-in-out infinite;transform-origin:60% 55%}
+@keyframes sparkle-turn{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(9deg) scale(1.1)}}
+.primary-button,.auth-button,.nav-create{position:relative;overflow:hidden;isolation:isolate}
+.primary-button:after,.auth-button:after,.nav-create:after{
+  content:"";position:absolute;top:-60%;bottom:-60%;left:-55%;width:34%;
+  background:linear-gradient(90deg,transparent,#ffffff8a,transparent);
+  transform:rotate(22deg);animation:button-glint 6.5s ease-in-out infinite;pointer-events:none;
+}
+@keyframes button-glint{0%,62%{left:-55%;opacity:0}70%{opacity:1}88%,100%{left:130%;opacity:0}}
+.hero-art{transform:translateZ(0)}
+.hero-art:before{animation:hero-glow 9s ease-in-out infinite alternate}
+@keyframes hero-glow{from{filter:hue-rotate(-7deg) brightness(1)}to{filter:hue-rotate(12deg) brightness(1.12)}}
+.post-art,.live-cover{transition:filter .3s ease}
+.post-card:hover .post-art,.live-card:hover .live-cover{filter:saturate(1.18) brightness(1.08)}
+.nav-item{transition:color .2s ease,transform .2s ease}
+.nav-item:active{transform:scale(.94)}
+#faith-trust-dust{animation:motto-glow 4.5s ease-in-out infinite alternate}
+@keyframes motto-glow{from{filter:drop-shadow(0 0 0 #d7a5ff00)}to{filter:drop-shadow(0 0 7px #d7a5ff99)}}
+@media(max-width:600px){
+  body:before{opacity:.25;background-size:91px 107px,143px 157px,187px 173px}
+  body:after{opacity:.24;filter:blur(36px)}
+  .primary-button:after,.auth-button:after,.nav-create:after{animation-duration:9s}
+}
+@media(prefers-reduced-motion:reduce){
+  body:before,body:after,.brand-mark,.sparkle,.primary-button:after,.auth-button:after,.nav-create:after,.hero-art:before,#faith-trust-dust{animation:none!important}
+}
