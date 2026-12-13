@@ -605,7 +605,10 @@ $("#password-reset-form").addEventListener("submit",async event=>{
   try{
     const result=await supabaseClient.auth.updateUser({password});
     if(result.error)throw result.error;
-    $("#password-reset-form").reset();$("#password-reset-dialog").close();toast("Your password has been updated.");
+    const recovery=await supabaseClient.functions.invoke("tiknation-account-safety",{body:{action:"confirm_recovery"}});
+    $("#password-reset-form").reset();$("#password-reset-dialog").close();
+    if(recovery.data?.success){await supabaseClient.auth.signOut({scope:"local"});toast("Recovery completed. All existing sessions were revoked. Sign in again with your new password.");}
+    else toast("Your password has been updated.");
   }catch(error){message.textContent=error.message||"Your password could not be updated.";message.classList.add("error")}
   finally{button.disabled=false;button.textContent="Update password ↗"}
 });
