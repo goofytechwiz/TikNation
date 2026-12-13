@@ -127,6 +127,21 @@ function setAuthMode(mode) {
   $("#auth-message").textContent = "";
 }
 function openAuthDialog() { setAuthMode("signin"); $("#auth-dialog").showModal(); }
+function applyCreatorAvatar(element, name, imageUrl) {
+  if (!element) return;
+  const initial = (name.trim()[0] || "T").toUpperCase();
+  element.textContent = initial;
+  element.style.backgroundImage = "";
+  element.classList.remove("has-profile-photo");
+  if (!imageUrl) return;
+  try {
+    const url = new URL(imageUrl);
+    if (url.protocol !== "https:") return;
+    element.textContent = "";
+    element.style.backgroundImage = `url("${url.href.replaceAll('"', "%22")}")`;
+    element.classList.add("has-profile-photo");
+  } catch {}
+}
 function updateAccountUI() {
   $("#auth-open").classList.remove("hidden");
   $("#auth-open").textContent = currentUser ? "Sign out" : "Sign in";
@@ -143,8 +158,8 @@ function updateAccountUI() {
     if (aboutBio) aboutBio.textContent = currentProfile.bio || "This creator is finding new ways to make, share, and connect.";
     if (aboutUsername) aboutUsername.textContent = "@" + currentProfile.username;
     if (aboutAccount) aboutAccount.textContent = "TikNation member";
-    $("#profile-avatar").textContent = (name.trim()[0] || "T").toUpperCase();
-    $("#profile-open").textContent = (name.trim()[0] || "T").toUpperCase();
+    applyCreatorAvatar($("#profile-avatar"), name, currentProfile.avatar_url);
+    applyCreatorAvatar($("#profile-open"), name, currentProfile.avatar_url);
   } else {
     $("#profile-display-name").textContent = "MattOnLive";
     $("#profile-username").textContent = "@MattOnLive · Preview profile";
@@ -155,8 +170,8 @@ function updateAccountUI() {
     if (aboutBio) aboutBio.textContent = "Making things, meeting people, and creating the impossible. ✨";
     if (aboutUsername) aboutUsername.textContent = "@MattOnLive";
     if (aboutAccount) aboutAccount.textContent = "Preview profile";
-    $("#profile-avatar").textContent = "M";
-    $("#profile-open").textContent = "M";
+    applyCreatorAvatar($("#profile-avatar"), "MattOnLive", "");
+    applyCreatorAvatar($("#profile-open"), "MattOnLive", "");
   }
 }
 async function loadOrCreateProfile(user, preferredUsername) {
@@ -196,6 +211,7 @@ async function openProfileEditor() {
   if (!currentUser || !currentProfile) { openAuthDialog(); return; }
   $("#edit-display-name").value = currentProfile.display_name || "";
   $("#edit-bio").value = currentProfile.bio || "";
+  $("#edit-avatar-url").value = currentProfile.avatar_url || "";
   $("#profile-message").textContent = "";
   $("#profile-dialog").showModal();
 }
@@ -267,7 +283,13 @@ $("#profile-form").addEventListener("submit", async event => {
   event.preventDefault(); if (!currentUser) return;
   const display_name = $("#edit-display-name").value.trim();
   const bio = $("#edit-bio").value.trim();
-  const result = await supabaseClient.from("profiles").update({ display_name, bio }).eq("id", currentUser.id).select("id,username,display_name,bio,avatar_url").single();
+  const rawAvatar = $("#edit-avatar-url").value.trim();
+  let avatar_url = null;
+  if (rawAvatar) {
+    try { const parsed = new URL(rawAvatar); if (parsed.protocol !== "https:") throw new Error(); avatar_url = parsed.href; }
+    catch { $("#profile-message").textContent = "Please enter a valid HTTPS image link, or leave the field blank."; $("#profile-message").classList.add("error"); return; }
+  }
+  const result = await supabaseClient.from("profiles").update({ display_name, bio, avatar_url }).eq("id", currentUser.id).select("id,username,display_name,bio,avatar_url").single();
   if (result.error) { $("#profile-message").textContent = result.error.message; $("#profile-message").classList.add("error"); return; }
   currentProfile = result.data; updateAccountUI(); $("#profile-dialog").close(); toast("Your profile has been updated.");
 });
