@@ -96,7 +96,18 @@ async function loadCreatorPortfolio(){
 function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=short.map(x=>`<div class="live-person"><div class="live-ring"><div class="live-face">${x.emoji}</div></div><strong>${x.name}</strong><small>${x.viewers}</small></div>`).join("");$("#live-grid").innerHTML=live.map(x=>`<article class="live-card"><div class="live-cover" style="background:${x.bg}">${x.emoji}</div><div class="live-card-body"><strong>${x.name}</strong><p>${x.host}</p><span class="viewers">● ${x.viewers}</span></div></article>`).join("")}
 function renderCommunities(){$("#community-list").innerHTML=communities.map((x,i)=>`<article class="community-item"><div class="community-icon" style="background:${x.color}">${x.icon}</div><div class="community-info"><strong>${x.name}</strong><p>${x.desc}</p><small>${x.count}</small></div><button class="join-button" data-join="${i}">Join +</button></article>`).join("")}
 function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400)}
-function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}}
+async function loadVerificationPanel(){
+  const status=$("#verification-application-status"),form=$("#verification-application-form"),submit=$("#verification-submit");if(!status||!form)return;
+  if(!currentUser||!supabaseClient){status.textContent="Sign in to apply and check your application.";form.classList.add("verification-disabled");submit.disabled=true;return}
+  form.classList.remove("verification-disabled");submit.disabled=false;status.textContent="Checking your latest application…";
+  const result=await supabaseClient.from("verification_applications").select("id,status,category,reviewer_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(result.error){status.textContent="Your application status could not be loaded. Please try again later.";return}
+  const row=result.data;if(!row){status.textContent="No application yet. Choose a badge below when you're ready.";return}
+  const names={pending:"Under review",approved:"Approved",rejected:"Not approved"};
+  status.innerHTML="<strong>Latest application: "+(names[row.status]||"Received")+"</strong><span>"+String(row.category||"").replaceAll("_"," ")+"</span>"+(row.reviewer_note?"<p>"+escaped(row.reviewer_note)+"</p>":"")+(row.status==="rejected"?"<small>You may reapply after addressing the review feedback.</small>":"");
+  if(row.status==="pending"){submit.disabled=true;submit.textContent="Application under review"}else{submit.disabled=false;submit.textContent="Submit a new application ↗"}
+}
+function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}if(page==="settings")loadVerificationPanel()}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
@@ -193,6 +204,15 @@ function applyCreatorAvatar(element, name, imageUrl) {
     element.classList.add("has-profile-photo");
   } catch {}
 }
+async function loadProfileVerificationBadge(){
+  const target=$("#profile-verification-badges");if(!target)return;target.innerHTML="";
+  if(!supabaseClient||!currentProfile?.username)return;
+  const result=await supabaseClient.from("public_verified_creators").select("category,verification_type,presence").ilike("username",currentProfile.username).maybeSingle();
+  if(result.error||!result.data)return;
+  const key=String(result.data.category||"verified_identity").toLowerCase().replace(/[\\s-]+/g,"_");
+  const badges={founder:{label:"Founder",icon:"✦",cls:"founder"},verified_identity:{label:"Verified Identity",icon:"🔷",cls:"identity"},verified:{label:"Verified Identity",icon:"🔷",cls:"identity"},celebrity:{label:"Celebrity",icon:"🌟",cls:"celebrity"},public_figure:{label:"Public Figure",icon:"🌟",cls:"celebrity"},featured_creator:{label:"Featured Creator",icon:"🎨",cls:"creator"},creator:{label:"Featured Creator",icon:"🎨",cls:"creator"},official_organization:{label:"Official Organization",icon:"🏢",cls:"organization"},business:{label:"Official Organization",icon:"🏢",cls:"organization"},community_partner:{label:"Community Partner",icon:"🤝",cls:"partner"}};
+  const badge=badges[key]||{label:"Verified",icon:"🔷",cls:"identity"};const chip=document.createElement("span");chip.className="profile-verification-badge badge-"+badge.cls;chip.textContent=badge.icon+" "+badge.label;chip.title="TikNation "+badge.label+" badge";target.appendChild(chip);
+}
 function updateAccountUI() {
   $("#auth-open").classList.remove("hidden");
   $("#auth-open").textContent = currentUser ? "Sign out" : "Sign in";
@@ -211,6 +231,7 @@ function updateAccountUI() {
     if (aboutAccount) aboutAccount.textContent = "TikNation member";
     applyCreatorAvatar($("#profile-avatar"), name, currentProfile.avatar_url);
     applyCreatorAvatar($("#profile-open"), name, currentProfile.avatar_url);
+    loadProfileVerificationBadge();
   } else {
     $("#profile-display-name").textContent = "MattOnLive";
     $("#profile-username").textContent = "@MattOnLive · Preview profile";
@@ -223,6 +244,7 @@ function updateAccountUI() {
     if (aboutAccount) aboutAccount.textContent = "Preview profile";
     applyCreatorAvatar($("#profile-avatar"), "MattOnLive", "");
     applyCreatorAvatar($("#profile-open"), "MattOnLive", "");
+    const badgeTarget=$("#profile-verification-badges");if(badgeTarget)badgeTarget.innerHTML="";
   }
 }
 async function loadOrCreateProfile(user, preferredUsername) {
@@ -685,3 +707,20 @@ $("#report-form").addEventListener("submit",async event=>{
   if(supabaseClient?.auth?.onAuthStateChange)supabaseClient.auth.onAuthStateChange(()=>{load()});
   if(currentUser)setTimeout(load,0);else if(supabaseClient?.auth?.getSession)supabaseClient.auth.getSession().then(({data})=>{currentUser=data?.session?.user||currentUser;if(currentUser)load()});
 })();
+
+$("#verification-application-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const status=$("#verification-application-status"),button=$("#verification-submit");
+  if(!currentUser||!currentProfile||!supabaseClient){status.textContent="Please sign in before applying.";openAuthDialog();return}
+  const category=$("#verification-category").value,presence=$("#verification-presence").value.trim(),reason=$("#verification-reason").value.trim();
+  if(!category||!presence||!reason){status.textContent="Choose a badge and complete the required fields.";return}
+  let validUrl;try{validUrl=new URL(presence);if(validUrl.protocol!=="https:")throw new Error()}catch{status.textContent="Please provide a valid HTTPS website or portfolio link.";return}
+  const pending=await supabaseClient.from("verification_applications").select("id").eq("user_id",currentUser.id).eq("status","pending").limit(1).maybeSingle();
+  if(pending.error){status.textContent="We couldn't check for an existing application. Please try again.";return}
+  if(pending.data){status.textContent="You already have an application under review. Please wait for the review decision.";button.disabled=true;return}
+  const type=category==="celebrity"?"public_figure":(category==="official_organization"||category==="community_partner")?"business":"individual";
+  button.disabled=true;button.textContent="Submitting…";status.textContent="Sending your application securely…";
+  const payload={user_id:currentUser.id,username:currentProfile.username,category,presence:validUrl.href,reason,supporting_links:$("#verification-links").value.trim(),status:"pending",verification_type:type,entity_name:$("#verification-entity").value.trim()||null,contact_email:$("#verification-contact").value.trim()||null,representative_name:currentProfile.display_name||currentProfile.username,representative_role:"self"};
+  const result=await supabaseClient.from("verification_applications").insert(payload).select("id,status,category,created_at").single();
+  if(result.error){status.textContent=result.error.message||"Your application could not be submitted. Please try again.";button.disabled=false;button.textContent="Submit verification application ↗";return}
+  status.innerHTML="<strong>Application received · Under review</strong><span>Our team will review the public evidence you provided. We never charge for verification.</span>";button.textContent="Application under review";toast("Your verification application was submitted.");
+});
