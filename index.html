@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#fff9f2">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-studio-settings-6">
+  <link rel="stylesheet" href="./styles.css?v=20261213-studio-settings-7">
   <title>TikNation — Create. Connect. Belong.</title>
 </head>
 <body>
@@ -87,6 +87,21 @@
         <div class="profile-tabs"><button class="selected">Creations</button><button>About</button></div>
         <div class="empty-state"><span>✦</span><h3>Your creative space</h3><p>Your published creations will appear here.</p></div>
       </section>
+      <section class="page" id="page-settings">
+        <div class="page-intro"><p class="eyebrow">YOUR SPACE, YOUR WAY</p><h1>Studio <span>settings.</span></h1><p class="subcopy">Make TikNation feel right for you.</p></div>
+        <div class="settings-group">
+          <h2>Display preferences</h2>
+          <div class="setting-row"><div><strong>Reduce motion</strong><p>Turn off most animations and movement.</p></div><label class="switch" aria-label="Reduce motion"><input id="setting-reduced-motion" type="checkbox"><span></span></label></div>
+          <div class="setting-row"><div><strong>Extra contrast</strong><p>Make text and interface details easier to distinguish.</p></div><label class="switch" aria-label="Extra contrast"><input id="setting-contrast" type="checkbox"><span></span></label></div>
+        </div>
+        <div class="settings-group">
+          <h2>Account</h2>
+          <div class="setting-row"><div><strong>Connection status</strong><p id="settings-account-status">Checking your account…</p></div><span class="setting-status" id="settings-status-pill">Checking</span></div>
+          <button class="settings-action" id="settings-profile" type="button">Edit your profile <span>↗</span></button>
+          <button class="settings-action" id="settings-signout" type="button">Sign in or sign out <span>↗</span></button>
+        </div>
+        <div class="settings-footnote">✦ FAITH • TRUST • PIXIE DUST ✦</div>
+      </section>
     </main>
     <nav class="bottom-nav" aria-label="Main navigation">
       <button class="nav-item active" data-page="home"><span>⌂</span><small>Home</small></button>
@@ -120,6 +135,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-studio-settings-6"></script>
+  <script src="./app.js?v=20261213-studio-settings-7"></script>
 </body>
 </html>
