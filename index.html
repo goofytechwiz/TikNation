@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-creator-community-v10">
+  <link rel="stylesheet" href="./styles.css?v=20261213-creator-portfolio-v10">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -117,8 +117,20 @@
         </section>
         <div class="profile-account-actions"><button class="outline-button" data-go="settings">⚙ Settings</button><button class="outline-button hidden" id="sign-out">Sign out</button></div>
         <div class="stats"><div><strong>5</strong><span>Creations</span></div><div><strong>1</strong><span>Followers</span></div><div><strong>1</strong><span>Following</span></div><div><strong>200</strong><span>Test coins</span></div></div>
-        <div class="profile-tabs"><button class="selected">Creations</button><button>About</button></div>
-        <div class="empty-state"><span>✦</span><h3>Your creative space</h3><p>Your published creations will appear here.</p></div>
+        <section class="creator-badges" aria-label="Creator badges">
+          <div class="creator-badges-heading"><span>CREATOR BADGES</span><span>YOUR PROFILE, YOUR STORY</span></div>
+          <div class="creator-badge-list">
+            <span class="creator-badge badge-creator"><b>✦</b> CREATOR</span>
+            <span class="creator-badge badge-original"><b>◈</b> ORIGINALITY</span>
+            <span class="creator-badge badge-community"><b>♡</b> COMMUNITY</span>
+          </div>
+          <p>These are identity markers—not achievement awards. Your milestones can grow here as TikNation evolves.</p>
+        </section>
+        <div class="profile-tabs"><button class="selected" type="button">Creations</button><button type="button">About</button></div>
+        <section class="portfolio-panel" aria-label="Creator portfolio">
+          <div class="portfolio-heading"><div><span class="eyebrow">THE CREATOR PORTFOLIO</span><h3>Made by you.</h3></div><span class="portfolio-count">YOUR WORK</span></div>
+          <div class="portfolio-empty"><div class="portfolio-empty-art"><span>✦</span><i></i><i></i></div><div><h4>Your next creation belongs here.</h4><p>Share a post from Create and it can become part of your public creative story.</p><button class="portfolio-create" type="button" data-go="create">Start creating <span>↗</span></button></div></div>
+        </section>
       </section>
       <section class="page" id="page-settings">
         <div class="page-intro"><p class="eyebrow">YOUR SPACE, YOUR WAY</p><h1>Studio <span>settings.</span></h1><p class="subcopy">Make TikNation feel right for you.</p></div>
