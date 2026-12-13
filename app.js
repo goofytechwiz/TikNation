@@ -107,7 +107,7 @@ async function loadVerificationPanel(){
   status.innerHTML="<strong>Latest application: "+(names[row.status]||"Received")+"</strong><span>"+String(row.category||"").replaceAll("_"," ")+"</span>"+(row.reviewer_note?"<p>"+escaped(row.reviewer_note)+"</p>":"")+(row.status==="rejected"?"<small>You may reapply after addressing the review feedback.</small>":"");
   if(row.status==="pending"){submit.disabled=true;submit.textContent="Application under review"}else{submit.disabled=false;submit.textContent="Submit a new application ↗"}
 }
-function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}if(page==="settings")loadVerificationPanel()}
+function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
@@ -675,6 +675,59 @@ $("#report-form").addEventListener("submit",async event=>{
 
 
 
+
+/* Verification Academy: training status and quiz scoring are validated by private database functions. */
+(function initVerificationReviewerAcademy(){
+ const group=document.getElementById("verification-academy-group"),status=document.getElementById("verification-academy-status"),form=document.getElementById("verification-academy-quiz"),submit=document.getElementById("verification-academy-submit"),result=document.getElementById("verification-academy-result");
+ if(!group||!status||!form||!submit||!result)return;
+ let access=null,busy=false;
+ async function load(){
+  group.classList.add("hidden");access=null;
+  if(!currentUser||!supabaseClient)return;
+  status.textContent="Checking reviewer access and training record…";
+  try{
+   const response=await supabaseClient.rpc("tiknation_get_verification_reviewer_academy_status");
+   if(response.error){status.textContent="The Academy requires an active two-step authenticated session.";return}
+   access=response.data||{};
+   if(!access.is_reviewer&&!access.is_founder)return;
+   group.classList.remove("hidden");
+   if(access.is_founder&&!access.is_reviewer){
+    status.textContent="Founder preview · reviewer training is available to accounts with an active Verification Reviewer assignment.";
+    submit.disabled=true;submit.textContent="Assign a reviewer to begin training";
+    return;
+   }
+   const probation=access.probation_until?new Date(access.probation_until):null;
+   const remaining=probation?Math.max(0,Math.ceil((probation.getTime()-Date.now())/86400000)):0;
+   if(access.training_passed){
+    status.textContent="Academy passed · "+access.score+"/8 · "+(remaining>0?remaining+" day(s) remaining in probation.":"30-day probation complete.");
+    result.textContent="✓ Training completion is saved to your private reviewer record.";
+    submit.disabled=true;submit.textContent="Academy completed ✓";
+   }else{
+    status.textContent="Reviewer training required · "+(remaining>0?remaining+" day(s) remaining in probation. Complete the lessons and pass the quiz.");
+    submit.disabled=false;submit.textContent="Submit academy quiz ↗";
+   }
+  }catch(error){status.textContent="The Academy could not verify your access. Please refresh and try again.";console.warn("Verification Academy:",error)}
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(busy||!access?.is_reviewer||access.training_passed)return;
+  const answers=Array.from({length:8},(_,i)=>form.elements["q"+(i+1)].value);
+  if(answers.some(value=>!value)){result.textContent="Please answer all 8 questions before submitting.";return}
+  busy=true;submit.disabled=true;submit.textContent="Checking your answers…";result.textContent="";
+  try{
+   const response=await supabaseClient.rpc("tiknation_submit_verification_reviewer_academy",{p_answers:answers});
+   if(response.error){result.textContent=response.error.message||"Your quiz could not be submitted.";return}
+   const outcome=response.data||{};
+   if(outcome.passed){result.textContent="✓ Passed with "+outcome.score+"/8. Your training record has been saved.";toast("Verification Academy completed!");}
+   else{result.textContent="You scored "+outcome.score+"/8. You need at least 7/8 to pass. Review the lessons and try again.";}
+   await load();
+  }catch(error){result.textContent="Your quiz could not be submitted. Please try again."}
+  finally{busy=false;if(!access?.training_passed){submit.disabled=false;submit.textContent="Try the quiz again ↗"}}
+ });
+ window.TikNationVerificationAcademyRefresh=load;
+ if(supabaseClient?.auth?.onAuthStateChange)supabaseClient.auth.onAuthStateChange(()=>load());
+ if(currentUser)load();else if(supabaseClient?.auth?.getSession)supabaseClient.auth.getSession().then(({data})=>{currentUser=data?.session?.user||currentUser;if(currentUser)load()});
+})();
+
 /* Verification review desk: founder and assigned Verification Reviewers use server-enforced RPCs. */
 (function initVerificationReviewDesk(){
  const group=document.getElementById("verification-review-group"),list=document.getElementById("verification-review-list"),summary=document.getElementById("verification-review-summary"),refresh=document.getElementById("verification-review-refresh");
@@ -691,7 +744,7 @@ $("#report-form").addEventListener("submit",async event=>{
    const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
    if(assurance.error||assurance.data?.currentLevel!=="aal2"){summary.textContent="Verification review requires two-step authentication.";loading=false;return}
    const result=await supabaseClient.rpc("tiknation_list_verification_applications");
-   if(result.error){summary.textContent="No active Verification Reviewer assignment was found.";loading=false;return}
+   if(result.error){summary.textContent=result.error.message?.includes("Verification Academy")?"Complete the Verification Academy and 30-day probation before reviewing applications.":"No active Verification Reviewer assignment was found.";loading=false;return}
    allowed=true;group.classList.remove("hidden");
    const rows=Array.isArray(result.data)?result.data:[],pending=rows.filter(row=>row.status==="pending").length;
    summary.textContent=pending+" pending · "+rows.length+" applications in the latest 100";
