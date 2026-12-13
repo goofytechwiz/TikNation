@@ -879,7 +879,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 
 /* Founder Lock Room: sensitive actions are enforced by two-step-gated server RPCs. */
 (function initFounderLockRoom(){
- const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),cases=$("#lock-recovery-list"),audit=$("#lock-audit-list"),verifiedCases=$("#lock-verified-recovery-list");
+ const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),audit=$("#lock-audit-list"),verifiedCases=$("#lock-verified-recovery-list");
  if(!room||!status)return;
  let founder=false,busy=false;
  const categories=[
@@ -906,13 +906,6 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(error){audit.innerHTML="<p class='blocked-empty'>Audit history could not be loaded.</p>";return}
   if(!data?.length){audit.innerHTML="<p class='lock-empty'>No administrative actions have been recorded yet.</p>";return}
   audit.innerHTML=data.map(a=>"<article class='lock-audit-row'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(a.reason||"")+"</p><small>"+(a.target_user_id?"Account ID: "+esc(a.target_user_id):"Recovery case")+"</small></article>").join("");
- }
- async function loadCases(){
-  if(!await checkFounder())return;
-  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_recovery_cases");
-  if(error){cases.innerHTML="<p class='blocked-empty'>Recovery queue could not be loaded securely.</p>";return}
-  if(!data?.length){cases.innerHTML="<p class='lock-empty'>No account recovery requests have been submitted.</p>";return}
-  cases.innerHTML=data.map(c=>`<article class="lock-case" data-case-id="${esc(c.id)}"><div><b>@${esc(c.claimed_username)}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Contact:</b> ${esc(c.contact_email)}</p><p>${esc(c.details)}</p>${c.reviewer_note?"<p class='lock-note'>Founder note: "+esc(c.reviewer_note)+"</p>":""}<label>Review note (at least 12 characters)</label><textarea data-case-note maxlength="2000" placeholder="Record identity checks and next steps…"></textarea><div class="lock-actions"><button type="button" data-case-status="investigating">Investigating</button><button type="button" data-case-status="verified">Identity verified</button><button type="button" data-case-status="rejected">Reject</button><button type="button" data-case-status="resolved">Resolved</button></div></article>`).join("");
  }
  async function searchAccounts(query){
   if(!await checkFounder())return;
@@ -979,5 +972,5 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   button.disabled=false;out.textContent=error?(data?.error||error.message||"Request could not be submitted."):(data?.message||"Your private recovery request has been received. Do not send anyone your password or sign-in codes.");
   if(!error)e.target.reset();
  });
- window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadCases(),loadAudit(),loadVerifiedRecoveryQueue()])}};
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()])}};
 })();
