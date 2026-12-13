@@ -968,4 +968,15 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(!error)e.target.reset();
  });
  window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()])}};
+ async function initializeLockRoom(){
+  if(!supabaseClient){room.classList.add("hidden");return}
+  const {data}=await supabaseClient.auth.getSession();
+  if(data?.session)currentUser=data.session.user;
+  if(await checkFounder())await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()]);
+ }
+ initializeLockRoom();
+ supabaseClient?.auth?.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;
+  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()])});
+ });
 })();
