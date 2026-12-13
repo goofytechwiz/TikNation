@@ -359,3 +359,25 @@ document.querySelectorAll("[data-profile-tab]").forEach(button => {
     if (aboutPanel) aboutPanel.classList.toggle("hidden", !about);
   });
 });
+
+
+/* Creator profile appearance: a device-local visual preference. */
+const PROFILE_THEMES = ["sunrise","ocean","orchid","meadow"];
+function applyProfileTheme(theme, announce=false){
+  const chosen=PROFILE_THEMES.includes(theme)?theme:"sunrise";
+  const profile=$("#page-profile");
+  if(profile)profile.dataset.profileTheme=chosen;
+  document.querySelectorAll("[data-profile-theme]").forEach(button=>{
+    const active=button.dataset.profileTheme===chosen;
+    button.classList.toggle("selected",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  try{localStorage.setItem("tiknation-profile-theme",chosen)}catch{}
+  if(announce)toast("Profile appearance updated.");
+}
+document.querySelectorAll("[data-profile-theme]").forEach(button=>{
+  button.addEventListener("click",()=>applyProfileTheme(button.dataset.profileTheme,true));
+});
+let savedProfileTheme="sunrise";
+try{savedProfileTheme=localStorage.getItem("tiknation-profile-theme")||"sunrise"}catch{}
+applyProfileTheme(savedProfileTheme);
