@@ -674,61 +674,102 @@ $("#report-form").addEventListener("submit",async event=>{
 });
 
 
-/* Founder-only verification review desk. Database RLS independently enforces AAL2 founder access. */
-(function initVerificationReviewDesk(){
-  const group=document.getElementById("verification-review-group"),list=document.getElementById("verification-review-list"),summary=document.getElementById("verification-review-summary"),refresh=document.getElementById("verification-review-refresh");
-  if(!group||!list||!summary||!refresh)return;
-  const founderEmail="tiknationstudio@gmail.com";
-  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  const safeHttps=value=>{try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:"#"}catch{return "#"}};
-  const labels={verified_identity:"Verified Identity",celebrity:"Celebrity",public_figure:"Public Figure",featured_creator:"Featured Creator",creator:"Creator",official_organization:"Official Organization",business:"Business",community_partner:"Community Partner"};
-  let allowed=false,loading=false;
-  async function load(){
-    if(loading)return;loading=true;allowed=false;
-    if(!currentUser||!supabaseClient){group.classList.add("hidden");loading=false;return}
-    group.classList.add("hidden");summary.textContent="Checking founder security…";
-    try{
-      const email=String(currentUser.email||"").toLowerCase();
-      if(email!==founderEmail){loading=false;return}
-      const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
-      if(assurance.error||assurance.data?.currentLevel!=="aal2"){summary.textContent="Founder review access requires an active two-step authenticated session.";loading=false;return}
-      const result=await supabaseClient.from("verification_applications").select("id,user_id,username,category,presence,reason,supporting_links,status,created_at,verification_type,entity_name,contact_email,representative_name,representative_role").order("created_at",{ascending:true}).limit(100);
-      if(result.error){summary.textContent="The private verification queue could not be loaded.";console.warn("Verification review queue:",result.error.message);loading=false;return}
-      allowed=true;group.classList.remove("hidden");
-      const rows=Array.isArray(result.data)?result.data:[],pending=rows.filter(row=>row.status==="pending").length;
-      summary.textContent=pending+" pending · "+rows.length+" applications in the latest 100";
-      if(!rows.length){list.innerHTML='<div class="verification-review-empty">No verification applications have been submitted yet.</div>';loading=false;return}
-      list.innerHTML=rows.map(row=>`<article class="verification-review-card" data-verification-id="${esc(row.id)}">
-        <div class="verification-review-card-head"><div><span class="verification-review-type">${esc(labels[row.category]||row.category||"Verification")}</span><h3>@${esc(row.username||"unknown")}</h3><small>${esc(row.entity_name||row.representative_name||"")}</small></div><span class="verification-review-status status-${esc(row.status)}">${esc(row.status||"pending")}</span></div>
-        <p><b>Official presence:</b> <a href="${esc(safeHttps(row.presence))}" target="_blank" rel="noopener noreferrer">${esc(row.presence)}</a></p>
-        ${row.contact_email?`<p><b>Private contact:</b> ${esc(row.contact_email)}</p>`:""}
-        ${row.representative_role?`<p><b>Representative role:</b> ${esc(row.representative_role)}</p>`:""}
-        <p><b>Application statement:</b> ${esc(row.reason)}</p>
-        ${row.supporting_links?`<p><b>Additional evidence:</b><br>${esc(row.supporting_links).replace(/\n/g,"<br>")}</p>`:""}
-        <small>Submitted ${esc(row.created_at?new Date(row.created_at).toLocaleString():"")}</small>
-        ${row.reviewer_note?`<p class="verification-review-note"><b>Previous review note:</b> ${esc(row.reviewer_note)}</p>`:""}
-        ${row.status==="pending"?`<label class="verification-review-note-label" for="verification-note-${esc(row.id)}">Private decision note (required when rejecting)</label><textarea id="verification-note-${esc(row.id)}" data-verification-note maxlength="2000" rows="3" placeholder="Explain the decision clearly and respectfully…"></textarea><div class="verification-review-actions"><button type="button" data-verification-decision="verified">Approve badge ✦</button><button type="button" data-verification-decision="rejected">Reject application</button></div>`:""}
-      </article>`).join("");
-    }catch(error){summary.textContent="Secure verification access could not be confirmed.";console.warn("Verification review access:",error)}
-    loading=false;
-  }
-  refresh.addEventListener("click",load);
-  list.addEventListener("click",async event=>{
-    const button=event.target.closest("[data-verification-decision]");if(!button||!allowed)return;
-    const card=button.closest("[data-verification-id]"),note=card?.querySelector("[data-verification-note]")?.value.trim()||"",decision=button.dataset.verificationDecision;
-    if(decision==="rejected"&&note.length<12){toast("Please add at least 12 characters explaining the rejection.");return}
-    if(decision==="verified"&&!window.confirm("Approve this verification application and publish its badge?"))return;
-    if(decision==="rejected"&&!window.confirm("Reject this verification application? The applicant will be able to reapply."))return;
-    button.disabled=true;
-    const result=await supabaseClient.from("verification_applications").update({status:decision,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),reviewer_note:note||null}).eq("id",card.dataset.verificationId).eq("status","pending").select("id").maybeSingle();
-    if(result.error||!result.data){toast(result.error?.message||"This application was already reviewed or could not be updated.");button.disabled=false;await load();return}
-    toast(decision==="verified"?"Verification approved. The public badge has been synchronized.":"Application rejected. The applicant can reapply.");
-    await load();
-  });
-  if(supabaseClient?.auth?.onAuthStateChange)supabaseClient.auth.onAuthStateChange(()=>{load()});
-  if(currentUser)load();else if(supabaseClient?.auth?.getSession)supabaseClient.auth.getSession().then(({data})=>{currentUser=data?.session?.user||currentUser;if(currentUser)load()});
-})();
 
+/* Verification review desk: founder and assigned Verification Reviewers use server-enforced RPCs. */
+(function initVerificationReviewDesk(){
+ const group=document.getElementById("verification-review-group"),list=document.getElementById("verification-review-list"),summary=document.getElementById("verification-review-summary"),refresh=document.getElementById("verification-review-refresh");
+ if(!group||!list||!summary||!refresh)return;
+ const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const safeHttps=value=>{try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:"#"}catch{return "#"}};
+ const labels={verified_identity:"Verified Identity",celebrity:"Celebrity",public_figure:"Public Figure",featured_creator:"Featured Creator",creator:"Creator",official_organization:"Official Organization",business:"Business",community_partner:"Community Partner"};
+ let allowed=false,loading=false;
+ async function load(){
+  if(loading)return;loading=true;allowed=false;
+  if(!currentUser||!supabaseClient){group.classList.add("hidden");loading=false;return}
+  group.classList.add("hidden");summary.textContent="Checking secure reviewer access…";
+  try{
+   const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(assurance.error||assurance.data?.currentLevel!=="aal2"){summary.textContent="Verification review requires two-step authentication.";loading=false;return}
+   const result=await supabaseClient.rpc("tiknation_list_verification_applications");
+   if(result.error){summary.textContent="No active Verification Reviewer assignment was found.";loading=false;return}
+   allowed=true;group.classList.remove("hidden");
+   const rows=Array.isArray(result.data)?result.data:[],pending=rows.filter(row=>row.status==="pending").length;
+   summary.textContent=pending+" pending · "+rows.length+" applications in the latest 100";
+   if(!rows.length){list.innerHTML='<div class="verification-review-empty">No verification applications have been submitted yet.</div>';loading=false;return}
+   list.innerHTML=rows.map(row=>`<article class="verification-review-card" data-verification-id="${esc(row.id)}">
+    <div class="verification-review-card-head"><div><span class="verification-review-type">${esc(labels[row.category]||row.category||"Verification")}</span><h3>@${esc(row.username||"unknown")}</h3><small>${esc(row.entity_name||"")}</small></div><span class="verification-review-status status-${esc(row.status)}">${esc(row.status||"pending")}</span></div>
+    <p><b>Official presence:</b> <a href="${esc(safeHttps(row.presence))}" target="_blank" rel="noopener noreferrer">${esc(row.presence)}</a></p>
+    ${row.representative_role?`<p><b>Representative role:</b> ${esc(row.representative_role)}</p>`:""}
+    <p><b>Application statement:</b> ${esc(row.reason)}</p>
+    ${row.supporting_links?`<p><b>Additional evidence:</b><br>${esc(row.supporting_links).replace(/\n/g,"<br>")}</p>`:""}
+    <small>Submitted ${esc(row.created_at?new Date(row.created_at).toLocaleString():"")}</small>
+    ${row.reviewer_note?`<p class="verification-review-note"><b>Previous review note:</b> ${esc(row.reviewer_note)}</p>`:""}
+    ${row.status==="pending"?`<label class="verification-review-note-label" for="verification-note-${esc(row.id)}">Private decision note (required when rejecting)</label><textarea id="verification-note-${esc(row.id)}" data-verification-note maxlength="2000" rows="3" placeholder="Explain the decision clearly and respectfully…"></textarea><div class="verification-review-actions"><button type="button" data-verification-decision="verified">Approve badge ✦</button><button type="button" data-verification-decision="rejected">Reject application</button></div>`:""}
+   </article>`).join("");
+  }catch(error){summary.textContent="Secure verification access could not be confirmed.";console.warn("Verification review access:",error)}
+  loading=false;
+ }
+ refresh.addEventListener("click",load);
+ list.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-verification-decision]");if(!button||!allowed)return;
+  const card=button.closest("[data-verification-id]"),note=card?.querySelector("[data-verification-note]")?.value.trim()||"",decision=button.dataset.verificationDecision;
+  if(decision==="rejected"&&note.length<12){toast("Please add at least 12 characters explaining the rejection.");return}
+  if(decision==="verified"&&!window.confirm("Approve this verification application and publish its badge?"))return;
+  if(decision==="rejected"&&!window.confirm("Reject this verification application? The applicant will be able to reapply."))return;
+  button.disabled=true;
+  const result=await supabaseClient.rpc("tiknation_review_verification_application",{p_application_id:card.dataset.verificationId,p_status:decision,p_reviewer_note:note||null});
+  if(result.error){toast(result.error.message||"The application could not be reviewed.");button.disabled=false;return}
+  toast(decision==="verified"?"Verification approved. The public badge has been synchronized.":"Application rejected. The applicant can reapply.");
+  await load();
+ });
+ if(supabaseClient?.auth?.onAuthStateChange)supabaseClient.auth.onAuthStateChange(()=>load());
+ if(currentUser)load();else if(supabaseClient?.auth?.getSession)supabaseClient.auth.getSession().then(({data})=>{currentUser=data?.session?.user||currentUser;if(currentUser)load()});
+})();
+ 
+/* Founder-only assignment manager for the Verification Reviewer role. */
+(function initVerificationReviewerManager(){
+ const group=document.getElementById("verification-reviewer-manager"),select=document.getElementById("verification-reviewer-candidate"),assign=document.getElementById("verification-reviewer-assign"),list=document.getElementById("verification-reviewer-assignments"),summary=document.getElementById("verification-reviewer-manager-summary");
+ if(!group||!select||!assign||!list||!summary)return;
+ const founderEmail="tiknationstudio@gmail.com";
+ const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ let founder=false,busy=false;
+ async function load(){
+  group.classList.add("hidden");founder=false;
+  if(!currentUser||String(currentUser.email||"").toLowerCase()!==founderEmail)return;
+  try{
+   const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(assurance.error||assurance.data?.currentLevel!=="aal2"){summary.textContent="Founder management requires two-step authentication.";return}
+   const [candidates,assignments]=await Promise.all([
+    supabaseClient.rpc("tiknation_founder_list_verification_reviewer_candidates"),
+    supabaseClient.rpc("tiknation_founder_list_verification_reviewer_assignments")
+   ]);
+   if(candidates.error||assignments.error){summary.textContent="Reviewer management could not be loaded securely.";return}
+   founder=true;group.classList.remove("hidden");
+   const people=Array.isArray(candidates.data)?candidates.data:[];
+   select.innerHTML='<option value="">Choose an active TikNation account…</option>'+people.map(p=>'<option value="'+esc(p.user_id)+'">@'+esc(p.username)+'</option>').join("");
+   summary.textContent=people.length+" eligible accounts available · reviewer probation is 30 days";
+   const rows=Array.isArray(assignments.data)?assignments.data:[];
+   list.innerHTML=rows.length?rows.map(a=>'<article class="verification-assignment-row" data-assignment-id="'+esc(a.assignment_id)+'"><div><b>@'+esc(a.username||"unknown")+'</b><small>'+esc(a.status)+' · probation ends '+esc(a.probation_until?new Date(a.probation_until).toLocaleDateString():"—")+(a.ends_at?" · expires "+esc(new Date(a.ends_at).toLocaleDateString()):" · no expiry")+'</small></div><div class="verification-assignment-actions">'+(a.status==="active"?'<button type="button" data-assignment-status="suspended">Suspend</button><button type="button" data-assignment-status="revoked">Revoke</button>':"")+'</div></article>').join(""):'<p class="verification-review-empty">No reviewer assignments yet.</p>';
+  }catch(error){summary.textContent="Founder reviewer management is unavailable.";console.warn(error)}
+ }
+ assign.addEventListener("click",async()=>{
+  if(!founder||busy||!select.value)return;
+  busy=true;assign.disabled=true;
+  const result=await supabaseClient.rpc("tiknation_founder_assign_verification_reviewer",{p_user_id:select.value,p_ends_at:null});
+  if(result.error)toast(result.error.message||"Could not assign reviewer role.");else toast("Verification Reviewer assigned. The 30-day probation period has started.");
+  busy=false;assign.disabled=false;await load();
+ });
+ list.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-assignment-status]");if(!button||!founder||busy)return;
+  const row=button.closest("[data-assignment-id]");if(!window.confirm(button.dataset.assignmentStatus==="revoked"?"Permanently revoke this reviewer assignment?":"Suspend this reviewer assignment?"))return;
+  busy=true;button.disabled=true;
+  const result=await supabaseClient.rpc("tiknation_founder_update_verification_reviewer_assignment",{p_assignment_id:row.dataset.assignmentId,p_status:button.dataset.assignmentStatus,p_ends_at:null});
+  if(result.error)toast(result.error.message||"Could not update reviewer assignment.");else toast("Reviewer assignment updated.");
+  busy=false;await load();
+ });
+ if(supabaseClient?.auth?.onAuthStateChange)supabaseClient.auth.onAuthStateChange(()=>load());
+ if(currentUser)load();else if(supabaseClient?.auth?.getSession)supabaseClient.auth.getSession().then(({data})=>{currentUser=data?.session?.user||currentUser;if(currentUser)load()});
+})();
 /* Authorized moderation desk: permissions are enforced by secure database RPCs. */
 (function initModerationDesk(){
   const group=document.getElementById("moderation-group"),list=document.getElementById("moderation-reports"),summary=document.getElementById("moderation-summary"),refresh=document.getElementById("moderation-refresh");
