@@ -59,7 +59,15 @@ function initializeSupabase() {
     return false;
   }
   try {
-    supabase = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY);
+    supabase = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: "sb-mekzfezaefcimxncklfj-auth-token"
+      }
+    });
+    window.__TIKNATION_SUPABASE_CLIENT = supabase;
     supabase.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
       if (!currentUser) currentProfile = null;
