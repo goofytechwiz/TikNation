@@ -103,7 +103,7 @@ async function loadVerificationPanel(){
   const result=await supabaseClient.from("verification_applications").select("id,status,category,reviewer_note,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
   if(result.error){status.textContent="Your application status could not be loaded. Please try again later.";return}
   const row=result.data;if(!row){status.textContent="No application yet. Choose a badge below when you're ready.";return}
-  const names={pending:"Under review",approved:"Approved",rejected:"Not approved"};
+  const names={pending:"Under review",verified:"Approved",approved:"Approved",rejected:"Not approved"};
   status.innerHTML="<strong>Latest application: "+(names[row.status]||"Received")+"</strong><span>"+String(row.category||"").replaceAll("_"," ")+"</span>"+(row.reviewer_note?"<p>"+escaped(row.reviewer_note)+"</p>":"")+(row.status==="rejected"?"<small>You may reapply after addressing the review feedback.</small>":"");
   if(row.status==="pending"){submit.disabled=true;submit.textContent="Application under review"}else{submit.disabled=false;submit.textContent="Submit a new application ↗"}
 }
@@ -209,7 +209,7 @@ async function loadProfileVerificationBadge(){
   if(!supabaseClient||!currentProfile?.username)return;
   const result=await supabaseClient.from("public_verified_creators").select("category,verification_type,presence").ilike("username",currentProfile.username).maybeSingle();
   if(result.error||!result.data)return;
-  const key=String(result.data.category||"verified_identity").toLowerCase().replace(/[\\s-]+/g,"_");
+  const key=String(result.data.category||"verified_identity").toLowerCase().replace(/[\s-]+/g,"_");
   const badges={founder:{label:"Founder",icon:"✦",cls:"founder"},verified_identity:{label:"Verified Identity",icon:"🔷",cls:"identity"},verified:{label:"Verified Identity",icon:"🔷",cls:"identity"},celebrity:{label:"Celebrity",icon:"🌟",cls:"celebrity"},public_figure:{label:"Public Figure",icon:"🌟",cls:"celebrity"},featured_creator:{label:"Featured Creator",icon:"🎨",cls:"creator"},creator:{label:"Featured Creator",icon:"🎨",cls:"creator"},official_organization:{label:"Official Organization",icon:"🏢",cls:"organization"},business:{label:"Official Organization",icon:"🏢",cls:"organization"},community_partner:{label:"Community Partner",icon:"🤝",cls:"partner"}};
   const badge=badges[key]||{label:"Verified",icon:"🔷",cls:"identity"};const chip=document.createElement("span");chip.className="profile-verification-badge badge-"+badge.cls;chip.textContent=badge.icon+" "+badge.label;chip.title="TikNation "+badge.label+" badge";target.appendChild(chip);
 }
@@ -246,6 +246,7 @@ function updateAccountUI() {
     applyCreatorAvatar($("#profile-open"), "MattOnLive", "");
     const badgeTarget=$("#profile-verification-badges");if(badgeTarget)badgeTarget.innerHTML="";
   }
+  if(document.body.dataset.currentPage==="settings")loadVerificationPanel();
 }
 async function loadOrCreateProfile(user, preferredUsername) {
   const read = await supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id", user.id).maybeSingle();
