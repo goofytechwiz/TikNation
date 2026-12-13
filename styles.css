@@ -1237,3 +1237,7 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .academy-submit:disabled{opacity:.6;cursor:not-allowed}
 .academy-quiz-result{min-height:18px;margin:0;color:#426b5e;font-size:12px;line-height:1.5;font-weight:750}
 @media(max-width:480px){.verification-academy-group{padding:14px}.academy-quiz{padding:12px}.academy-lesson summary{padding:12px}}
+
+/* Expanded verification badge family */
+.badge-identity{background:linear-gradient(110deg,#e5f0ff,#e4eaff);border-color:#c7d7f1;color:#3d6197}
+.badge-founder{background:linear-gradient(110deg,#fff2d6,#fff8e6);border-color:#ecd6a5;color:#936b27}
