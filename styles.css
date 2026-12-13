@@ -1212,3 +1212,28 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .verification-assignment-row>div:first-child{display:grid;gap:4px;min-width:0}.verification-assignment-row small{font-size:11px;color:#718096;overflow-wrap:anywhere}
 .verification-assignment-actions{display:flex;gap:6px;flex-wrap:wrap}.verification-assignment-actions button{border:0;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:750;background:#fff0d8;color:#7c5b24}.verification-assignment-actions button[data-assignment-status="revoked"]{background:#f8e8e8;color:#8a4545}
 @media(max-width:480px){.verification-assignment-row{align-items:flex-start;flex-direction:column}.verification-assignment-actions{width:100%}}
+
+/* Verification Academy learning path and quiz */
+.verification-academy-group{margin-top:18px;padding:20px;border:1px solid rgba(126,151,194,.24);border-radius:22px;background:linear-gradient(145deg,rgba(239,246,255,.9),rgba(249,242,255,.9))}
+.academy-status{margin:14px 0;padding:13px 15px;border-radius:13px;background:#eaf6f2;color:#285d52;font-size:12px;line-height:1.55;font-weight:750}
+.academy-lessons{display:grid;gap:9px;margin:14px 0}
+.academy-lesson{border:1px solid #dfe7f1;border-radius:13px;background:rgba(255,255,255,.88);overflow:hidden}
+.academy-lesson summary{display:flex;align-items:center;gap:11px;padding:14px;cursor:pointer;list-style:none;color:#354963;font-size:13px}
+.academy-lesson summary::-webkit-details-marker{display:none}
+.academy-lesson summary span{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#e9e8ff;color:#6559a5;font-size:10px;font-weight:900}
+.academy-lesson summary b{font-size:13px}
+.academy-lesson[open] summary{border-bottom:1px solid #edf0f5}
+.academy-lesson>div{padding:3px 15px 13px}
+.academy-lesson p,.academy-lesson li{font-size:12px;line-height:1.6;color:#5d6e83}
+.academy-lesson ul{padding-left:19px;margin:8px 0}
+.academy-quiz{display:grid;gap:12px;margin-top:18px;padding:16px;border:1px solid #dfe7f1;border-radius:16px;background:#fff}
+.academy-quiz h3{margin:0 0 5px;color:#344963;font:700 18px 'Space Grotesk',sans-serif}
+.academy-quiz>div>p:last-child{margin:0;color:#718096;font-size:11px;line-height:1.5}
+.academy-quiz fieldset{display:grid;gap:9px;margin:0;padding:12px;border:1px solid #e6eaf0;border-radius:12px}
+.academy-quiz legend{padding:0 4px;color:#3c4f68;font-size:12px;font-weight:800;line-height:1.45}
+.academy-quiz fieldset label{display:flex;gap:9px;align-items:flex-start;color:#5d6e83;font-size:11px;line-height:1.45}
+.academy-quiz input{margin:2px 0 0;accent-color:#7d75d3}
+.academy-submit{width:100%;text-align:center;background:linear-gradient(100deg,#e1f3ec,#e9edff);color:#315b69}
+.academy-submit:disabled{opacity:.6;cursor:not-allowed}
+.academy-quiz-result{min-height:18px;margin:0;color:#426b5e;font-size:12px;line-height:1.5;font-weight:750}
+@media(max-width:480px){.verification-academy-group{padding:14px}.academy-quiz{padding:12px}.academy-lesson summary{padding:12px}}
