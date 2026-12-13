@@ -1290,3 +1290,5 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 @media(max-width:520px){.lock-room{padding:13px!important}.lock-room-heading{align-items:flex-start}.lock-room-panel-head{align-items:flex-start;flex-direction:column}.lock-actions button{flex:1 1 40%}}
 
 .lock-audit-row{padding:10px 0;border-top:1px solid #edf0f5}.lock-audit-row:first-child{border-top:0}.lock-audit-row>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.lock-audit-row b{font-size:11px;color:#304765;text-transform:capitalize}.lock-audit-row small{font-size:9px;color:#7b879a}.lock-audit-row p{margin:5px 0;color:#52627c;font-size:10px;line-height:1.45}
+
+.lock-confirm-label{display:flex!important;align-items:flex-start;gap:8px;margin:7px 0!important;font-size:10px!important;line-height:1.45}.lock-confirm-label input{width:auto!important;min-width:16px!important;margin:0}
