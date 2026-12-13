@@ -20,6 +20,7 @@ const communities = [
 ];
 let posts = [...samples];
 let creatorWorks = [];
+let creatorPublishedTotal = 0;
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){const safety=p.remote&&p.user_id?`<div class="post-safety-actions"><button type="button" data-report-post="${escaped(p.id)}" aria-label="Report post by ${escaped(p.name)}">Report</button><button type="button" data-block-user="${escaped(p.user_id)}" data-block-name="${escaped(p.name)}">Block creator</button></div>`:"";return `<article class="post-card" data-post-id="${escaped(p.id||"")}"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div>${safety}</div></article>`}
 document.body.dataset.currentPage="home";
@@ -28,7 +29,13 @@ function renderCreatorPortfolio(){
   const grid=$("#portfolio-grid"),empty=$("#portfolio-empty"),count=$("#portfolio-count");
   if(!grid||!empty)return;
   const own=creatorWorks.filter(item=>item&&item.status!=="draft");
-  if(count)count.textContent=own.length+" "+(own.length===1?"CREATION":"CREATIONS");
+  if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
+  const published=$("#creator-dashboard-published"),recent=$("#creator-dashboard-recent"),mix=$("#creator-dashboard-mix"),latest=$("#creator-dashboard-latest");
+  if(published)published.textContent=currentUser?String(creatorPublishedTotal):"—";
+  if(recent)recent.textContent=currentUser?String(own.length):"—";
+  if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
+  if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.";}
+
   empty.classList.toggle("hidden",own.length>0);grid.classList.toggle("hidden",own.length===0);
   grid.innerHTML=own.map(item=>{
     const title=escaped(item.title||"Untitled creation"),caption=escaped(item.description||item.title||"Shared a new creation.");
@@ -42,19 +49,20 @@ function renderCreatorPortfolio(){
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];renderCreatorPortfolio();return}
-  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status").eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;renderCreatorPortfolio();return}
+  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
   if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
-  creatorWorks=result.data||[];renderCreatorPortfolio();
+  creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;renderCreatorPortfolio();
 }
 
 function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=short.map(x=>`<div class="live-person"><div class="live-ring"><div class="live-face">${x.emoji}</div></div><strong>${x.name}</strong><small>${x.viewers}</small></div>`).join("");$("#live-grid").innerHTML=live.map(x=>`<article class="live-card"><div class="live-cover" style="background:${x.bg}">${x.emoji}</div><div class="live-card-body"><strong>${x.name}</strong><p>${x.host}</p><span class="viewers">● ${x.viewers}</span></div></article>`).join("")}
 function renderCommunities(){$("#community-list").innerHTML=communities.map((x,i)=>`<article class="community-item"><div class="community-icon" style="background:${x.color}">${x.icon}</div><div class="community-info"><strong>${x.name}</strong><p>${x.desc}</p><small>${x.count}</small></div><button class="join-button" data-join="${i}">Join +</button></article>`).join("")}
 function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400)}
-function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile")$$(".nav-item").forEach(b=>b.classList.remove("active"))}
+function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
+$("#creator-dashboard-refresh")?.addEventListener("click",()=>loadCreatorPortfolio());
 $("#search-toggle").addEventListener("click",()=>{$("#search-panel").classList.toggle("hidden");$("#search-input").focus()});
 $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add("hidden"));
 $("#search-input").addEventListener("input",e=>{const q=e.target.value.toLowerCase();const found=posts.filter(p=>(p.name+" "+p.caption).toLowerCase().includes(q));$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No matches yet. Try another search.</p>';go("discover")});
