@@ -1159,3 +1159,6 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .creator-dashboard-metrics article span,.creator-dashboard-metrics article small{display:block;color:#78839a;font-size:.65rem;letter-spacing:.07em}.creator-dashboard-metrics article strong{display:block;margin:5px 0;color:#273b68;font-size:1.45rem;line-height:1.1}.creator-dashboard-metrics article small{font-size:.68rem;letter-spacing:0}
 .creator-dashboard-latest{padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.64);color:#52617e;font-size:.85rem;line-height:1.45}.creator-dashboard-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.creator-dashboard-actions button{border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#40598e;font-weight:700;font-size:.8rem}
 @media(max-width:420px){.creator-dashboard{padding:16px}.creator-dashboard-metrics{gap:6px}.creator-dashboard-metrics article{padding:11px 8px}.creator-dashboard-metrics article strong{font-size:1.2rem}.creator-dashboard-metrics article small{font-size:.62rem}}
+
+.creator-dashboard-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.creator-dashboard-metrics article strong{overflow-wrap:anywhere}
