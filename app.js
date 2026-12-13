@@ -21,11 +21,12 @@ const communities = [
 let posts = [...samples];
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){return `<article class="post-card"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div></div></article>`}
+document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
 function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=short.map(x=>`<div class="live-person"><div class="live-ring"><div class="live-face">${x.emoji}</div></div><strong>${x.name}</strong><small>${x.viewers}</small></div>`).join("");$("#live-grid").innerHTML=live.map(x=>`<article class="live-card"><div class="live-cover" style="background:${x.bg}">${x.emoji}</div><div class="live-card-body"><strong>${x.name}</strong><p>${x.host}</p><span class="viewers">● ${x.viewers}</span></div></article>`).join("")}
 function renderCommunities(){$("#community-list").innerHTML=communities.map((x,i)=>`<article class="community-item"><div class="community-icon" style="background:${x.color}">${x.icon}</div><div class="community-info"><strong>${x.name}</strong><p>${x.desc}</p><small>${x.count}</small></div><button class="join-button" data-join="${i}">Join +</button></article>`).join("")}
 function toast(message){const t=$("#toast");t.textContent=message;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2400)}
-function go(page){$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile")$$(".nav-item").forEach(b=>b.classList.remove("active"))}
+function go(page){document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile")$(".nav-item").forEach(b=>b.classList.remove("active"))}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
