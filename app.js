@@ -21,7 +21,7 @@ const communities = [
 let posts = [...samples];
 let creatorWorks = [];
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function postCard(p,i){return `<article class="post-card"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div></div></article>`}
+function postCard(p,i){const safety=p.remote&&p.user_id?`<div class="post-safety-actions"><button type="button" data-report-post="${escaped(p.id)}" aria-label="Report post by ${escaped(p.name)}">Report</button><button type="button" data-block-user="${escaped(p.user_id)}" data-block-name="${escaped(p.name)}">Block creator</button></div>`:"";return `<article class="post-card" data-post-id="${escaped(p.id||"")}"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div>${safety}</div></article>`}
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
 function renderCreatorPortfolio(){
@@ -191,7 +191,7 @@ async function loadOrCreateProfile(user, preferredUsername) {
   currentProfile = created.data; updateAccountUI(); return created.data;
 }
 function mapRemotePost(p) {
-  return { id:p.id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", emoji:"✨", art:"art-b", likes:0, remote:true };
+  return { id:p.id, user_id:p.user_id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", emoji:"✨", art:"art-b", likes:0, remote:true };
 }
 async function loadRemotePosts() {
   if (!supabaseClient) return;
@@ -361,6 +361,7 @@ function syncTikNationSettings(){
   if(pill){pill.textContent=currentUser?"Connected":"Guest";pill.style.background=currentUser?"#e5f8ed":"#fff0dc";pill.style.color=currentUser?"#42886b":"#a36b39"}
   const reset=$("#settings-reset-password");
   if(reset){reset.disabled=!currentUser;reset.title=currentUser?"Send a password reset link to your account email":"Sign in to manage your password"}
+  if(document.body.dataset.currentPage==="settings")loadBlockedAccounts();
 }
 $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem("tiknation-reduced-motion",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Reduced motion enabled.":"Animations restored.")});
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
@@ -437,4 +438,67 @@ $("#password-reset-form").addEventListener("submit",async event=>{
     $("#password-reset-form").reset();$("#password-reset-dialog").close();toast("Your password has been updated.");
   }catch(error){message.textContent=error.message||"Your password could not be updated.";message.classList.add("error")}
   finally{button.disabled=false;button.textContent="Update password ↗"}
+});
+
+
+/* Community safety: private content reports and account blocking. */
+let reportTargetPostId=null;
+function openReportDialog(postId){
+  if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to submit a report.");return}
+  reportTargetPostId=postId;
+  $("#report-form").reset();$("#report-message").textContent="";$("#report-message").classList.remove("error");
+  $("#report-dialog").showModal();
+}
+async function loadBlockedAccounts(){
+  const host=$("#blocked-accounts-list");if(!host)return;
+  if(!currentUser||!supabaseClient){host.innerHTML='<p class="blocked-empty">Sign in to manage blocked accounts.</p>';return}
+  host.innerHTML='<p class="blocked-empty">Loading your blocked accounts…</p>';
+  const result=await supabaseClient.from("user_blocks").select("blocked_id").eq("blocker_id",currentUser.id).order("created_at",{ascending:false});
+  if(result.error){host.innerHTML='<p class="blocked-empty">Your block list could not load. Please try again.</p>';return}
+  const ids=(result.data||[]).map(row=>row.blocked_id);
+  if(!ids.length){host.innerHTML='<p class="blocked-empty">You haven't blocked any creators.</p>';return}
+  const profiles=await supabaseClient.from("profiles").select("id,username,display_name").in("id",ids);
+  if(profiles.error){host.innerHTML='<p class="blocked-empty">Your blocked accounts could not be displayed.</p>';return}
+  const byId=new Map((profiles.data||[]).map(profile=>[profile.id,profile]));
+  host.innerHTML=ids.map(id=>{const profile=byId.get(id),label=profile?.display_name||profile?.username||"TikNation creator";return '<div class="blocked-account-row"><span>'+escaped(label)+'</span><button type="button" data-unblock-user="'+escaped(id)+'">Unblock</button></div>'}).join("")||'<p class="blocked-empty">Your blocked accounts could not be displayed.</p>';
+}
+async function blockCreator(userId,name){
+  if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to block a creator.");return}
+  if(userId===currentUser.id){toast("You can't block your own account.");return}
+  if(!window.confirm("Block "+(name||"this creator")+"? Their posts will be hidden from your feed."))return;
+  const result=await supabaseClient.from("user_blocks").insert({blocker_id:currentUser.id,blocked_id:userId});
+  if(result.error&&result.error.code!=="23505"){toast(result.error.message||"This creator could not be blocked.");return}
+  posts=posts.filter(post=>post.user_id!==userId);renderPosts();
+  creatorWorks=creatorWorks.filter(post=>post.user_id!==userId);renderCreatorPortfolio();
+  await loadBlockedAccounts();toast("Creator blocked. Their content will be hidden from your feed.");
+}
+async function unblockCreator(userId){
+  if(!currentUser)return;
+  const result=await supabaseClient.from("user_blocks").delete().eq("blocker_id",currentUser.id).eq("blocked_id",userId);
+  if(result.error){toast(result.error.message||"This creator could not be unblocked.");return}
+  await loadBlockedAccounts();await loadRemotePosts();toast("Creator unblocked.");
+}
+["#home-feed","#discover-feed"].forEach(selector=>{
+  const host=$(selector);if(!host)return;
+  host.addEventListener("click",event=>{
+    const report=event.target.closest("[data-report-post]");if(report){openReportDialog(report.dataset.reportPost);return}
+    const block=event.target.closest("[data-block-user]");if(block){blockCreator(block.dataset.blockUser,block.dataset.blockName);return}
+  });
+});
+$("#blocked-accounts-list").addEventListener("click",event=>{
+  const button=event.target.closest("[data-unblock-user]");if(button)unblockCreator(button.dataset.unblockUser);
+});
+$("#report-close").addEventListener("click",()=>$("#report-dialog").close());
+$("#report-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!currentUser||!supabaseClient||!reportTargetPostId){toast("Sign in and select a post before reporting.");return}
+  const reason=$("#report-reason").value,details=$("#report-details").value.trim(),message=$("#report-message"),button=$("#report-submit");
+  if(!reason){message.textContent="Choose a reason for this report.";message.classList.add("error");return}
+  button.disabled=true;button.textContent="Submitting securely…";message.textContent="";message.classList.remove("error");
+  try{
+    const result=await supabaseClient.rpc("tiknation_submit_content_report",{p_target_type:"post",p_target_id:reportTargetPostId,p_reason:reason,p_details:details||null});
+    if(result.error)throw result.error;
+    $("#report-dialog").close();toast("Thank you. Your private report was submitted for review.");
+  }catch(error){message.textContent=error.message||"Your report could not be submitted.";message.classList.add("error")}
+  finally{button.disabled=false;button.textContent="Submit private report ↗"}
 });
