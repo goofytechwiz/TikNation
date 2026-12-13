@@ -502,3 +502,39 @@ $("#report-form").addEventListener("submit",async event=>{
   }catch(error){message.textContent=error.message||"Your report could not be submitted.";message.classList.add("error")}
   finally{button.disabled=false;button.textContent="Submit private report ↗"}
 });
+
+/* Authorized moderation desk: permissions are enforced by secure database RPCs. */
+(function initModerationDesk(){
+  const group=document.getElementById("moderation-group"),list=document.getElementById("moderation-reports"),summary=document.getElementById("moderation-summary"),refresh=document.getElementById("moderation-refresh");
+  if(!group||!list||!summary||!refresh)return;
+  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  let allowed=false;
+  async function load(){
+    if(!currentUser||!supabaseClient){allowed=false;group.classList.add("hidden");return}
+    summary.textContent="Verifying moderator access…";list.innerHTML='<p class="blocked-empty">Loading private report queue…</p>';
+    const {data,error}=await supabaseClient.rpc("tiknation_list_content_reports",{p_limit:100});
+    if(error){allowed=false;group.classList.add("hidden");summary.textContent="Moderator access is not active for this account.";console.info("TikNation moderation access check:",error.message);return}
+    allowed=true;group.classList.remove("hidden");
+    const rows=Array.isArray(data)?data:[],pending=rows.filter(r=>r.status==="pending").length;
+    summary.textContent=pending+" pending · "+rows.length+" recent reports";
+    if(!rows.length){list.innerHTML='<div class="moderation-empty">No reports have been submitted yet. New private reports will appear here.</div>';return}
+    list.innerHTML=rows.map(r=>`<article class="moderation-report" data-report-id="${esc(r.id)}">
+      <div class="moderation-report-head"><strong>${esc(r.reason||"Community report")}</strong><small>${esc(r.status||"pending")} · ${esc(r.created_at?new Date(r.created_at).toLocaleString():"")}</small></div>
+      <p><b>Content:</b> ${esc(r.target_type)} · ${esc(r.target_id)}<br><b>Reported account:</b> ${esc(r.target_user_id||"Not supplied")}<br><b>Reporter:</b> ${esc(r.reporter_id||"Private reporter ID")}</p>
+      ${r.details?`<p><b>Details:</b> ${esc(r.details)}</p>`:""}${r.reviewer_note?`<p><b>Review note:</b> ${esc(r.reviewer_note)}</p>`:""}
+      ${r.status==="pending"?`<textarea maxlength="2000" data-review-note placeholder="Add a review note (at least 12 characters)…"></textarea><div class="moderation-actions"><button type="button" data-review-status="reviewed">Mark reviewed</button><button type="button" data-review-status="dismissed">Dismiss report</button></div>`:""}
+    </article>`).join("");
+  }
+  refresh.addEventListener("click",()=>load());
+  list.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-review-status]");if(!button||!allowed)return;
+    const card=button.closest("[data-report-id]"),note=card?.querySelector("[data-review-note]")?.value.trim()||"";
+    if(note.length<12){toast("Please add a review note of at least 12 characters.");return}
+    button.disabled=true;
+    const {error}=await supabaseClient.rpc("tiknation_review_content_report",{p_report_id:card.dataset.reportId,p_status:button.dataset.reviewStatus,p_reviewer_note:note});
+    if(error){toast(error.message||"The report could not be updated.");button.disabled=false;return}
+    toast(button.dataset.reviewStatus==="reviewed"?"Report marked reviewed.":"Report dismissed.");await load();
+  });
+  if(supabaseClient?.auth?.onAuthStateChange)supabaseClient.auth.onAuthStateChange(()=>{load()});
+  if(currentUser)setTimeout(load,0);else if(supabaseClient?.auth?.getSession)supabaseClient.auth.getSession().then(({data})=>{currentUser=data?.session?.user||currentUser;if(currentUser)load()});
+})();
