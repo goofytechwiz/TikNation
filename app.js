@@ -23,12 +23,31 @@ let creatorWorks = [];
 let creatorPublishedTotal = 0;
 let creatorFollowerTotal = 0;
 let creatorLikeTotal = 0;
+let creatorAchievementDefinitions = [];
+let creatorAchievementAwards = [];
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){const safety=p.remote&&p.user_id?`<div class="post-safety-actions"><button type="button" data-report-post="${escaped(p.id)}" aria-label="Report post by ${escaped(p.name)}">Report</button><button type="button" data-block-user="${escaped(p.user_id)}" data-block-name="${escaped(p.name)}">Block creator</button></div>`:"";return `<article class="post-card" data-post-id="${escaped(p.id||"")}"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div>${safety}</div></article>`}
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
+function renderCreatorAchievements(){
+  const grid=$("#achievement-grid"),progress=$("#achievement-progress");
+  if(!grid||!progress)return;
+  if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
+  const earned=new Set(creatorAchievementAwards.map(x=>x.achievement_code));
+  const defs=[...creatorAchievementDefinitions].sort((a,b)=>Number(a.threshold)-Number(b.threshold));
+  const next=defs.find(d=>!earned.has(d.code));
+  if(next){
+    const pct=Math.min(100,Math.round((creatorPublishedTotal/Math.max(1,Number(next.threshold)))*100));
+    progress.innerHTML="<strong>"+creatorPublishedTotal+" published</strong><span>Next: "+escaped(next.title)+" · "+Math.max(0,Number(next.threshold)-creatorPublishedTotal)+" to go</span><div class='achievement-track'><i style='width:"+pct+"%'></i></div>";
+  }else progress.innerHTML="<strong>All current milestones earned!</strong><span>Keep creating—more achievements can be added over time.</span><div class='achievement-track'><i style='width:100%'></i></div>";
+  grid.innerHTML=defs.map(d=>{
+    const isEarned=earned.has(d.code),threshold=Number(d.threshold)||0,pct=Math.min(100,Math.round(creatorPublishedTotal/Math.max(1,threshold)*100));
+    return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon'>"+escaped(d.icon||"✦")+"</span><div><strong>"+escaped(d.title)+"</strong><small>"+escaped(d.description)+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+(!isEarned?"<div class='achievement-mini-track'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
+  }).join("")||"<p class='subcopy'>New milestones are on the way.</p>";
+}
 function renderCreatorPortfolio(){
   const grid=$("#portfolio-grid"),empty=$("#portfolio-empty"),count=$("#portfolio-count");
+  renderCreatorAchievements();
   if(!grid||!empty)return;
   const own=creatorWorks.filter(item=>item&&item.status!=="draft");
   if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
@@ -56,17 +75,21 @@ function renderCreatorPortfolio(){
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorLikeTotal=0;renderCreatorPortfolio();return}
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];renderCreatorPortfolio();return}
   const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
   if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
   creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;
   const postIds=creatorWorks.map(item=>item.id).filter(Boolean);
-  const [followerResult,likeResult]=await Promise.all([
+  const [followerResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
     supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),
-    postIds.length?supabaseClient.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",postIds):Promise.resolve({count:0,error:null})
+    postIds.length?supabaseClient.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",postIds):Promise.resolve({count:0,error:null}),
+    supabaseClient.from("creator_achievement_definitions").select("code,title,description,icon,threshold").order("threshold",{ascending:true}),
+    supabaseClient.from("creator_achievement_awards").select("achievement_code").eq("user_id",currentUser.id)
   ]);
   creatorFollowerTotal=followerResult.error?0:(followerResult.count??0);
   creatorLikeTotal=likeResult.error?0:(likeResult.count??0);
+  creatorAchievementDefinitions=definitionsResult.error?[]:(definitionsResult.data||[]);
+  creatorAchievementAwards=awardsResult.error?[]:(awardsResult.data||[]);
   renderCreatorPortfolio();
 }
 
