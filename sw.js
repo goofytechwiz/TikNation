@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v26";
+const CACHE = "tiknation-shell-v27";
 const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
 
 self.addEventListener("install", event => {
@@ -29,7 +29,7 @@ self.addEventListener("fetch", event => {
     path.endsWith("/index.html") ||
     path.endsWith("/tiknation/") ||
     path.endsWith("/tiknation");
-  const isAppScript = path.endsWith("/app.js") ||
+  const isAppScript = path.endsWith("/app.js") || path.endsWith("/holovision.js") ||
     path.endsWith("/supabase-config.js");
 
   const isStylesheet = path.endsWith("/styles.css");
