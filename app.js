@@ -456,7 +456,7 @@ async function loadBlockedAccounts(){
   const result=await supabaseClient.from("user_blocks").select("blocked_id").eq("blocker_id",currentUser.id).order("created_at",{ascending:false});
   if(result.error){host.innerHTML='<p class="blocked-empty">Your block list could not load. Please try again.</p>';return}
   const ids=(result.data||[]).map(row=>row.blocked_id);
-  if(!ids.length){host.innerHTML='<p class="blocked-empty">You haven't blocked any creators.</p>';return}
+  if(!ids.length){host.innerHTML='<p class="blocked-empty">You have not blocked any creators.</p>';return}
   const profiles=await supabaseClient.from("profiles").select("id,username,display_name").in("id",ids);
   if(profiles.error){host.innerHTML='<p class="blocked-empty">Your blocked accounts could not be displayed.</p>';return}
   const byId=new Map((profiles.data||[]).map(profile=>[profile.id,profile]));
