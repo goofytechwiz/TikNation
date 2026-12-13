@@ -471,3 +471,88 @@ dialog{background:#fffdfd!important;color:#252545!important;border:1px solid #f1
   .profile-banner:after{animation:none!important}
   .live-card:after,.post-card:after{display:none!important}
 }
+
+
+/* COLORFUL SIGNATURE REFRESH — deliberately visible on mobile */
+html,body{background:#fff4f1!important}
+body{
+ background:
+  radial-gradient(ellipse at 0% 8%,#ff9fba 0%,transparent 34%),
+  radial-gradient(ellipse at 100% 30%,#79e5d1 0%,transparent 33%),
+  radial-gradient(ellipse at 55% 100%,#b6a0ff 0%,transparent 38%),
+  linear-gradient(135deg,#fff1e8 0%,#f6efff 48%,#e8fff8 100%)!important;
+ background-attachment:fixed!important;
+}
+.app-shell{
+ background:linear-gradient(160deg,#fffefa 0%,#fff7fc 52%,#f1fffb 100%)!important;
+ box-shadow:0 0 0 1px #ffffff,0 22px 70px #66518b26!important;
+}
+.topbar{
+ background:linear-gradient(100deg,#fff8ed 0%,#fff0f6 48%,#eafff8 100%)!important;
+ border-bottom:1px solid #f0ddeb!important;
+}
+.brand-mark{
+ background:linear-gradient(145deg,#ff527e 0%,#ffad59 52%,#9c83ff 100%)!important;
+ box-shadow:inset 0 2px 4px #ffffffb8,0 7px 18px #ec729c66!important;
+}
+.welcome-row{
+ padding:18px 18px 20px;margin:0 0 22px;border-radius:22px;
+ background:linear-gradient(115deg,#fff0e8 0%,#f9edff 54%,#e8fff7 100%);
+ border:1px solid #ffffff;box-shadow:0 12px 30px #9b79b31b;
+}
+.welcome-row h1 span,.page-intro h1 span{
+ background:linear-gradient(100deg,#ff5d83,#ff9b59 52%,#9477ee);
+ -webkit-background-clip:text;background-clip:text;color:transparent!important;
+}
+.hero-card{
+ background:linear-gradient(125deg,#ff6387 0%,#a36de0 52%,#4dcdbd 100%)!important;
+ border:1px solid #ffffff!important;
+ box-shadow:0 20px 48px #a56cba44,inset 0 1px 0 #ffffffb5!important;
+}
+.hero-art{
+ background:
+  radial-gradient(circle at 50% 48%,#fffbd2 0 5%,#ffd16c 6% 13%,#ff7da8 14% 25%,transparent 26%),
+  radial-gradient(circle at 20% 22%,#ffffff6b 0 2px,transparent 3px),
+  linear-gradient(135deg,#55d8c7 0%,#9382ed 54%,#ff8da7 100%)!important;
+ background-size:auto,28px 28px,auto!important;
+}
+.hero-copy h2{font-size:clamp(29px,4vw,38px)!important}
+.hero-copy p{color:#fff8ff!important}
+.hero-copy .pill{background:#ffffff32!important;color:#fff!important;border:1px solid #ffffff70}
+.section-heading h2{letter-spacing:-.6px}
+.section-heading:after{width:58px;height:4px;bottom:-10px}
+.post-card,.live-card,.community-item,.create-option{
+ border:1px solid #eadff4!important;
+ box-shadow:0 12px 28px #6e5b9b20,inset 0 1px 0 #ffffff!important;
+}
+.post-art.art-a{background:linear-gradient(135deg,#ffb6a7,#ff78a7 60%,#ffce82)!important}
+.post-art.art-b{background:linear-gradient(135deg,#b6a5ff,#75d9d2 65%,#d4f3db)!important}
+.post-art.art-c{background:linear-gradient(135deg,#ffe28d,#ff9d83 58%,#f4b6d5)!important}
+.post-art.art-d{background:linear-gradient(135deg,#8ce2c5,#7dc9e9 58%,#b6a5ff)!important}
+.live-card:nth-child(odd) .live-cover{background:linear-gradient(135deg,#ffb4c4,#a38aff 58%,#6bd9cb)!important}
+.live-card:nth-child(even) .live-cover{background:linear-gradient(135deg,#75dfcf,#83b7ed 58%,#d1a7f1)!important}
+.bottom-nav{
+ background:linear-gradient(100deg,#fff8ef 0%,#fff0f7 48%,#eafff8 100%)!important;
+ border-top:1px solid #eedfed!important;
+ box-shadow:0 -8px 26px #65528a18!important;
+}
+.nav-item.active:before{
+ background:linear-gradient(135deg,#ffe0e8,#eee4ff 58%,#dffff4)!important;
+ opacity:1!important;
+}
+.nav-create{
+ background:linear-gradient(140deg,#ff5c83,#ffad5b 52%,#9c83ff)!important;
+ box-shadow:inset 0 2px 4px #ffffffb5,0 8px 22px #d46e9b66!important;
+}
+@media(max-width:600px){
+ .welcome-row{padding:16px 15px}
+ .hero-card{border-radius:23px!important}
+ .hero-art{min-height:190px!important}
+ .bottom-nav{height:80px!important}
+ .nav-item.active{border-radius:15px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .welcome-row{animation:tn-card-enter .55s both}
+ .hero-card{animation:tn-card-enter .65s both}
+ .hero-art:before{animation:magic-float 5.8s ease-in-out infinite,tn-color-wave 10s ease-in-out infinite!important}
+}
