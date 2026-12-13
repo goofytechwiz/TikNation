@@ -270,6 +270,14 @@
           <div id="verification-review-list" aria-live="polite"><p class="blocked-empty">Loading private applications…</p></div>
           <p class="verification-privacy-note">This desk requires the founder account and an active two-step authenticated session. Contact emails and application statements are never shown on public profiles.</p>
         </section>
+
+        <section class="settings-group verification-review-group hidden" id="verification-reviewer-manager">
+          <div class="verification-review-heading"><div><p class="eyebrow">FOUNDER CONTROL</p><h2>Verification Reviewer Access</h2><p class="settings-group-copy">Assign trusted, active TikNation members to review verification applications. This role cannot access safety reports or other moderation tools.</p></div><span class="verification-star">✦</span></div>
+          <p class="verification-privacy-note">Every new assignment starts with a 30-day probation period. Reviewers must use two-step authentication. You can suspend or revoke access at any time.</p>
+          <div class="verification-reviewer-assign-form"><label for="verification-reviewer-candidate">Eligible TikNation account</label><select id="verification-reviewer-candidate"><option value="">Loading eligible accounts…</option></select><button class="settings-action" id="verification-reviewer-assign" type="button">Assign Verification Reviewer ↗</button></div>
+          <div class="verification-review-toolbar"><span id="verification-reviewer-manager-summary">Checking founder security…</span></div>
+          <div id="verification-reviewer-assignments" aria-live="polite"><p class="blocked-empty">Loading reviewer assignments…</p></div>
+        </section>
         <div class="settings-group hidden" id="moderation-group">
           <h2>Moderation desk</h2>
           <p class="settings-group-copy">Private report queue for authorized TikNation moderators. Access requires an active Safety Reviewer assignment or founder verification with two-step authentication.</p>
@@ -375,7 +383,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-creator-achievements-v27"></script>
+  <script src="./app.js?v=20261213-verification-reviewer-roles-v30"></script>
 
 <script>
 (function(){
