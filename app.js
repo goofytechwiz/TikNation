@@ -953,17 +953,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   busy=false;button.disabled=false;
   if(error)toast(error.message||"Recovery decision could not be saved.");else{toast("Recovery decision recorded.");await loadVerifiedRecoveryQueue();await loadAudit()}
  });
- cases?.addEventListener("click",async e=>{
-  const button=e.target.closest("[data-case-status]");if(!button||busy||!await checkFounder())return;
-  const card=button.closest("[data-case-id]"),note=card.querySelector("[data-case-note]").value.trim();
-  if(note.length<12){toast("Add a private review note of at least 12 characters.");return}
-  busy=true;button.disabled=true;
-  const {error}=await supabaseClient.rpc("tiknation_founder_update_recovery_case",{p_case_id:card.dataset.caseId,p_status:button.dataset.caseStatus,p_note:note});
-  busy=false;button.disabled=false;
-  if(error)toast(error.message||"Recovery case update failed.");else{toast("Recovery case updated.");await loadCases()}
- });
- $("#lock-room-refresh")?.addEventListener("click",async()=>{await checkFounder();await loadCases()});
- $("#lock-recovery-refresh")?.addEventListener("click",loadCases);\n $("#lock-audit-refresh")?.addEventListener("click",loadAudit);\n $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
+ $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadVerifiedRecoveryQueue()])});
+ $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
+ $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
  $("#account-recovery-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const out=$("#recovery-submit-status");if(!currentUser){out.textContent="Sign in before submitting this request.";return}
   const button=e.submitter;button.disabled=true;out.textContent="Submitting privately…";
