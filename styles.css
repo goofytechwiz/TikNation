@@ -1128,3 +1128,11 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .settings-theme-options{margin-top:12px;max-width:520px}
 .settings-theme-options .profile-theme-choice{min-height:76px}
 #settings-preferences-message:empty{display:none}
+
+/* Account privacy and notification preference panels */
+.settings-save-status{margin:0 0 8px;color:#4d8790;font-size:10px;font-weight:700;min-height:15px}
+.settings-select{max-width:175px;width:48%;min-width:130px;padding:9px 11px;border:1px solid #e3e6e1;border-radius:10px;background:#fff;color:#334354;font:600 11px 'DM Sans',sans-serif}
+.settings-select:disabled{opacity:.5}
+.settings-note{margin:12px 0 0;font-size:10px}
+#privacy-preferences-group .setting-row,#notification-preferences-group .setting-row{gap:14px}
+@media(max-width:480px){.settings-select{min-width:118px;width:45%;font-size:10px;padding:8px 7px}}
