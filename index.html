@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-privacy-notifications-v21">
+  <link rel="stylesheet" href="./styles.css?v=20261213-account-management-v22">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -217,6 +217,12 @@
           <div class="blocked-accounts"><div class="blocked-heading"><strong>Blocked accounts</strong><span>Only visible to you</span></div><div id="blocked-accounts-list"><p class="blocked-empty">Sign in to manage blocked accounts.</p></div></div>
           <button class="settings-action" id="settings-safety" type="button">Open the Safety Center <span>↗</span></button>
         </div>
+        <div class="settings-group" id="account-management-group">
+          <h2>Account management</h2>
+          <p class="settings-group-copy">You can update your password using the recovery email above. If you decide to leave TikNation, account deletion requires your current password and a separate confirmation. This action cannot be undone.</p>
+          <button class="settings-action danger-action" id="settings-delete-account" type="button" disabled>Delete my TikNation account <span>↗</span></button>
+          <p class="settings-group-copy" id="settings-management-status" role="status" aria-live="polite">Sign in to manage your account.</p>
+        </div>
         <div class="settings-group hidden" id="moderation-group">
           <h2>Moderation desk</h2>
           <p class="settings-group-copy">Private report queue for authorized TikNation moderators. Access requires an active Safety Reviewer assignment or founder verification with two-step authentication.</p>
@@ -262,6 +268,16 @@
       <label for="password-reset-new">New password</label><input id="password-reset-new" type="password" minlength="8" autocomplete="new-password" required>
       <button class="primary-button auth-submit" type="submit" id="password-reset-submit">Update password ↗</button>
       <p class="auth-message" id="password-reset-message" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="delete-account-dialog" aria-labelledby="delete-account-title">
+    <form id="delete-account-form" class="account-form">
+      <div class="dialog-head"><div><p class="eyebrow">ACCOUNT MANAGEMENT</p><h2 id="delete-account-title">Delete your account?</h2></div><button type="button" class="close-button" id="delete-account-close" aria-label="Close">✕</button></div>
+      <p class="auth-intro">This permanently deletes your TikNation sign-in account and account-owned data. Some safety, moderation, and support records may be retained with your identity detached. You will be signed out if deletion succeeds.</p>
+      <label for="delete-account-password">Current password</label><input id="delete-account-password" type="password" autocomplete="current-password" required>
+      <label for="delete-account-confirmation">Type DELETE to confirm</label><input id="delete-account-confirmation" type="text" autocomplete="off" spellcheck="false" required>
+      <button class="danger-submit" type="submit" id="delete-account-submit">Permanently delete account</button>
+      <p class="auth-message" id="delete-account-message" role="status" aria-live="polite"></p>
     </form>
   </dialog>
   <dialog id="report-dialog" aria-labelledby="report-title">
@@ -311,7 +327,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-privacy-notifications-v21"></script>
+  <script src="./app.js?v=20261213-account-management-v22"></script>
 
 <script>
 (function(){
