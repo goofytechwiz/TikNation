@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-tiknation-living-world-v5">
+  <link rel="stylesheet" href="./styles.css?v=20261213-tiknation-interactive-world-v6">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -161,17 +161,17 @@
         <canvas class="holo-particle-canvas" id="holo-particles" aria-hidden="true"></canvas><div class="holo-stars" aria-hidden="true"></div><div class="holo-beam" aria-hidden="true"></div>
         <div class="holo-orbit holo-orbit-a" aria-hidden="true"></div><div class="holo-orbit holo-orbit-b" aria-hidden="true"></div>
         <div class="holo-emblem"><span class="holo-glyph">t</span><span class="holo-wordmark">Tik<span>Nation</span></span><small>CREATE THE IMPOSSIBLE</small></div>
-        <div class="holo-world-nodes" aria-hidden="true">
-          <div class="holo-world-node world-create"><b>✦</b><span>CREATE</span></div>
-          <div class="holo-world-node world-live"><b>◉</b><span>LIVE WORLDS</span></div>
-          <div class="holo-world-node world-community"><b>♡</b><span>COMMUNITY</span></div>
-          <div class="holo-world-node world-discover"><b>⌕</b><span>DISCOVER</span></div>
+        <div class="holo-world-nodes" role="group" aria-label="Explore TikNation worlds">
+          <button class="holo-world-node world-create" type="button" data-holo-world="create" aria-pressed="false"><b>✦</b><span>CREATE</span></button>
+          <button class="holo-world-node world-live" type="button" data-holo-world="live" aria-pressed="false"><b>◉</b><span>LIVE WORLDS</span></button>
+          <button class="holo-world-node world-community" type="button" data-holo-world="community" aria-pressed="false"><b>♡</b><span>COMMUNITY</span></button>
+          <button class="holo-world-node world-discover" type="button" data-holo-world="discover" aria-pressed="false"><b>⌕</b><span>DISCOVER</span></button>
           <div class="holo-world-link link-a"></div><div class="holo-world-link link-b"></div>
           <div class="holo-world-link link-c"></div><div class="holo-world-link link-d"></div>
         </div>
         <div class="holo-platform" aria-hidden="true"></div><div class="holo-scanline" aria-hidden="true"></div>
       </div>
-      <div class="holo-copy"><p class="eyebrow">A WORLD BEYOND THE SCREEN</p><h2 id="holovision-title">Feel the <span>signal.</span></h2><p>Watch Signal City rise in light, color, and motion. This is a holographic-style visual experience on your screen — no special hardware required.</p></div>
+      <div class="holo-copy"><p class="eyebrow" id="holo-world-eyebrow">A WORLD BEYOND THE SCREEN</p><h2 id="holovision-title">Feel the <span>signal.</span></h2><p id="holo-world-description" aria-live="polite">Choose a glowing portal in the projection to explore a different part of TikNation.</p></div>
       <div class="holo-controls"><button class="holo-activate" id="holovision-activate" type="button">✧ Activate projection</button><button class="holo-sound" id="holovision-sound" type="button" aria-pressed="false">♫ Sound: Off</button></div>
       <p class="holo-footnote">Sound is optional and starts only when you turn it on.</p>
     </div>
@@ -187,7 +187,29 @@
   var activate=document.getElementById("holovision-activate");
   var sound=document.getElementById("holovision-sound");
   var canvas=document.getElementById("holo-particles");
+  var worldTitle=document.getElementById("holovision-title");
+  var worldEyebrow=document.getElementById("holo-world-eyebrow");
+  var worldDescription=document.getElementById("holo-world-description");
+  var worldButtons=Array.prototype.slice.call(document.querySelectorAll("[data-holo-world]"));
+  var worldCopy={
+    create:{eyebrow:"YOUR IDEAS COME ALIVE",title:"Enter the <span>Creation Studio.</span>",description:"A place for imagination, stories, and original creations. Your next idea starts here.",color:"create"},
+    live:{eyebrow:"THE MOMENT IS HAPPENING",title:"Step into <span>Live Worlds.</span>",description:"Discover live experiences, meet creators, and share moments as they happen.",color:"live"},
+    community:{eyebrow:"FIND YOUR PEOPLE",title:"Find your <span>Community.</span>",description:"Connect around shared interests, conversations, and the things you love.",color:"community"},
+    discover:{eyebrow:"THERE IS ALWAYS MORE",title:"Explore the <span>Unknown.</span>",description:"Find new creators, fresh inspiration, and worlds you have not discovered yet.",color:"discover"}
+  };
   if(!stage||!activate||!sound||!canvas)return;
+  worldButtons.forEach(function(button){
+    button.addEventListener("click",function(){
+      var key=button.getAttribute("data-holo-world"),item=worldCopy[key];
+      if(!item)return;
+      worldButtons.forEach(function(other){var selected=other===button;other.setAttribute("aria-pressed",String(selected));});
+      stage.setAttribute("data-world",key);
+      worldEyebrow.textContent=item.eyebrow;
+      worldTitle.innerHTML=item.title;
+      worldDescription.textContent=item.description;
+      stage.classList.add("world-selected");
+    });
+  });
   var active=false,frame=0,ctx2=canvas.getContext("2d"),particles=[],audio=null;
   function resize(){
     var box=stage.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
