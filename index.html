@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-founder-lock-room-v3">
+  <link rel="stylesheet" href="./styles.css?v=20261213-founder-access-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -155,6 +155,20 @@
       </section>
       <section class="page" id="page-settings">
         <div class="page-intro"><p class="eyebrow">YOUR SPACE, YOUR WAY</p><h1>Studio <span>settings.</span></h1><p class="subcopy">Make TikNation feel right for you.</p></div>
+        <section class="settings-group founder-access-entry" id="founder-access-entry">
+          <p class="eyebrow">PRIVATE ADMINISTRATION</p>
+          <h2>🔐 Founder Access</h2>
+          <p class="settings-group-copy">The private TikNation Lock Room is available only to TikNationStudio@gmail.com after two-step verification.</p>
+          <div class="founder-access-actions"><button class="settings-action" id="founder-access-open" type="button">Open Founder Lock Room ↗</button><button class="settings-action" id="founder-mfa-setup" type="button">Set up / verify authenticator app</button></div>
+          <p class="settings-save-status" id="founder-access-status" role="status" aria-live="polite">Sign in with the founder account to check access.</p>
+          <div class="founder-mfa-panel hidden" id="founder-mfa-panel">
+            <p id="founder-mfa-instructions">Scan this QR code with your authenticator app, then enter the six-digit code.</p>
+            <img id="founder-mfa-qr" alt="Authenticator enrollment QR code" class="founder-mfa-qr hidden">
+            <p class="founder-mfa-secret hidden" id="founder-mfa-secret"></p>
+            <form id="founder-mfa-form"><label for="founder-mfa-code">Six-digit authenticator code</label><input id="founder-mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"><button class="settings-action" id="founder-mfa-verify" type="submit">Verify and unlock ↗</button></form>
+            <p id="founder-mfa-message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
         <div class="settings-group">
           <h2>Display preferences</h2>
           <div class="setting-row"><div><strong>Reduce motion</strong><p>Turn off most animations and movement.</p></div><label class="switch" aria-label="Reduce motion"><input id="setting-reduced-motion" type="checkbox"><span></span></label></div>
@@ -430,7 +444,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-founder-lock-room-v9"></script>
+  <script src="./app.js?v=20261213-founder-access-v1"></script>
 
 <script>
 (function(){
