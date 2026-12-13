@@ -243,9 +243,9 @@ function loadTikNationAccountSdk(index = 0) {
   }
   // Prefer the version-pinned, same-origin browser bundle. CDNs remain fallback only.
   const sources = [
-    "./vendor/supabaseClient.js",
-    "https://cdn.jsdelivr.net/npm/@supabaseClient/supabaseClient-js@2.120.0/dist/umd/supabaseClient.js",
-    "https://unpkg.com/@supabaseClient/supabaseClient-js@2.120.0/dist/umd/supabaseClient.js"
+    "./vendor/supabase.js",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js",
+    "https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"
   ];
   if (index >= sources.length) {
     const message = $("#auth-message");
