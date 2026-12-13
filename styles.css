@@ -106,3 +106,23 @@ dialog{border:1px solid #eee3f0;border-radius:22px;padding:0;width:min(92vw,480p
 @media(min-width:760px){.app-shell{padding-bottom:35px}.bottom-nav{position:sticky;top:76px;bottom:auto;height:60px;justify-content:flex-start;padding-left:clamp(20px,5vw,58px);border-top:0;border-bottom:1px solid #eee5ef}.bottom-nav .nav-item{flex-direction:row;gap:8px;min-width:auto;padding:8px 13px}.bottom-nav .nav-item span{font-size:19px}.bottom-nav .nav-item small{font-size:11px}.bottom-nav .nav-create{width:40px;height:40px;min-width:40px}.feed{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-card{max-width:100%}.live-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){main{padding:20px 16px 40px}.topbar{height:66px;padding:0 16px}.brand{font-size:20px}.welcome-row{padding:18px 16px;margin-bottom:18px}.welcome-row h1{font-size:31px}.sparkle{font-size:35px;padding:0 2px}.hero-card{grid-template-columns:1fr;border-radius:24px}.hero-copy{padding:24px 22px 20px}.hero-copy h2{font-size:34px}.hero-copy p{font-size:13px}.hero-art{min-height:205px;grid-row:1}.hero-note{left:8%;bottom:9%}.quick-links{grid-template-columns:1fr;gap:8px;margin:13px 0 25px}.quick-links button{padding:10px 12px}.section-heading{margin:29px 0 14px}.section-heading h2{font-size:22px}.section-subtitle{max-width:230px;line-height:1.4}.live-person{min-width:90px}.live-ring{width:68px;height:68px}.feed{grid-template-columns:1fr;gap:14px}.post-art{height:175px}.live-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.live-cover{height:115px;font-size:38px}.live-card-body{padding:11px}.nav-item{min-width:49px}.nav-item.active{padding:6px 8px}.bottom-nav{height:78px;gap:clamp(4px,3vw,16px)}.nav-create{width:47px;height:47px;min-width:47px}.page-intro{padding:20px 17px}.profile-head{gap:9px}.profile-head h2{font-size:15px}.profile-head .outline-button{padding:8px}.stats{padding:15px 0}.stats strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* SETTINGS — accessible, compact controls consistent with the studio refresh */
+.settings-group{margin:18px 0;padding:19px;border:1px solid #e9e0f0;border-radius:19px;background:linear-gradient(145deg,#fff,#fff9fd 65%,#f1fff9);box-shadow:0 9px 24px #66518b12}
+.settings-group h2{font:700 17px 'Space Grotesk';margin:0 0 13px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid #eee7f3}
+.setting-row strong{font-size:12px}.setting-row p,.settings-note{font-size:11px;line-height:1.55;color:#77788d;margin:5px 0 0}
+.setting-status{font-size:9px;font-weight:900;padding:7px 10px;border-radius:999px;background:#e5f8ed;color:#42886b}
+.settings-action{display:flex;justify-content:space-between;width:100%;padding:14px 0;border:0;border-top:1px solid #eee7f3;background:none;color:#5b5476;font-size:12px;font-weight:800;text-align:left}
+.settings-action span{color:#e56b83}
+.settings-footnote{margin-top:15px;color:#8b78b6;font-size:10px;font-weight:900;letter-spacing:1px}
+.switch{position:relative;display:inline-flex;flex:0 0 46px;width:46px;height:27px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch span{position:absolute;inset:0;border-radius:99px;background:#dcd8e5;transition:.2s}
+.switch span:before{content:"";position:absolute;width:19px;height:19px;left:4px;top:4px;border-radius:50%;background:white;box-shadow:0 2px 5px #3332;transition:.2s}
+.switch input:checked+span{background:linear-gradient(100deg,#ff6888,#9d83e8)}
+.switch input:checked+span:before{transform:translateX(19px)}
+body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body.extra-contrast{--ink:#15172d;--muted:#555970}
+body.extra-contrast .subcopy,body.extra-contrast .section-subtitle,body.extra-contrast .post-body p,body.extra-contrast .setting-row p{color:#45475f}
+@media(max-width:600px){.settings-group{padding:16px}.setting-row{padding:12px 0}}
