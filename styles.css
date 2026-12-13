@@ -1020,3 +1020,18 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .portfolio-work-copy p{font-size:11px;line-height:1.55;color:#747891;margin:0 0 10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .portfolio-work-copy>small{font-size:9px;color:#9692a5}
 @media(max-width:560px){.portfolio-grid{grid-template-columns:1fr}.portfolio-work-visual{height:210px}.portfolio-work-copy{padding:13px 14px}}
+
+
+/* Accessible, functional creator profile About tab */
+.profile-tabs{display:flex;gap:8px;border-bottom:1px solid #e4e9e5}
+.profile-tabs button{min-width:104px;padding:11px 15px;border:0;border-bottom:3px solid transparent;background:transparent;color:#71808b;font-size:12px;font-weight:800;cursor:pointer}
+.profile-tabs button.selected{color:#315f6b;border-bottom-color:#d9ff45}
+.profile-about-panel{margin-top:17px;padding:19px;border:1px solid #dce4df;border-radius:17px;background:linear-gradient(145deg,#fffefa,#f3f8f4)}
+.profile-about-heading .eyebrow{margin:0;color:#7b8b93;font-size:8px;font-weight:900;letter-spacing:1.3px}
+.profile-about-heading h3{margin:6px 0 10px;color:#142033;font:800 19px/1.2 'Space Grotesk',sans-serif}
+.profile-about-bio{margin:0;color:#657584;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.profile-about-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.profile-about-meta>div{min-width:0;padding:12px;border-radius:11px;background:#edf3ee}
+.profile-about-meta span{display:block;margin-bottom:5px;color:#82918e;font-size:8px;font-weight:900;letter-spacing:1px}
+.profile-about-meta strong{display:block;color:#263b49;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:480px){.profile-about-panel{padding:15px}.profile-about-meta{grid-template-columns:1fr}}
