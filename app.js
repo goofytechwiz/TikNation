@@ -361,6 +361,9 @@ function syncTikNationSettings(){
   if(pill){pill.textContent=currentUser?"Connected":"Guest";pill.style.background=currentUser?"#e5f8ed":"#fff0dc";pill.style.color=currentUser?"#42886b":"#a36b39"}
   const reset=$("#settings-reset-password");
   if(reset){reset.disabled=!currentUser;reset.title=currentUser?"Send a password reset link to your account email":"Sign in to manage your password"}
+  const deleteButton=$("#settings-delete-account"),managementStatus=$("#settings-management-status");
+  if(deleteButton){deleteButton.disabled=!currentUser;deleteButton.title=currentUser?"Open the secure account deletion confirmation":"Sign in to manage your account"}
+  if(managementStatus)managementStatus.textContent=currentUser?"Account recovery is available above. Permanent deletion requires your current password.":"Sign in to manage your account.";
   if(document.body.dataset.currentPage==="settings"){loadBlockedAccounts();loadAccountPreferences();}
 }
 
@@ -484,6 +487,44 @@ $("#settings-reset-password").addEventListener("click",async()=>{
     toast("Password reset email sent. Check your inbox.");
   }catch(error){toast(error.message||"We couldn't send the reset email.")}
   finally{button.disabled=false;button.innerHTML=original}
+});
+$("#settings-delete-account").addEventListener("click",()=>{
+  if(!currentUser||!supabaseClient){openAuthDialog();setAuthMode("signin");toast("Sign in to manage your account.");return}
+  $("#delete-account-form").reset();
+  $("#delete-account-message").textContent="";
+  $("#delete-account-message").classList.remove("error");
+  $("#delete-account-dialog").showModal();
+});
+$("#delete-account-close").addEventListener("click",()=>$("#delete-account-dialog").close());
+$("#delete-account-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const message=$("#delete-account-message"),button=$("#delete-account-submit");
+  const password=$("#delete-account-password").value;
+  const confirmation=$("#delete-account-confirmation").value.trim();
+  message.textContent="";message.classList.remove("error");
+  if(!currentUser||!supabaseClient){message.textContent="Your sign-in session is unavailable. Sign in again.";message.classList.add("error");return}
+  if(confirmation!=="DELETE"){message.textContent="Type DELETE exactly as shown to confirm.";message.classList.add("error");return}
+  if(!password){message.textContent="Enter your current password to continue.";message.classList.add("error");return}
+  const deletedUserId=currentUser.id;
+  button.disabled=true;button.textContent="Verifying and deleting…";
+  try{
+    const result=await supabaseClient.functions.invoke("tiknation-delete-account",{body:{confirmation:"DELETE",password}});
+    if(result.error){
+      let detail=result.error.message||"Account deletion could not be completed.";
+      try{const body=await result.error.context?.json();if(body?.error)detail=body.error}catch{}
+      throw new Error(detail);
+    }
+    if(!result.data?.success)throw new Error(result.data?.error||"TikNation did not confirm account deletion. No success was assumed.");
+    try{await supabaseClient.auth.signOut({scope:"local"})}catch{}
+    currentUser=null;currentProfile=null;creatorWorks=[];posts=posts.filter(post=>post.user_id!==deletedUserId);
+    renderCreatorPortfolio();renderPosts();updateAccountUI();$("#delete-account-dialog").close();syncTikNationSettings();go("home");
+    toast("Your TikNation account deletion was confirmed.");
+  }catch(error){
+    message.textContent=error.message||"Account deletion failed. Your account has not been confirmed as deleted.";
+    message.classList.add("error");
+  }finally{
+    button.disabled=false;button.textContent="Permanently delete account";
+  }
 });
 $("#password-reset-close").addEventListener("click",()=>$("#password-reset-dialog").close());
 $("#password-reset-form").addEventListener("submit",async event=>{
