@@ -680,6 +680,7 @@ $("#report-form").addEventListener("submit",async event=>{
   if(!group||!list||!summary||!refresh)return;
   const founderEmail="tiknationstudio@gmail.com";
   const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const safeHttps=value=>{try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:"#"}catch{return "#"}};
   const labels={verified_identity:"Verified Identity",celebrity:"Celebrity",public_figure:"Public Figure",featured_creator:"Featured Creator",creator:"Creator",official_organization:"Official Organization",business:"Business",community_partner:"Community Partner"};
   let allowed=false,loading=false;
   async function load(){
@@ -699,7 +700,7 @@ $("#report-form").addEventListener("submit",async event=>{
       if(!rows.length){list.innerHTML='<div class="verification-review-empty">No verification applications have been submitted yet.</div>';loading=false;return}
       list.innerHTML=rows.map(row=>`<article class="verification-review-card" data-verification-id="${esc(row.id)}">
         <div class="verification-review-card-head"><div><span class="verification-review-type">${esc(labels[row.category]||row.category||"Verification")}</span><h3>@${esc(row.username||"unknown")}</h3><small>${esc(row.entity_name||row.representative_name||"")}</small></div><span class="verification-review-status status-${esc(row.status)}">${esc(row.status||"pending")}</span></div>
-        <p><b>Official presence:</b> <a href="${esc(row.presence)}" target="_blank" rel="noopener noreferrer">${esc(row.presence)}</a></p>
+        <p><b>Official presence:</b> <a href="${esc(safeHttps(row.presence))}" target="_blank" rel="noopener noreferrer">${esc(row.presence)}</a></p>
         ${row.contact_email?`<p><b>Private contact:</b> ${esc(row.contact_email)}</p>`:""}
         ${row.representative_role?`<p><b>Representative role:</b> ${esc(row.representative_role)}</p>`:""}
         <p><b>Application statement:</b> ${esc(row.reason)}</p>
