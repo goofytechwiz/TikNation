@@ -698,3 +698,52 @@ body.reduce-motion .holo-stage.is-projecting .holo-beam,body.reduce-motion .holo
 @media(max-width:600px){.home-holo-art{width:min(100%,390px);height:290px;margin:0 auto 4px}.home-holo-card{padding:18px 17px 23px}.home-holo-copy h2{font-size:34px}.home-holo-starfield{opacity:.32}}
 @media(prefers-reduced-motion:reduce){.home-holo-tower{animation:none!important}}
 body.reduce-motion .home-holo-tower{animation:none!important}
+
+
+/* TikNation HoloVision: unmistakably branded living creator universe */
+.home-holo-card.holo-nation-card{grid-template-columns:1fr 1fr;min-height:330px;background:radial-gradient(ellipse at 74% 48%,#7c58ff28,transparent 40%),radial-gradient(ellipse at 20% 100%,#ff745522,transparent 42%),linear-gradient(135deg,#101c32,#091321 72%);border:1px solid #5de6ff99;box-shadow:0 18px 48px #06101c44,inset 0 0 55px #49c9f214}
+.holo-nation-card .home-holo-copy .eyebrow{color:#d9ff45;letter-spacing:1.8px}
+.holo-nation-card .home-holo-copy h2 span{background:linear-gradient(100deg,#d9ff45 5%,#52e3f5 48%,#c19aff 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.holo-nation-card .home-holo-copy>p:not(.eyebrow){font-size:14px;max-width:360px}
+.holo-nation-card .home-holo-cta{background:linear-gradient(105deg,#d9ff45,#9effa9 55%,#62e7ff);border:0;box-shadow:0 0 25px #d9ff4544,0 0 55px #49c9f222}
+.holo-nation-art{width:min(100%,390px);height:290px;display:grid;place-items:center;isolation:isolate}
+.nation-aura{position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle,#52dfff38 0,#8a69ff20 36%,transparent 70%);filter:blur(13px);animation:nationAura 5s ease-in-out infinite}
+.nation-world{position:absolute;inset:12% 7% 17%;display:grid;place-items:center;transform-style:preserve-3d;animation:nationHover 5s ease-in-out infinite}
+.nation-world-glow{position:absolute;width:54%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d9ff4544 0,#49d9ff30 42%,#8c67ff20 62%,transparent 72%);filter:blur(8px)}
+.nation-logo{position:absolute;z-index:4;display:flex;align-items:center;gap:9px;padding:10px 14px 10px 10px;border:1px solid #d9ff45;border-radius:22px 22px 22px 7px;background:linear-gradient(145deg,#193d53eF,#101a32f2);box-shadow:0 0 25px #49d9ff99,0 0 55px #8b68ff55,inset 0 0 20px #49d9ff33;transform:translateZ(38px) rotate(-5deg)}
+.nation-logo b{display:grid;place-items:center;width:47px;height:47px;border-radius:13px 13px 13px 4px;background:linear-gradient(140deg,#d9ff45,#ffb06c);color:#101b2a;font:900 38px/1 "Space Grotesk";box-shadow:0 0 22px #d9ff4588}
+.nation-logo span{font:900 24px/1 "Space Grotesk";letter-spacing:-1.4px;color:#fff}.nation-logo strong{color:#d9ff45}
+.nation-orbit{position:absolute;left:50%;top:48%;width:94%;height:48%;border:1px solid #4fe4ff99;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);box-shadow:0 0 18px #49d9ff44;animation:nationOrbit 18s linear infinite}
+.orbit-two{width:78%;height:82%;border-color:#d9ff4599;transform:translate(-50%,-50%) rotate(54deg);animation-duration:23s;animation-direction:reverse}
+.orbit-three{width:110%;height:32%;border-color:#ff826b99;transform:translate(-50%,-50%) rotate(18deg);animation-duration:28s}
+.nation-node{position:absolute;z-index:5;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:65px;padding:7px 9px;border:1px solid #70eaffaa;border-radius:13px;background:linear-gradient(145deg,#17334ddd,#101a32ed);box-shadow:0 0 20px #49d9ff55,inset 0 0 12px #49d9ff22;color:#fff;animation:nationNodeFloat 4s ease-in-out infinite}
+.nation-node i{font-style:normal;font-size:22px;line-height:1;color:#d9ff45;text-shadow:0 0 12px currentColor}
+.nation-node small{font:900 7px/1 "Space Grotesk";letter-spacing:1px;color:#d6f6ff}
+.node-create{top:2%;left:12%;border-color:#d9ff45aa;animation-delay:-.7s}.node-live{top:9%;right:7%;border-color:#ff826baa;animation-delay:-1.4s}.node-community{bottom:2%;right:10%;border-color:#c19affaa;animation-delay:-2.1s}.node-discover{bottom:7%;left:5%;border-color:#49d9ffaa;animation-delay:-2.8s}
+.node-live i{color:#ff826b}.node-community i{color:#c19aff}.node-discover i{color:#65eaff}
+.nation-platform{position:absolute;bottom:9%;left:50%;width:84%;height:35px;transform:translateX(-50%) rotateX(67deg);border:1px solid #65eaffcc;border-radius:50%;background:radial-gradient(ellipse,#d9ff4533,#49d9ff33 48%,transparent 72%);box-shadow:0 0 35px #49d9ff88,inset 0 0 20px #d9ff4555}
+.nation-caption{position:absolute;bottom:0;left:0;right:0;text-align:center;color:#d9ff45;font:900 7px/1 "Space Grotesk";letter-spacing:1.8px;text-shadow:0 0 12px #d9ff45}
+.nation-spark{position:absolute;color:#fff;font-size:20px;text-shadow:0 0 14px #d9ff45,0 0 25px #49d9ff;animation:nationSpark 2.6s ease-in-out infinite}
+.spark-a{top:13%;left:48%}.spark-b{top:45%;right:0;color:#ff9b86;animation-delay:-.8s}.spark-c{bottom:18%;left:27%;animation-delay:-1.6s}
+@keyframes nationHover{0%,100%{transform:translateY(3px) rotateX(2deg)}50%{transform:translateY(-8px) rotateX(-2deg)}}
+@keyframes nationNodeFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@keyframes nationAura{0%,100%{opacity:.65;scale:.94}50%{opacity:1;scale:1.08}}
+@keyframes nationOrbit{to{rotate:360deg}}
+@keyframes nationSpark{0%,100%{opacity:.25;scale:.65}50%{opacity:1;scale:1.2}}
+/* Full-screen projection uses the actual TikNation product pillars, not generic towers */
+.holo-stage{background:radial-gradient(ellipse at 50% 55%,#6a55c933,transparent 34%),radial-gradient(ellipse at 50% 78%,#49d9ff33,transparent 48%),linear-gradient(180deg,#070f20,#101b35 65%,#07111f)}
+.holo-stage .holo-city{display:none}
+.holo-stage .holo-emblem{top:44%;z-index:5;display:flex;flex-direction:column;align-items:center;padding:15px 21px;border:1px solid #d9ff45;border-radius:24px 24px 24px 7px;background:linear-gradient(145deg,#173c54ee,#111b35f5);box-shadow:0 0 30px #49d9ffbb,0 0 75px #8b68ff66,inset 0 0 24px #49d9ff44;animation:nationHover 4.5s ease-in-out infinite}
+.holo-stage .holo-glyph{display:grid;place-items:center;width:60px;height:60px;margin-bottom:7px;border-radius:17px 17px 17px 5px;background:linear-gradient(140deg,#d9ff45,#ff9b78);color:#101b2a;font-size:52px;text-shadow:none;box-shadow:0 0 26px #d9ff4588}
+.holo-stage .holo-wordmark{font-size:25px;letter-spacing:-1.2px}.holo-stage .holo-wordmark span{color:#d9ff45}.holo-stage .holo-emblem small{color:#b8d9ee;letter-spacing:2px}
+.holo-world-nodes{position:absolute;inset:8% 4% 12%;z-index:3;pointer-events:none}
+.holo-world-node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:82px;padding:9px 11px;border:1px solid #65eaffaa;border-radius:14px;background:linear-gradient(145deg,#17334ddd,#111a31ed);box-shadow:0 0 22px #49d9ff66,inset 0 0 13px #49d9ff22;animation:nationNodeFloat 4s ease-in-out infinite}
+.holo-world-node b{font-size:27px;line-height:1;color:#d9ff45;text-shadow:0 0 14px currentColor}.holo-world-node span{font:900 8px/1 "Space Grotesk";letter-spacing:1.2px;color:#e4faff}
+.world-create{top:5%;left:7%;border-color:#d9ff45aa}.world-live{top:8%;right:6%;border-color:#ff826baa;animation-delay:-1s}.world-live b{color:#ff826b}.world-community{bottom:7%;right:5%;border-color:#c19affaa;animation-delay:-2s}.world-community b{color:#c19aff}.world-discover{bottom:5%;left:6%;animation-delay:-3s}
+.holo-world-link{position:absolute;left:50%;top:50%;width:39%;height:1px;transform-origin:left;background:linear-gradient(90deg,#49d9ff00,#49d9ffbb,#d9ff4500);box-shadow:0 0 9px #49d9ff;opacity:.75}
+.link-a{transform:rotate(-145deg)}.link-b{transform:rotate(-35deg)}.link-c{transform:rotate(145deg)}.link-d{transform:rotate(35deg)}
+.holo-stage .holo-platform{background:radial-gradient(ellipse,#d9ff4544,#49d9ff55 48%,#8b68ff22 70%,transparent 76%);border-color:#d9ff45aa;box-shadow:0 0 40px #49d9ff99,0 0 75px #8b68ff44,inset 0 0 23px #d9ff4555}
+.holo-stage.is-projecting .holo-world-node{animation-duration:2.2s;box-shadow:0 0 32px #49d9ff88,inset 0 0 18px #49d9ff33}
+@media(max-width:600px){.home-holo-card.holo-nation-card{grid-template-areas:"art" "copy";grid-template-columns:1fr;gap:0;padding:17px 16px 23px;text-align:center}.holo-nation-art{width:min(100%,360px);height:290px;margin:0 auto 8px}.holo-nation-card .home-holo-copy h2{font-size:32px}.holo-nation-card .home-holo-copy>p:not(.eyebrow){font-size:13px;margin:0 auto 18px}.holo-nation-card .home-holo-copy .eyebrow{font-size:8px}.nation-node{min-width:59px;padding:6px 7px}.nation-node i{font-size:19px}.nation-logo span{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.nation-world,.nation-node,.nation-aura,.nation-orbit,.nation-spark,.holo-stage .holo-emblem{animation:none!important}}
+body.reduce-motion .nation-world,body.reduce-motion .nation-node,body.reduce-motion .nation-aura,body.reduce-motion .nation-orbit,body.reduce-motion .nation-spark,body.reduce-motion .holo-stage .holo-emblem{animation:none!important}
