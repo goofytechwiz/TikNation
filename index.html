@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-verification-badges-v32">
+  <link rel="stylesheet" href="./styles.css?v=20261213-founder-lock-room-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -232,6 +232,7 @@
           <h2>Security &amp; privacy</h2>
           <p class="settings-group-copy">Keep your account access secure. Password recovery is sent to the email address on your TikNation account.</p>
           <button class="settings-action" id="settings-reset-password" type="button">Send password reset email <span>↗</span></button>
+          <form id="account-recovery-form" class="lock-recovery-form"><h3>Report an account access problem</h3><p>If you can still sign in, send the founder team a private recovery request. Never send a password or verification code.</p><label for="recovery-username">TikNation username</label><input id="recovery-username" maxlength="80" required placeholder="@yourusername"><label for="recovery-contact">Safe contact email</label><input id="recovery-contact" type="email" maxlength="254" required placeholder="An email you can access"><label for="recovery-details">What happened?</label><textarea id="recovery-details" rows="3" maxlength="3000" minlength="20" required placeholder="Explain what changed and how you can prove the account is yours. Do not include passwords or codes."></textarea><button class="settings-action" type="submit">Submit private recovery request ↗</button><p id="recovery-submit-status" role="status" aria-live="polite"></p></form>
           <div class="privacy-note"><strong>Share thoughtfully</strong><p>Your creator name, bio, profile photo, and anything you publish may be visible to other people when profile and community features are enabled. Avoid posting private contact details or sensitive information.</p></div>
           <div class="blocked-accounts"><div class="blocked-heading"><strong>Blocked accounts</strong><span>Only visible to you</span></div><div id="blocked-accounts-list"><p class="blocked-empty">Sign in to manage blocked accounts.</p></div></div>
           <button class="settings-action" id="settings-safety" type="button">Open the Safety Center <span>↗</span></button>
@@ -321,6 +322,14 @@
           <div class="moderation-toolbar"><span id="moderation-summary">Checking secure access…</span><button class="settings-action" id="moderation-refresh" type="button">Refresh reports ↻</button></div>
           <div id="moderation-reports" aria-live="polite"><p class="blocked-empty">Loading private report queue…</p></div>
         </div>
+
+        <section class="settings-group lock-room hidden" id="founder-lock-room">
+          <div class="lock-room-heading"><div><p class="eyebrow">FOUNDER ONLY · TWO-STEP AUTH REQUIRED</p><h2>🔐 TikNation Founder Lock Room</h2><p class="settings-group-copy">Verification, account enforcement, badge control, and account recovery triage. Every administrative action is recorded.</p></div><span class="lock-room-seal">✦</span></div>
+          <div class="lock-room-toolbar"><span id="lock-room-status">Founder access is being checked…</span><button class="settings-action" id="lock-room-refresh" type="button">Refresh room ↻</button></div>
+          <div class="lock-room-panel"><h3>Find an account</h3><form id="lock-account-search"><label for="lock-account-query">Username or display name</label><input id="lock-account-query" minlength="3" maxlength="80" placeholder="Search TikNation accounts" required><button class="settings-action" type="submit">Search accounts ↗</button></form><div id="lock-account-results" aria-live="polite"><p class="blocked-empty">Search for an account to manage its status or badge.</p></div></div>
+          <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Hacked account & recovery requests</h3><p>Review reported access problems. Identity must be independently verified before any restoration.</p></div><button class="settings-action" id="lock-recovery-refresh" type="button">Refresh ↻</button></div><div id="lock-recovery-list" aria-live="polite"><p class="blocked-empty">Loading recovery requests…</p></div></div>
+          <p class="lock-room-warning">Important: this room can record and triage recovery cases, but it cannot yet change a user's Supabase login email/password or revoke all sessions. Those takeover-recovery actions require a separately secured server-side Auth Admin service and verified identity checks. Never ask for or accept passwords or one-time codes.</p>
+        </section>
         <div class="settings-footnote">✦ FAITH • TRUST • PIXIE DUST ✦</div>
       </section>
     </main>
@@ -420,7 +429,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-verification-reviewer-roles-v30"></script>
+  <script src="./app.js?v=20261213-founder-lock-room-v1"></script>
 
 <script>
 (function(){
