@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-community-safety-v17">
+  <link rel="stylesheet" href="./styles.css?v=20261213-moderation-desk-v18">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -173,6 +173,12 @@
           <div class="blocked-accounts"><div class="blocked-heading"><strong>Blocked accounts</strong><span>Only visible to you</span></div><div id="blocked-accounts-list"><p class="blocked-empty">Sign in to manage blocked accounts.</p></div></div>
           <button class="settings-action" id="settings-safety" type="button">Open the Safety Center <span>↗</span></button>
         </div>
+        <div class="settings-group hidden" id="moderation-group">
+          <h2>Moderation desk</h2>
+          <p class="settings-group-copy">Private report queue for authorized TikNation moderators. Access requires an active Safety Reviewer assignment or founder verification with two-step authentication.</p>
+          <div class="moderation-toolbar"><span id="moderation-summary">Checking secure access…</span><button class="settings-action" id="moderation-refresh" type="button">Refresh reports ↻</button></div>
+          <div id="moderation-reports" aria-live="polite"><p class="blocked-empty">Loading private report queue…</p></div>
+        </div>
         <div class="settings-footnote">✦ FAITH • TRUST • PIXIE DUST ✦</div>
       </section>
     </main>
@@ -261,7 +267,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-community-safety-v17"></script>
+  <script src="./app.js?v=20261213-moderation-desk-v18"></script>
 
 <script>
 (function(){
