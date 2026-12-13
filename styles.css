@@ -1162,3 +1162,17 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 
 .creator-dashboard-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 .creator-dashboard-metrics article strong{overflow-wrap:anywhere}
+
+.achievement-center{margin:20px 0;padding:20px;border:1px solid rgba(115,151,190,.22);border-radius:24px;background:linear-gradient(135deg,rgba(232,246,255,.88),rgba(255,244,233,.88));box-shadow:0 12px 32px rgba(51,83,120,.07)}
+.achievement-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.achievement-center-head h3{margin:5px 0;font-size:1.25rem}.achievement-center-head p{margin:0;color:#66758a;font-size:.88rem;line-height:1.45}
+.achievement-spark{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:15px;background:#fff0d8;color:#a76b24;font-size:1.5rem}
+.achievement-progress{display:grid;gap:6px;margin-bottom:14px;padding:13px 15px;border-radius:16px;background:rgba(255,255,255,.78);color:#56647a;font-size:.86rem}
+.achievement-progress strong{color:#263b56;font-size:1rem}.achievement-track,.achievement-mini-track{height:7px;overflow:hidden;border-radius:99px;background:#e5eaf1}.achievement-track i,.achievement-mini-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#69b8d9,#9a8be9)}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.achievement-card{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:9px;min-width:0;padding:12px;border:1px solid rgba(116,139,169,.2);border-radius:17px;background:rgba(255,255,255,.8)}
+.achievement-card.is-locked{opacity:.76}.achievement-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#fff0d8;font-size:1.2rem}
+.achievement-card strong{display:block;color:#293c55;font-size:.87rem;overflow-wrap:anywhere}.achievement-card small{display:block;margin-top:3px;color:#718096;font-size:.74rem;line-height:1.35}
+.achievement-status{grid-column:2;color:#578c78;font-size:.66rem;letter-spacing:.04em}.is-locked .achievement-status{color:#8995a6}
+.achievement-mini-track{grid-column:1/-1;height:5px}
+@media(max-width:520px){.achievement-center{padding:15px}.achievement-grid{grid-template-columns:1fr}.achievement-card{grid-template-columns:40px minmax(0,1fr) auto}.achievement-status{grid-column:3;grid-row:1}.achievement-mini-track{grid-column:1/-1}}
