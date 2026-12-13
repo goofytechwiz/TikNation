@@ -903,3 +903,28 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 @media(prefers-reduced-motion:reduce){.nation-logo{animation:none!important}.holo-stage.portal-awakening:after{display:none}}
 body.reduce-motion .nation-logo{animation:none!important}
 body.reduce-motion .holo-stage.portal-awakening:after{display:none}
+
+
+/* TikNation atmosphere: a subtle, page-aware signal that follows navigation */
+#main-content{position:relative;isolation:isolate}
+#main-content:before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;left:50%;width:min(100%,980px);height:330px;transform:translateX(-50%);opacity:.48;background:radial-gradient(ellipse at 12% 8%,var(--page-light-a,#d9ff4520),transparent 40%),radial-gradient(ellipse at 88% 8%,var(--page-light-b,#52d9ee18),transparent 42%);transition:opacity .45s ease,background .45s ease}
+body[data-current-page="home"]{--page-light-a:#d9ff4520;--page-light-b:#52d9ee18}
+body[data-current-page="discover"]{--page-light-a:#52d9ee22;--page-light-b:#a98bff20}
+body[data-current-page="create"]{--page-light-a:#ff765f22;--page-light-b:#d9ff4520}
+body[data-current-page="live"]{--page-light-a:#ff765f22;--page-light-b:#52d9ee22}
+body[data-current-page="community"]{--page-light-a:#a98bff22;--page-light-b:#d9ff4520}
+body[data-current-page="profile"]{--page-light-a:#52d9ee20;--page-light-b:#ff765f18}
+body[data-current-page="settings"]{--page-light-a:#a98bff18;--page-light-b:#52d9ee18}
+.page.active{animation:signalPageArrival .34s ease both}
+@keyframes signalPageArrival{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page.active .section-heading h2:after{content:"";display:block;width:30px;height:2px;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,#d9ff45,#52d9ee,#a98bff)}
+.hero-card{position:relative}
+.hero-card:after{content:"";position:absolute;right:8%;top:12%;width:140px;height:140px;border:1px solid #fff5;border-radius:50%;pointer-events:none;opacity:.32;mask-image:linear-gradient(135deg,#000,transparent 72%)}
+.home-holo-card.holo-nation-card{position:relative}
+.home-holo-card.holo-nation-card:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 20%,#ffffff08 48%,transparent 72%);background-size:220% 100%;animation:signalGlimmer 12s ease-in-out infinite}
+@keyframes signalGlimmer{0%,65%,100%{background-position:130% 0}82%{background-position:-30% 0}}
+.bottom-nav{backdrop-filter:blur(14px)}
+.nav-item.active{position:relative}
+.nav-item.active:after{content:"";position:absolute;top:3px;left:50%;width:16px;height:2px;transform:translateX(-50%);border-radius:2px;background:#52d9ee;box-shadow:0 0 8px #52d9ee66}
+@media(prefers-reduced-motion:reduce){.page.active,.home-holo-card.holo-nation-card:after{animation:none!important}}
+body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-card:after{animation:none!important}
