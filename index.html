@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-signal-city-v3">
+  <link rel="stylesheet" href="./styles.css?v=20261213-holovision-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -15,6 +15,7 @@
       <a class="brand" href="#" aria-label="TikNation home"><span class="brand-mark">t</span><span>Tik<span>Nation</span></span></a>
       <div class="top-actions">
         <button class="auth-button" id="auth-open">Sign in</button>
+        <button class="holo-open" id="holovision-open" type="button" aria-label="Open TikNation HoloVision">✧ <span>HoloVision</span></button>
         <button class="icon-button" id="search-toggle" aria-label="Search">⌕</button>
         <button class="avatar avatar-small" id="profile-open" aria-label="Open profile">M</button>
       </div>
@@ -132,6 +133,21 @@
     </form>
   </dialog>
   <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
+  <dialog id="holovision-dialog" class="holovision-dialog" aria-labelledby="holovision-title">
+    <div class="holo-shell">
+      <div class="holo-topline"><span class="holo-live-dot"></span> TIKNATION · HOLOVISION <button type="button" id="holovision-close" aria-label="Close HoloVision">✕</button></div>
+      <div class="holo-stage" id="holo-stage" aria-label="Animated holographic TikNation projection">
+        <div class="holo-stars" aria-hidden="true"></div><div class="holo-beam" aria-hidden="true"></div>
+        <div class="holo-orbit holo-orbit-a" aria-hidden="true"></div><div class="holo-orbit holo-orbit-b" aria-hidden="true"></div>
+        <div class="holo-city" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="holo-emblem"><span class="holo-glyph">t</span><span class="holo-wordmark">Tik<span>Nation</span></span><small>CREATE THE IMPOSSIBLE</small></div>
+        <div class="holo-platform" aria-hidden="true"></div><div class="holo-scanline" aria-hidden="true"></div>
+      </div>
+      <div class="holo-copy"><p class="eyebrow">A WORLD BEYOND THE SCREEN</p><h2 id="holovision-title">Feel the <span>signal.</span></h2><p>Watch Signal City rise in light, color, and motion. This is a holographic-style visual experience on your screen — no special hardware required.</p></div>
+      <div class="holo-controls"><button class="holo-activate" id="holovision-activate" type="button">✧ Activate projection</button><button class="holo-sound" id="holovision-sound" type="button" aria-pressed="false">♫ Sound: Off</button></div>
+      <p class="holo-footnote">Sound is optional and starts only when you turn it on.</p>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
