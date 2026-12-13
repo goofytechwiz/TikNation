@@ -6,8 +6,20 @@
   let mode = "signin";
   function getClient() {
     if (client) return client;
+    if (window.__TIKNATION_SUPABASE_CLIENT) {
+      client = window.__TIKNATION_SUPABASE_CLIENT;
+      return client;
+    }
     if (!window.supabase?.createClient || !window.TIKNATION_SUPABASE_URL || !window.TIKNATION_SUPABASE_PUBLISHABLE_KEY) return null;
-    client = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY);
+    client = window.supabase.createClient(window.TIKNATION_SUPABASE_URL, window.TIKNATION_SUPABASE_PUBLISHABLE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: "sb-mekzfezaefcimxncklfj-auth-token"
+      }
+    });
+    window.__TIKNATION_SUPABASE_CLIENT = client;
     return client;
   }
   function message(text, error = false) {
