@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-account-security-v16">
+  <link rel="stylesheet" href="./styles.css?v=20261213-community-safety-v17">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -169,7 +169,8 @@
           <h2>Security &amp; privacy</h2>
           <p class="settings-group-copy">Keep your account access secure. Password recovery is sent to the email address on your TikNation account.</p>
           <button class="settings-action" id="settings-reset-password" type="button">Send password reset email <span>↗</span></button>
-          <div class="privacy-note"><strong>Share thoughtfully</strong><p>Your creator name, bio, profile photo, and anything you publish may be visible to other people when profile and community features are enabled. Avoid posting private contact details or sensitive information. Fine-grained profile visibility and in-app blocking controls are not available in this beta yet.</p></div>
+          <div class="privacy-note"><strong>Share thoughtfully</strong><p>Your creator name, bio, profile photo, and anything you publish may be visible to other people when profile and community features are enabled. Avoid posting private contact details or sensitive information.</p></div>
+          <div class="blocked-accounts"><div class="blocked-heading"><strong>Blocked accounts</strong><span>Only visible to you</span></div><div id="blocked-accounts-list"><p class="blocked-empty">Sign in to manage blocked accounts.</p></div></div>
           <button class="settings-action" id="settings-safety" type="button">Open the Safety Center <span>↗</span></button>
         </div>
         <div class="settings-footnote">✦ FAITH • TRUST • PIXIE DUST ✦</div>
@@ -213,6 +214,17 @@
       <p class="auth-message" id="password-reset-message" role="status"></p>
     </form>
   </dialog>
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <form id="report-form" class="account-form">
+      <div class="dialog-head"><div><p class="eyebrow">HELP KEEP TIKNATION SAFE</p><h2 id="report-title">Report this post</h2></div><button type="button" class="close-button" id="report-close" aria-label="Close">✕</button></div>
+      <p class="auth-intro">Reports are private. Our moderation process can review reports submitted through this form.</p>
+      <label for="report-reason">Why are you reporting this?</label>
+      <select id="report-reason" required><option value="">Choose a reason</option><option>Harassment or bullying</option><option>Hate or hateful conduct</option><option>Threats or violence</option><option>Spam or scam</option><option>Sexual content</option><option>Self-harm concern</option><option>Dangerous or illegal activity</option><option>Copyright or impersonation</option><option>Other safety concern</option></select>
+      <label for="report-details">Additional details (optional)</label><textarea id="report-details" maxlength="1000" rows="4" placeholder="Share helpful context (up to 1,000 characters)."></textarea>
+      <button class="primary-button auth-submit" type="submit" id="report-submit">Submit private report ↗</button>
+      <p class="auth-message" id="report-message" role="status"></p>
+    </form>
+  </dialog>
   <dialog id="safety-dialog" aria-labelledby="safety-title">
     <div class="safety-content">
       <div class="dialog-head"><div><p class="eyebrow">TIKNATION · COMMUNITY CARE</p><h2 id="safety-title">Safety Center</h2></div><button type="button" class="close-button" id="safety-close" aria-label="Close Safety Center">✕</button></div>
@@ -249,7 +261,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-account-security-v16"></script>
+  <script src="./app.js?v=20261213-community-safety-v17"></script>
 
 <script>
 (function(){
