@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-founder-lock-room-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261213-founder-lock-room-v2">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -328,6 +328,7 @@
           <div class="lock-room-toolbar"><span id="lock-room-status">Founder access is being checked…</span><button class="settings-action" id="lock-room-refresh" type="button">Refresh room ↻</button></div>
           <div class="lock-room-panel"><h3>Find an account</h3><form id="lock-account-search"><label for="lock-account-query">Username or display name</label><input id="lock-account-query" minlength="3" maxlength="80" placeholder="Search TikNation accounts" required><button class="settings-action" type="submit">Search accounts ↗</button></form><div id="lock-account-results" aria-live="polite"><p class="blocked-empty">Search for an account to manage its status or badge.</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Hacked account & recovery requests</h3><p>Review reported access problems. Identity must be independently verified before any restoration.</p></div><button class="settings-action" id="lock-recovery-refresh" type="button">Refresh ↻</button></div><div id="lock-recovery-list" aria-live="polite"><p class="blocked-empty">Loading recovery requests…</p></div></div>
+          <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Administrative audit history</h3><p>Recent badge, account, and recovery decisions.</p></div><button class="settings-action" id="lock-audit-refresh" type="button">Refresh history ↻</button></div><div id="lock-audit-list" aria-live="polite"><p class="blocked-empty">Loading administrative history…</p></div></div>
           <p class="lock-room-warning">Important: this room can record and triage recovery cases, but it cannot yet change a user's Supabase login email/password or revoke all sessions. Those takeover-recovery actions require a separately secured server-side Auth Admin service and verified identity checks. Never ask for or accept passwords or one-time codes.</p>
         </section>
         <div class="settings-footnote">✦ FAITH • TRUST • PIXIE DUST ✦</div>
@@ -429,7 +430,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-founder-lock-room-v1"></script>
+  <script src="./app.js?v=20261213-founder-lock-room-v2"></script>
 
 <script>
 (function(){
