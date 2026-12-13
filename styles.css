@@ -747,3 +747,20 @@ body.reduce-motion .home-holo-tower{animation:none!important}
 @media(max-width:600px){.home-holo-card.holo-nation-card{grid-template-areas:"art" "copy";grid-template-columns:1fr;gap:0;padding:17px 16px 23px;text-align:center}.holo-nation-art{width:min(100%,360px);height:290px;margin:0 auto 8px}.holo-nation-card .home-holo-copy h2{font-size:32px}.holo-nation-card .home-holo-copy>p:not(.eyebrow){font-size:13px;margin:0 auto 18px}.holo-nation-card .home-holo-copy .eyebrow{font-size:8px}.nation-node{min-width:59px;padding:6px 7px}.nation-node i{font-size:19px}.nation-logo span{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.nation-world,.nation-node,.nation-aura,.nation-orbit,.nation-spark,.holo-stage .holo-emblem{animation:none!important}}
 body.reduce-motion .nation-world,body.reduce-motion .nation-node,body.reduce-motion .nation-aura,body.reduce-motion .nation-orbit,body.reduce-motion .nation-spark,body.reduce-motion .holo-stage .holo-emblem{animation:none!important}
+
+
+/* HoloVision interactive world portals */
+.holo-world-node{appearance:none;-webkit-appearance:none;font:inherit;cursor:pointer;color:#fff;touch-action:manipulation;transition:transform .22s ease,background .22s ease,box-shadow .22s ease,border-color .22s ease}
+.holo-world-node:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.holo-world-node[aria-pressed="true"]{transform:scale(1.12) translateY(-5px);background:linear-gradient(145deg,#284e5eeF,#182746f5);border-color:#d9ff45;box-shadow:0 0 28px #d9ff45aa,0 0 48px #49d9ff66,inset 0 0 18px #d9ff4533}
+.holo-world-node[aria-pressed="true"] b{color:#d9ff45;text-shadow:0 0 18px #d9ff45}
+.holo-stage[data-world="create"]{--world-accent:#d9ff45}
+.holo-stage[data-world="live"]{--world-accent:#ff826b}
+.holo-stage[data-world="community"]{--world-accent:#c19aff}
+.holo-stage[data-world="discover"]{--world-accent:#49d9ff}
+.holo-stage.world-selected .holo-world-link{background:linear-gradient(90deg,transparent,var(--world-accent),transparent);box-shadow:0 0 14px var(--world-accent);opacity:1}
+.holo-stage.world-selected .holo-emblem{filter:drop-shadow(0 0 25px var(--world-accent)) drop-shadow(0 0 18px #49d9ff)}
+.holo-copy #holovision-title{transition:opacity .18s ease}
+.holo-copy #holo-world-description{min-height:3em}
+@media(max-width:600px){.holo-world-node{min-width:75px;padding:8px 8px}.holo-world-node span{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.holo-world-node{transition:none!important}}
