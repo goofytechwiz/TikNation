@@ -197,6 +197,7 @@ $("#auth-open").addEventListener("click", async () => {
     if (result.error) throw result.error;
     currentUser = null;
     currentProfile = null;
+    creatorWorks=[];renderCreatorPortfolio();
     updateAccountUI();
     toast("You've signed out.");
   } catch (error) {
@@ -241,6 +242,7 @@ $("#auth-form").addEventListener("submit", async event => {
       $("#auth-dialog").close(); toast("You're signed in. Welcome back!");
     }
     await loadRemotePosts();
+    await loadCreatorPortfolio();
   } catch (error) {
     $("#auth-message").textContent = error.message || "We couldn't complete that request.";
     $("#auth-message").classList.add("error");
@@ -261,7 +263,7 @@ $("#sign-out").addEventListener("click", async () => {
   if (!supabaseClient) return;
   const result = await supabaseClient.auth.signOut();
   if (result.error) { toast(result.error.message); return; }
-  currentUser = null; currentProfile = null; updateAccountUI(); toast("You've signed out.");
+  currentUser = null; currentProfile = null; creatorWorks=[];renderCreatorPortfolio(); updateAccountUI(); toast("You've signed out.");
 });
 function loadTikNationAccountSdk(index = 0) {
   if (window.supabase && window.supabase.createClient) {
