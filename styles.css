@@ -556,3 +556,81 @@ body{
  .hero-card{animation:tn-card-enter .65s both}
  .hero-art:before{animation:magic-float 5.8s ease-in-out infinite,tn-color-wave 10s ease-in-out infinite!important}
 }
+
+
+/* FAITH, TRUST & CREATOR FEED — legibility and colorful post cards */
+#faith-trust-dust{
+  display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:14px;padding:9px 14px;border-radius:999px;
+  color:#67448f!important;
+  background:linear-gradient(100deg,#ffe0e9 0%,#f0e5ff 52%,#d9fff2 100%)!important;
+  border:1px solid #d9c7f2!important;
+  box-shadow:0 5px 16px #9470bd25,inset 0 1px 0 #ffffff!important;
+  font-size:12px!important;font-weight:900!important;
+  letter-spacing:1.25px!important;text-shadow:none!important;
+}
+#faith-trust-dust span{color:#e77861!important;font-weight:1000}
+.feed{gap:18px!important;align-items:stretch}
+.post-card{
+  border-radius:20px!important;overflow:hidden!important;
+  background:linear-gradient(155deg,#ffffff 0%,#fff9fd 58%,#f4fffc 100%)!important;
+  border:1px solid #e6d9f2!important;
+  box-shadow:0 12px 28px #65518b20,0 3px 8px #ff9ab01a,inset 0 1px 0 #fff!important;
+}
+.post-card:before{
+  height:5px!important;inset:0 0 auto!important;border-radius:20px 20px 0 0!important;
+  background:linear-gradient(90deg,#ff6685,#ffbd66,#a58bff,#59d8c0)!important;
+  opacity:1!important;z-index:3!important;
+}
+.post-art{
+  height:168px!important;min-height:138px!important;
+  font-size:54px!important;position:relative!important;isolation:isolate!important;
+  border-bottom:1px solid #ffffffa8!important;
+}
+.post-art.art-a{background:radial-gradient(circle at 25% 28%,#fff8c9 0 5%,transparent 24%),linear-gradient(135deg,#ffb2c1,#ff829c 48%,#ffc27d)!important}
+.post-art.art-b{background:radial-gradient(circle at 76% 24%,#ffffffa8 0 4%,transparent 22%),linear-gradient(135deg,#91e4d1,#83b9ee 52%,#b69bfa)!important}
+.post-art.art-c{background:radial-gradient(circle at 28% 25%,#fff6bf 0 5%,transparent 23%),linear-gradient(135deg,#ffda8c,#ffa18c 52%,#e6a6d6)!important}
+.post-art.art-d{background:radial-gradient(circle at 72% 22%,#ffffffa8 0 4%,transparent 22%),linear-gradient(135deg,#9de8bd,#70d9d0 52%,#a7a5f5)!important}
+.post-art:before{
+  width:155px!important;height:155px!important;right:-20px!important;top:-76px!important;
+  border:1px solid #ffffffa8!important;box-shadow:0 0 0 13px #ffffff20!important;
+}
+.post-art:after{
+  left:12%!important;right:12%!important;bottom:-67%!important;height:105%!important;
+  background:linear-gradient(180deg,#ffffff48,#ffffff08)!important;
+}
+.post-body{padding:15px 16px 17px!important}
+.post-author{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  color:#343451!important;font-size:12px!important;font-weight:900!important;
+}
+.post-author .mini-avatar{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  background:linear-gradient(135deg,#ffe0e9,#e9ddff 55%,#d8fff2)!important;
+  color:#7652a2!important;border:1px solid #ffffff!important;
+  box-shadow:0 3px 10px #77619c25!important;
+}
+.post-body p{
+  color:#4f526c!important;font-size:13px!important;line-height:1.55!important;
+  margin:12px 0 15px!important;
+}
+.post-actions{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:7px!important;padding-top:11px!important;
+  border-top:1px solid #eee7f4!important;color:#77758d!important;
+}
+.post-actions span{
+  padding:7px 9px!important;border-radius:999px!important;
+  background:linear-gradient(100deg,#fff0f3,#f4efff 60%,#edfff8)!important;
+  color:#716181!important;font-size:10px!important;font-weight:800!important;
+}
+.post-actions span:first-child{color:#df6387!important}
+@media(max-width:600px){
+  #faith-trust-dust{font-size:11px!important;letter-spacing:1px!important;padding:9px 12px!important}
+  .feed{gap:16px!important}
+  .post-art{height:154px!important;min-height:132px!important}
+  .post-body{padding:14px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .post-card,.post-art:before{animation:none!important}
+}
