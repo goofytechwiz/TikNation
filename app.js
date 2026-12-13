@@ -102,7 +102,8 @@ function setAuthMode(mode) {
 }
 function openAuthDialog() { setAuthMode("signin"); $("#auth-dialog").showModal(); }
 function updateAccountUI() {
-  $("#auth-open").classList.toggle("hidden", Boolean(currentUser));
+  $("#auth-open").classList.remove("hidden");
+  $("#auth-open").textContent = currentUser ? "Sign out" : "Sign in";
   $("#sign-out").classList.toggle("hidden", !currentUser);
   $("#edit-profile").classList.toggle("hidden", !currentUser);
   if (currentUser && currentProfile) {
@@ -159,7 +160,24 @@ async function openProfileEditor() {
   $("#profile-message").textContent = "";
   $("#profile-dialog").showModal();
 }
-$("#auth-open").addEventListener("click", openAuthDialog);
+$("#auth-open").addEventListener("click", async () => {
+  if (!currentUser) { openAuthDialog(); return; }
+  if (!supabase) { toast("The account service is reconnecting. Please try again."); return; }
+  const button = $("#auth-open");
+  button.disabled = true;
+  try {
+    const result = await supabase.auth.signOut();
+    if (result.error) throw result.error;
+    currentUser = null;
+    currentProfile = null;
+    updateAccountUI();
+    toast("You've signed out.");
+  } catch (error) {
+    toast(error.message || "Sign out failed. Please try again.");
+  } finally {
+    button.disabled = false;
+  }
+});
 $("#auth-close").addEventListener("click", () => $("#auth-dialog").close());
 $("#auth-switch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
 $("#auth-form").addEventListener("submit", async event => {
