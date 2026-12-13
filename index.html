@@ -192,6 +192,7 @@
     <form id="profile-form" class="account-form">
       <div class="dialog-head"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Edit your profile</h2></div><button type="button" class="close-button" id="profile-close" aria-label="Close">✕</button></div>
       <label for="edit-display-name">Display name</label><input id="edit-display-name" maxlength="60" required>
+      <label for="edit-avatar-url">Profile photo URL</label><input id="edit-avatar-url" type="url" inputmode="url" placeholder="https://example.com/photo.jpg" maxlength="500"><small class="profile-photo-help">Use a direct HTTPS image link. Leave blank to use your initials.</small>
       <label for="edit-bio">Bio</label><textarea id="edit-bio" maxlength="240" placeholder="Tell the Nation a little about you."></textarea>
       <button class="primary-button auth-submit" type="submit">Save profile ↗</button><p class="auth-message" id="profile-message" role="status"></p>
     </form>
