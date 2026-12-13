@@ -332,7 +332,7 @@ $("#auth-form").addEventListener("submit", async event => {
       const result = await supabaseClient.auth.signUp({ email, password, options:{ data:{ username, display_name } } });
       if (result.error) throw result.error;
       if (result.data.session && result.data.user) {
-        currentUser = result.data.user; await loadOrCreateProfile(result.data.user, username); updateAccountUI();
+        currentUser = result.data.user; const profile = await loadOrCreateProfile(result.data.user, username); if(!profile){$("#auth-dialog").close();return;} updateAccountUI();
         $("#auth-dialog").close(); toast("Welcome to TikNation!");
       } else {
         $("#auth-message").textContent = "Check your email for the confirmation link. After confirming, come back and sign in.";
@@ -340,7 +340,7 @@ $("#auth-form").addEventListener("submit", async event => {
     } else {
       const result = await supabaseClient.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
-      currentUser = result.data.user; await loadOrCreateProfile(result.data.user); updateAccountUI();
+      currentUser = result.data.user; const profile = await loadOrCreateProfile(result.data.user); if(!profile){$("#auth-dialog").close();return;} updateAccountUI();
       $("#auth-dialog").close(); toast("You're signed in. Welcome back!");
     }
     await loadRemotePosts();
