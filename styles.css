@@ -126,3 +126,44 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 body.extra-contrast{--ink:#15172d;--muted:#555970}
 body.extra-contrast .subcopy,body.extra-contrast .section-subtitle,body.extra-contrast .post-body p,body.extra-contrast .setting-row p{color:#45475f}
 @media(max-width:600px){.settings-group{padding:16px}.setting-row{padding:12px 0}}
+
+
+/* TIKNATION VISUAL REFRESH — bright creator-universe home */
+:root{
+  --tn-pink:#ff7899;--tn-peach:#ffb27e;--tn-lilac:#a98bf4;
+  --tn-sky:#83dff0;--tn-mint:#8ce4c3;--tn-ink:#292843;
+}
+body{background:radial-gradient(ellipse at 8% 5%,#ffe3ed 0,transparent 34%),radial-gradient(ellipse at 94% 12%,#dff8ff 0,transparent 31%),linear-gradient(180deg,#fffafd 0%,#f8f7ff 48%,#f4fffb 100%);color:var(--tn-ink)}
+.topbar{background:rgba(255,255,255,.88);backdrop-filter:blur(18px);border-bottom:1px solid #eee5f4;box-shadow:0 5px 22px #6b5b8a0b}
+.brand{letter-spacing:-.8px}
+.welcome-row{position:relative;overflow:hidden;border:1px solid #f1dce9;background:linear-gradient(112deg,#fff0f4 0%,#fff9ee 46%,#effcff 100%);box-shadow:0 15px 38px #b57da51a}
+.welcome-row:after{content:"✦  ✧  ·  ✦";position:absolute;right:20px;bottom:10px;color:#d9a6cb;font-size:20px;letter-spacing:10px;opacity:.65}
+.welcome-row h1{background:linear-gradient(95deg,#e66d91,#a27be7 52%,#45b9c9);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-1.6px}
+#faith-trust-dust{display:inline-block;margin-top:12px;padding:8px 13px;border:1px solid #f2d9e8;border-radius:999px;background:#ffffffb8;color:#9270b6;font-size:11px;font-weight:900;letter-spacing:.7px}
+.hero-card{position:relative;overflow:hidden;border:1px solid #e9dff4;background:linear-gradient(120deg,#fff 0%,#fff7f8 45%,#f0fbff 100%);box-shadow:0 22px 55px #77649a20}
+.hero-copy{position:relative;z-index:2}
+.hero-copy h2{letter-spacing:-1.7px;background:linear-gradient(100deg,#33304f 12%,#9b6bc6 78%,#e77b9b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-art{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#fff8cf 0 7%,transparent 8%),radial-gradient(circle at 55% 47%,#ffd0df 0 19%,transparent 20%),radial-gradient(circle at 53% 48%,#b5eafa 0 35%,transparent 36%),linear-gradient(145deg,#d9d0ff 0%,#fbd7e8 48%,#c8f3e6 100%)}
+.hero-art:before,.hero-art:after{content:"";position:absolute;border-radius:50%;border:1px solid #ffffffa8;inset:12% 17%;transform:rotate(-28deg) scaleY(.48);box-shadow:0 0 0 13px #ffffff18,0 0 0 28px #ffffff12}
+.hero-art:after{inset:20% 8%;transform:rotate(42deg) scaleY(.42)}
+.orbit{border-color:#fff9!important;box-shadow:0 0 20px #fff8}
+.hero-star,.hero-planet{filter:drop-shadow(0 5px 8px #8d69a755);text-shadow:0 3px 12px #fff}
+.hero-note{z-index:2;background:rgba(255,255,255,.78);border:1px solid #fff;border-radius:15px;box-shadow:0 8px 25px #715c9c20;backdrop-filter:blur(9px);color:#765b9e}
+.quick-links button{border:1px solid #eee2f3;background:linear-gradient(135deg,#fff,#fff8fc);box-shadow:0 8px 22px #816c9b12;border-radius:16px;transition:transform .2s,box-shadow .2s}
+.quick-links button:nth-child(2){background:linear-gradient(135deg,#fff,#f1fff9)}
+.quick-links button:nth-child(3){background:linear-gradient(135deg,#fff,#effaff)}
+.quick-links button:active{transform:scale(.98)}
+.section-heading h2{letter-spacing:-.6px}
+.eyebrow{color:#a477b8;letter-spacing:1.7px}
+.live-card,.post-card,.community-item,.page-intro{border:1px solid #eee5f3;box-shadow:0 10px 28px #76628f12}
+.live-cover{position:relative;overflow:hidden;background:linear-gradient(135deg,#b7a5f6,#f4b8d2 55%,#8fdae1)}
+.live-cover:after{content:"✦  ✧  ✦";position:absolute;right:12px;bottom:8px;color:#fff9;font-size:22px;letter-spacing:7px}
+.post-art{position:relative;overflow:hidden}
+.post-card{overflow:hidden;border-radius:20px;background:#fff;transition:transform .2s,box-shadow .2s}
+.post-card:active{transform:translateY(-2px)}
+.primary-button{background:linear-gradient(100deg,#ff7899,#b18bf2 58%,#65cbd8);box-shadow:0 9px 20px #b47acb45;border:0}
+.text-button{color:#9b69b7}
+.bottom-nav{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);box-shadow:0 -8px 28px #65527d0d}
+.nav-item.active{background:linear-gradient(120deg,#fff0f5,#f2efff);border-radius:15px}
+@media(min-width:760px){.hero-card{min-height:310px}.hero-art{border-radius:0 24px 24px 0}.quick-links button:hover{transform:translateY(-3px);box-shadow:0 13px 26px #816c9b20}}
+@media(max-width:600px){.hero-art{border-radius:22px 22px 0 0;min-height:225px}.welcome-row{border-radius:21px}.hero-card{box-shadow:0 15px 35px #77649a20}.quick-links button{min-height:48px}}
