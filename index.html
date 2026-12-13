@@ -152,7 +152,7 @@
     <div class="holo-shell">
       <div class="holo-topline"><span class="holo-live-dot"></span> TIKNATION · HOLOVISION <a class="holo-close" href="#" aria-label="Close HoloVision">✕</a></div>
       <div class="holo-stage" id="holo-stage" aria-label="Animated holographic TikNation projection">
-        <div class="holo-stars" aria-hidden="true"></div><div class="holo-beam" aria-hidden="true"></div>
+        <canvas class="holo-particle-canvas" id="holo-particles" aria-hidden="true"></canvas><div class="holo-stars" aria-hidden="true"></div><div class="holo-beam" aria-hidden="true"></div>
         <div class="holo-orbit holo-orbit-a" aria-hidden="true"></div><div class="holo-orbit holo-orbit-b" aria-hidden="true"></div>
         <div class="holo-city" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="holo-emblem"><span class="holo-glyph">t</span><span class="holo-wordmark">Tik<span>Nation</span></span><small>CREATE THE IMPOSSIBLE</small></div>
@@ -169,7 +169,62 @@
   <script src="./app.js?v=20261213-studio-settings-7"></script>
 
 <script>
-(function(){var sound=document.getElementById("holovision-sound");if(!sound)return;var enabled=false;var ctx=null;sound.addEventListener("click",function(){enabled=!enabled;sound.setAttribute("aria-pressed",String(enabled));sound.textContent=enabled?"♫ Sound: On":"♫ Sound: Off";if(!enabled)return;var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=ctx||new AC();if(ctx.state==="suspended")ctx.resume();var notes=[523.25,659.25,783.99,1046.5,783.99,987.77,1046.5],start=ctx.currentTime+.04;notes.forEach(function(freq,i){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.0001,start+i*.19);g.gain.exponentialRampToValueAtTime(.045,start+i*.19+.03);g.gain.exponentialRampToValueAtTime(.0001,start+i*.19+.23);o.connect(g);g.connect(ctx.destination);o.start(start+i*.19);o.stop(start+i*.19+.25);});});})();
+(function(){
+  var stage=document.getElementById("holo-stage");
+  var activate=document.getElementById("holovision-activate");
+  var sound=document.getElementById("holovision-sound");
+  var canvas=document.getElementById("holo-particles");
+  if(!stage||!activate||!sound||!canvas)return;
+  var active=false,frame=0,ctx2=canvas.getContext("2d"),particles=[],audio=null;
+  function resize(){
+    var box=stage.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.max(1,Math.floor(box.width*dpr));canvas.height=Math.max(1,Math.floor(box.height*dpr));
+    canvas.style.width=box.width+"px";canvas.style.height=box.height+"px";ctx2.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seed(){
+    var w=stage.clientWidth,h=stage.clientHeight;
+    particles=Array.from({length:95},function(){return{x:w*.5+(Math.random()-.5)*w*.62,y:h*.78+Math.random()*h*.2,vx:(Math.random()-.5)*.55,vy:-(.35+Math.random()*1.25),r:.6+Math.random()*2.1,a:.25+Math.random()*.7,hue:Math.random()>.7?75:190};});
+  }
+  function draw(){
+    if(!active)return;
+    var w=stage.clientWidth,h=stage.clientHeight;ctx2.clearRect(0,0,w,h);
+    var glow=ctx2.createRadialGradient(w/2,h*.7,4,w/2,h*.7,w*.48);
+    glow.addColorStop(0,"rgba(65,221,255,.12)");glow.addColorStop(1,"rgba(65,221,255,0)");
+    ctx2.fillStyle=glow;ctx2.fillRect(0,0,w,h);
+    particles.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.a-=.0017;
+      if(p.y<h*.15||p.a<=0){p.x=w*.5+(Math.random()-.5)*w*.55;p.y=h*.78+Math.random()*h*.18;p.a=.3+Math.random()*.7;p.vy=-(.35+Math.random()*1.2);}
+      ctx2.beginPath();ctx2.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx2.fillStyle=p.hue===75?"rgba(217,255,69,"+p.a+")":"rgba(73,211,255,"+p.a+")";ctx2.shadowBlur=12;ctx2.shadowColor=p.hue===75?"#d9ff45":"#49d3ff";ctx2.fill();
+    });
+    ctx2.shadowBlur=0;frame=requestAnimationFrame(draw);
+  }
+  function setActive(value){
+    active=value;stage.classList.toggle("is-projecting",active);
+    activate.setAttribute("aria-pressed",String(active));
+    activate.textContent=active?"◈ Projection active · Power down":"✧ Activate projection";
+    if(active){resize();seed();cancelAnimationFrame(frame);draw();}
+    else{cancelAnimationFrame(frame);ctx2.clearRect(0,0,canvas.width,canvas.height);}
+  }
+  activate.addEventListener("click",function(){setActive(!active);});
+  if("ResizeObserver" in window){new ResizeObserver(function(){resize();}).observe(stage);}
+  else{window.addEventListener("resize",resize);}
+  stage.addEventListener("pointermove",function(e){
+    var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    stage.style.setProperty("--tilt-x",(y*-5)+"deg");stage.style.setProperty("--tilt-y",(x*7)+"deg");
+  });
+  stage.addEventListener("pointerleave",function(){stage.style.setProperty("--tilt-x","0deg");stage.style.setProperty("--tilt-y","0deg");});
+  sound.addEventListener("click",function(){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){sound.textContent="♫ Audio unavailable";return;}
+    audio=audio||new AC();
+    if(audio.state==="suspended")audio.resume();
+    var now=audio.currentTime,master=audio.createGain();master.gain.setValueAtTime(.0001,now);master.gain.exponentialRampToValueAtTime(.16,now+.12);master.gain.exponentialRampToValueAtTime(.0001,now+2.4);master.connect(audio.destination);
+    var notes=[130.81,196,261.63,392,523.25,659.25,783.99,1046.5];
+    notes.forEach(function(freq,i){var osc=audio.createOscillator(),gain=audio.createGain();osc.type=i<2?"triangle":"sine";osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now+i*.13);gain.gain.exponentialRampToValueAtTime(i<2?.24:.13,now+i*.13+.05);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.72);osc.connect(gain);gain.connect(master);osc.start(now+i*.13);osc.stop(now+i*.13+.76);});
+    sound.textContent="♫ Play signal again";sound.setAttribute("aria-pressed","true");
+  });
+})();
 </script>
 </body>
 </html>
