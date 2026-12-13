@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-settings-nav-v23">
+  <link rel="stylesheet" href="./styles.css?v=20261213-settings-content-v24">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -188,6 +188,23 @@
           <div class="setting-row"><div><strong>Who can comment</strong><p>Choose who may comment on your posts.</p></div><select class="settings-select" data-privacy-setting="who_can_comment" disabled><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="following">People I follow</option><option value="none">Nobody</option></select></div>
           <div class="setting-row"><div><strong>Who can tag me</strong><p>Choose who may tag your account.</p></div><select class="settings-select" data-privacy-setting="who_can_tag" disabled><option value="everyone">Everyone</option><option value="followers">Followers</option><option value="following">People I follow</option><option value="none">Nobody</option></select></div>
         </div>
+        <div class="settings-group" id="content-experience-group">
+          <h2>Content experience</h2>
+          <p class="settings-group-copy">Set your viewing preferences. These choices are saved to your account; some will take effect as the matching features become available.</p>
+          <div class="setting-row"><div><strong>Show captions by default</strong><p>Prefer captions on videos when captions are available.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="captions_enabled" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Hide sensitive content</strong><p>Prefer to keep sensitive material out of discovery surfaces where supported.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="hide_sensitive_content" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Autoplay videos</strong><p>Allow videos to start automatically when this feature is available.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="autoplay_videos" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Reduce repeated topics</strong><p>Prefer more variety instead of seeing similar topics repeatedly.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="reduce_repeated_topics" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Preferred language</strong><p>Choose your preferred language for future localized experiences.</p></div><select class="settings-select" data-privacy-setting="preferred_language" disabled><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option></select></div>
+        </div>
+        <div class="settings-group" id="content-permissions-group">
+          <h2>Content permissions</h2>
+          <p class="settings-group-copy">Choose how other creators may interact with your work. These preferences are saved to your account; enforcement is still being connected to publishing features.</p>
+          <div class="setting-row"><div><strong>Allow reposts</strong><p>Let others share your public creations.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="allow_reposts" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Allow content downloads</strong><p>Allow downloads of your creations where supported.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="allow_content_downloads" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Allow content remix</strong><p>Let other creators build on your work where supported.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="allow_content_remix" disabled><span></span></label></div>
+          <div class="setting-row"><div><strong>Require tag approval</strong><p>Require your approval before tags appear on your profile where supported.</p></div><label class="switch"><input type="checkbox" data-privacy-setting="require_tag_approval" disabled><span></span></label></div>
+        </div>
         <div class="settings-group" id="notification-preferences-group">
           <h2>Notification preferences</h2>
           <p class="settings-group-copy">Choose the activity types you want TikNation to include in your notification preferences. Your choices are saved to your account.</p>
@@ -328,7 +345,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-settings-nav-v23"></script>
+  <script src="./app.js?v=20261213-settings-content-v24"></script>
 
 <script>
 (function(){
