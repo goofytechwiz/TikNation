@@ -1123,3 +1123,8 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .moderation-actions button:last-child{background:#fff4f2;color:#9a5148}
 .moderation-empty{padding:14px;border-radius:12px;background:#f8f6fa;color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:520px){.moderation-toolbar{align-items:flex-start;flex-direction:column}.moderation-report-head{flex-direction:column}}
+
+/* Settings personalization controls */
+.settings-theme-options{margin-top:12px;max-width:520px}
+.settings-theme-options .profile-theme-choice{min-height:76px}
+#settings-preferences-message:empty{display:none}
