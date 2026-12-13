@@ -592,3 +592,29 @@ body.reduce-motion .holo-stage *{animation:none!important}
 #holovision-panel:target:before{content:"";position:fixed;inset:-100vh -100vw;z-index:-1;background:#020711e8;backdrop-filter:blur(10px)}
 @media(prefers-reduced-motion:reduce){#holovision-panel:target .holo-emblem,#holovision-panel:target .holo-glyph,#holovision-panel:target .holo-platform,#holovision-panel:target .holo-city{animation:none!important}}
 body.reduce-motion #holovision-panel:target .holo-emblem,body.reduce-motion #holovision-panel:target .holo-glyph,body.reduce-motion #holovision-panel:target .holo-platform,body.reduce-motion #holovision-panel:target .holo-city{animation:none!important}
+
+/* HoloVision featured directly in the Home page */
+.home-holo-card{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(190px,.95fr);align-items:center;gap:18px;min-height:220px;margin:24px 0 30px;padding:clamp(19px,4vw,30px);overflow:hidden;border:1px solid #49c9f277;border-radius:24px;background:radial-gradient(ellipse at 78% 45%,#1b607044,transparent 48%),linear-gradient(115deg,#101f30,#0a1421 72%);box-shadow:0 12px 36px #06101c33}
+.home-holo-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#49c9f20b 52%,transparent 70%)}
+.home-holo-copy{position:relative;z-index:2;max-width:430px}
+.home-holo-copy .eyebrow{color:#d9ff45;font-size:9px;letter-spacing:1.6px;font-weight:900}
+.home-holo-copy h2{margin:8px 0;font:800 clamp(25px,4vw,35px) "Space Grotesk";letter-spacing:-1.3px;color:#effcff}
+.home-holo-copy h2 span{color:#d9ff45;text-shadow:0 0 18px #d9ff4544}
+.home-holo-copy>p:not(.eyebrow){max-width:390px;color:#a9bfce;font-size:12px;line-height:1.65;margin:0 0 17px}
+.home-holo-cta{display:inline-flex;align-items:center;gap:16px;padding:12px 16px;border:1px solid #d9ff45;border-radius:12px;background:#d9ff45;color:#101a20;text-decoration:none;font-size:11px;font-weight:900;box-shadow:0 0 22px #d9ff4533;transition:transform .2s,box-shadow .2s}
+.home-holo-cta span{font-size:15px}
+.home-holo-cta:active{transform:scale(.97)}
+.home-holo-art{position:relative;justify-self:center;width:min(100%,290px);height:185px;isolation:isolate}
+.home-holo-ring{position:absolute;left:50%;top:47%;width:88%;height:43%;border:1px solid #49c9f2aa;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);box-shadow:0 0 18px #49c9f233;animation:holoSpin 16s linear infinite}
+.home-holo-ring-two{width:66%;height:70%;border-color:#d9ff4599;transform:translate(-50%,-50%) rotate(55deg);animation:holoSpin 19s linear infinite reverse}
+.home-holo-beam{position:absolute;left:50%;top:12%;width:44%;height:75%;transform:translateX(-50%);background:linear-gradient(180deg,#49c9f200,#49c9f244 78%,transparent);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%);filter:blur(5px)}
+.home-holo-core{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%) rotate(-7deg);display:grid;place-items:center;width:63px;height:63px;border:2px solid #d9ff45;border-radius:19px 19px 19px 5px;background:linear-gradient(145deg,#49c9f255,#d9ff4522);color:#d9ff45;font:900 48px "Space Grotesk";text-shadow:0 0 18px #d9ff45;box-shadow:0 0 32px #49c9f277,inset 0 0 20px #49c9f244;animation:holoFloat 4s ease-in-out infinite}
+.home-holo-city{position:absolute;inset:auto 4% 18px;height:35%;display:flex;align-items:end;justify-content:center;gap:5px;opacity:.82}
+.home-holo-city i{display:block;width:10%;height:52%;border:1px solid #49c9f2aa;background:linear-gradient(180deg,#49c9f255,#102b3b);box-shadow:0 0 10px #49c9f233;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.home-holo-city i:nth-child(2n){height:78%;border-color:#d9ff45aa;background:linear-gradient(180deg,#d9ff4544,#102b3b)}
+.home-holo-city i:nth-child(3n){height:38%}
+.home-holo-city i:nth-child(4n){height:92%}
+.home-holo-base{position:absolute;left:50%;bottom:7px;width:83%;height:25px;transform:translateX(-50%);border:1px solid #49c9f2aa;border-radius:50%;background:radial-gradient(ellipse,#d9ff4530,#49c9f222 55%,transparent 72%);box-shadow:0 0 25px #49c9f255,inset 0 0 17px #49c9f244}
+@media(max-width:600px){.home-holo-card{grid-template-columns:1fr;gap:4px;margin:20px 0 25px;padding:20px}.home-holo-copy{max-width:none}.home-holo-art{width:min(100%,260px);height:145px;margin-top:0}.home-holo-copy>p:not(.eyebrow){max-width:100%}}
+@media(prefers-reduced-motion:reduce){.home-holo-ring,.home-holo-core{animation:none!important}}
+body.reduce-motion .home-holo-ring,body.reduce-motion .home-holo-core{animation:none!important}
