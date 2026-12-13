@@ -137,12 +137,24 @@ function updateAccountUI() {
     $("#profile-display-name").textContent = name;
     $("#profile-username").textContent = "@" + currentProfile.username + " · Creator";
     $("#profile-bio").textContent = currentProfile.bio || "Making things, meeting people, and creating the impossible. ✨";
+    const aboutBio = $("#profile-about-bio");
+    const aboutUsername = $("#profile-about-username");
+    const aboutAccount = $("#profile-about-account");
+    if (aboutBio) aboutBio.textContent = currentProfile.bio || "This creator is finding new ways to make, share, and connect.";
+    if (aboutUsername) aboutUsername.textContent = "@" + currentProfile.username;
+    if (aboutAccount) aboutAccount.textContent = "TikNation member";
     $("#profile-avatar").textContent = (name.trim()[0] || "T").toUpperCase();
     $("#profile-open").textContent = (name.trim()[0] || "T").toUpperCase();
   } else {
     $("#profile-display-name").textContent = "MattOnLive";
     $("#profile-username").textContent = "@MattOnLive · Preview profile";
     $("#profile-bio").textContent = "Making things, meeting people, and creating the impossible. ✨";
+    const aboutBio = $("#profile-about-bio");
+    const aboutUsername = $("#profile-about-username");
+    const aboutAccount = $("#profile-about-account");
+    if (aboutBio) aboutBio.textContent = "Making things, meeting people, and creating the impossible. ✨";
+    if (aboutUsername) aboutUsername.textContent = "@MattOnLive";
+    if (aboutAccount) aboutAccount.textContent = "Preview profile";
     $("#profile-avatar").textContent = "M";
     $("#profile-open").textContent = "M";
   }
@@ -327,3 +339,20 @@ $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out
 const previousGo=go;
 go=function(page){previousGo(page);if(page==="settings")syncTikNationSettings()};
 syncTikNationSettings();
+
+
+/* Creator profile tabs: keep Creations and About genuinely interactive. */
+document.querySelectorAll("[data-profile-tab]").forEach(button => {
+  button.addEventListener("click", () => {
+    const about = button.dataset.profileTab === "about";
+    document.querySelectorAll("[data-profile-tab]").forEach(tab => {
+      const selected = tab === button;
+      tab.classList.toggle("selected", selected);
+      tab.setAttribute("aria-selected", String(selected));
+    });
+    const portfolio = document.querySelector(".portfolio-panel");
+    const aboutPanel = $("#profile-about-panel");
+    if (portfolio) portfolio.classList.toggle("hidden", about);
+    if (aboutPanel) aboutPanel.classList.toggle("hidden", !about);
+  });
+});
