@@ -1089,3 +1089,22 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 #settings-reset-password:disabled{opacity:.48;cursor:not-allowed}
 #settings-account-email{overflow-wrap:anywhere}
 @media(max-width:560px){.privacy-note{padding:13px}.settings-group-copy{font-size:11px}}
+
+
+/* Real report and block controls */
+.post-safety-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid #f0edf3}
+.post-safety-actions button,.blocked-account-row button{border:1px solid #e8e2ee;border-radius:999px;background:#fff;padding:7px 11px;color:#6d6381;font:700 10px 'DM Sans';cursor:pointer}
+.post-safety-actions button:active,.blocked-account-row button:active{transform:scale(.98)}
+.blocked-accounts{margin:14px 0;padding:14px;border:1px solid #e9e2f0;border-radius:15px;background:#fff}
+.blocked-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+.blocked-heading strong{font:700 13px 'Space Grotesk';color:var(--ink)}
+.blocked-heading span,.blocked-empty{font-size:10px;color:var(--muted)}
+.blocked-empty{margin:8px 0;line-height:1.6}
+.blocked-account-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f0edf3;font-size:12px;color:var(--ink)}
+.blocked-account-row button{color:#7a638e}
+#report-dialog{width:min(92vw,480px);max-height:88vh;overflow:auto}
+#report-dialog .account-form{padding:24px}
+#report-dialog h2{font:700 23px 'Space Grotesk';margin:0}
+#report-dialog .auth-intro{font-size:12px;line-height:1.6;color:var(--muted)}
+#report-dialog select,#report-dialog textarea{width:100%;border:1px solid #e5dfeb;border-radius:12px;padding:12px;background:#fff;color:var(--ink);font:12px 'DM Sans';margin:7px 0 12px}
+@media(max-width:520px){.post-safety-actions{justify-content:flex-start}.post-safety-actions button{padding:8px 10px}.blocked-heading{align-items:flex-start;flex-direction:column;gap:3px}}
