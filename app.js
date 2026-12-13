@@ -277,3 +277,24 @@ function loadTikNationAccountSdk(index = 0) {
   });
 }
 accountSdkReady = loadTikNationAccountSdk();
+
+/* Local display preferences and settings screen */
+function syncTikNationSettings(){
+  const reduced=localStorage.getItem("tiknation-reduced-motion")==="true";
+  const contrast=localStorage.getItem("tiknation-extra-contrast")==="true";
+  document.body.classList.toggle("reduce-motion",reduced);
+  document.body.classList.toggle("extra-contrast",contrast);
+  const motion=$("#setting-reduced-motion"),contrastInput=$("#setting-contrast");
+  if(motion)motion.checked=reduced;
+  if(contrastInput)contrastInput.checked=contrast;
+  const status=$("#settings-account-status"),pill=$("#settings-status-pill");
+  if(status)status.textContent=currentUser?"You're signed in. Your account is connected.":"You're browsing TikNation as a guest.";
+  if(pill){pill.textContent=currentUser?"Connected":"Guest";pill.style.background=currentUser?"#e5f8ed":"#fff0dc";pill.style.color=currentUser?"#42886b":"#a36b39"}
+}
+$("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem("tiknation-reduced-motion",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Reduced motion enabled.":"Animations restored.")});
+$("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
+$("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEditor()});
+$("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
+const previousGo=go;
+go=function(page){previousGo(page);if(page==="settings")syncTikNationSettings()};
+syncTikNationSettings();
