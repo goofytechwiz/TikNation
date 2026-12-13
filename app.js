@@ -336,6 +336,9 @@ $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem(
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
 $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEditor()});
 $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
+$("#settings-safety").addEventListener("click",()=>$("#safety-dialog").showModal());
+$("#safety-close").addEventListener("click",()=>$("#safety-dialog").close());
+$("#safety-dialog").addEventListener("click",event=>{if(event.target===$("#safety-dialog"))$("#safety-dialog").close()});
 const previousGo=go;
 go=function(page){previousGo(page);if(page==="settings")syncTikNationSettings()};
 syncTikNationSettings();
