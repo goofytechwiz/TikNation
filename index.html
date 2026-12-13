@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-holovision-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261213-holovision-v2">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -15,7 +15,7 @@
       <a class="brand" href="#" aria-label="TikNation home"><span class="brand-mark">t</span><span>Tik<span>Nation</span></span></a>
       <div class="top-actions">
         <button class="auth-button" id="auth-open">Sign in</button>
-        <button class="holo-open" id="holovision-open" type="button" aria-label="Open TikNation HoloVision">✧ <span>HoloVision</span></button>
+        <button class="holo-open" id="holovision-open" type="button" aria-label="Open TikNation HoloVision" onclick="window.openTikNationHoloVision && window.openTikNationHoloVision()">✧ <span>HoloVision</span></button>
         <button class="icon-button" id="search-toggle" aria-label="Search">⌕</button>
         <button class="avatar avatar-small" id="profile-open" aria-label="Open profile">M</button>
       </div>
@@ -152,6 +152,37 @@
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
   <script src="./app.js?v=20261213-studio-settings-7"></script>
-  <script src="./holovision.js?v=20261213-fix1"></script>
+<script>
+window.openTikNationHoloVision=function(){
+  var panel=document.getElementById("holovision-dialog");
+  var stage=document.getElementById("holo-stage");
+  if(!panel)return;
+  try{
+    if(panel.showModal && !panel.open)panel.showModal();
+    else panel.setAttribute("open","");
+  }catch(e){panel.setAttribute("open","");}
+  if(stage)stage.classList.add("projecting");
+};
+document.addEventListener("DOMContentLoaded",function(){
+  var close=document.getElementById("holovision-close");
+  var panel=document.getElementById("holovision-dialog");
+  var stage=document.getElementById("holo-stage");
+  var activate=document.getElementById("holovision-activate");
+  var sound=document.getElementById("holovision-sound");
+  if(close)close.onclick=function(){if(panel&&panel.close)panel.close();else if(panel)panel.removeAttribute("open");};
+  if(activate)activate.onclick=function(){if(stage){stage.classList.remove("projecting");void stage.offsetWidth;stage.classList.add("projecting");}};
+  if(sound)sound.onclick=function(){
+    var enabled=sound.getAttribute("aria-pressed")!=="true";
+    sound.setAttribute("aria-pressed",String(enabled));
+    sound.textContent=enabled?"♫ Sound: On":"♫ Sound: Off";
+    if(enabled){
+      var A=window.AudioContext||window.webkitAudioContext;
+      if(A){var c=new A(),notes=[523.25,659.25,783.99,1046.5,783.99,987.77,1046.5],t=c.currentTime;
+        notes.forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.19);g.gain.exponentialRampToValueAtTime(.045,t+i*.19+.03);g.gain.exponentialRampToValueAtTime(.0001,t+i*.19+.22);o.connect(g);g.connect(c.destination);o.start(t+i*.19);o.stop(t+i*.19+.24);});
+      }
+    }
+  };
+});
+</script>
 </body>
 </html>
