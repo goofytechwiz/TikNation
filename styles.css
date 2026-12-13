@@ -667,3 +667,34 @@ body.reduce-motion .home-holo-card:after{animation:none!important}
 @media(max-width:600px){.holo-stage{height:330px;margin:12px 0 18px}.holo-stage .holo-emblem{top:41%}.holo-stage .holo-city{width:96%}.holo-stage .holo-platform{width:78%}}
 @media(prefers-reduced-motion:reduce){.holo-stage.is-projecting .holo-beam,.holo-stage.is-projecting .holo-platform{animation:none!important}}
 body.reduce-motion .holo-stage.is-projecting .holo-beam,body.reduce-motion .holo-stage.is-projecting .holo-platform{animation:none!important}
+
+
+/* HoloVision home display: replace simple skyline bars with a layered miniature city */
+.home-holo-art{width:min(100%,390px);height:290px;perspective:850px;transform-style:preserve-3d}
+.home-holo-starfield{position:absolute;inset:0;background-image:radial-gradient(circle,#d9ff45a8 1px,transparent 1.8px),radial-gradient(circle,#49c9f2aa 1px,transparent 1.8px);background-size:41px 37px,63px 59px;background-position:5px 8px,22px 19px;opacity:.26;mask-image:linear-gradient(180deg,#000,transparent 94%)}
+.home-holo-projection{position:absolute;inset:4% 2% 17%;transform:rotateX(7deg);transform-style:preserve-3d}
+.home-holo-city{display:none}
+.home-holo-tower{position:absolute;bottom:5%;width:10%;border:1px solid #55e6ffb8;background:linear-gradient(100deg,#49c9f233,#49c9f20a 55%,#d9ff4520);box-shadow:inset 0 0 15px #49c9f222,0 0 13px #49c9f244;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);transform:translateZ(18px);animation:holoTowerPulse 4s ease-in-out infinite}
+.home-holo-tower:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 7px,#8df4ff66 8px 9px),repeating-linear-gradient(0deg,transparent 0 12px,#8df4ff44 13px 14px);opacity:.75}
+.home-holo-tower i{position:absolute;left:25%;right:25%;height:2px;background:#d9ff45;box-shadow:0 0 8px #d9ff45}
+.home-holo-tower i:nth-child(1){top:22%}.home-holo-tower i:nth-child(2){top:43%}.home-holo-tower i:nth-child(3){top:64%}.home-holo-tower i:nth-child(4){top:82%}
+.tower-a{left:3%;height:43%;width:10%}.tower-b{left:15%;height:67%;width:11%;border-color:#d9ff45aa;animation-delay:-1s}
+.tower-c{left:28%;height:50%;width:9%;animation-delay:-2s}.tower-d{left:39%;height:91%;width:12%;border-color:#d9ff45cc;box-shadow:0 0 24px #49c9f277,inset 0 0 18px #49c9f255;animation-delay:-.5s}
+.tower-e{left:53%;height:60%;width:10%;animation-delay:-1.5s}.tower-f{left:65%;height:78%;width:11%;border-color:#d9ff45aa;animation-delay:-2.5s}
+.tower-g{left:78%;height:52%;width:9%;animation-delay:-.8s}.tower-h{left:89%;height:39%;width:8%;animation-delay:-1.8s}
+.home-holo-core{top:26%;width:70px;height:70px;border-radius:21px 21px 21px 5px;z-index:3}
+.home-holo-beam{top:5%;height:90%;width:65%;background:linear-gradient(180deg,#49c9f200,#49c9f244 42%,#49c9f266 80%,transparent);filter:blur(9px)}
+.home-holo-ring-one{top:79%;width:108%;height:22%;border-color:#49c9f2bb;transform:translate(-50%,-50%) rotateX(65deg);box-shadow:0 0 24px #49c9f255,inset 0 0 18px #49c9f222}
+.home-holo-ring-two{top:79%;width:88%;height:30%;border-color:#d9ff45aa;transform:translate(-50%,-50%) rotateX(65deg) rotateZ(-13deg)}
+.home-holo-base{bottom:2px;width:88%;height:32px;transform:translateX(-50%) rotateX(67deg);border:1px solid #7beaffdd;background:radial-gradient(ellipse,#d9ff4533,#49c9f244 48%,transparent 73%);box-shadow:0 0 38px #49c9f277,inset 0 0 23px #49c9f266}
+.home-holo-base span{position:absolute;inset:35% 13%;border-top:1px solid #d9ff45aa;border-radius:50%}
+.home-holo-data{position:absolute;z-index:4;color:#d9ff45;font:800 7px/1.2 "Space Grotesk";letter-spacing:1.4px;text-shadow:0 0 10px #d9ff45;white-space:nowrap}
+.data-one{top:12%;left:0}.data-two{top:17%;right:0;color:#73eaff;text-shadow:0 0 10px #49c9f2}
+.home-holo-card{background:radial-gradient(ellipse at 50% 39%,#164b6055,transparent 47%),radial-gradient(ellipse at 80% 80%,#d9ff4510,transparent 45%),linear-gradient(145deg,#101f30,#07111e 78%);border-color:#49c9f299;box-shadow:0 18px 48px #06101c44,inset 0 0 45px #49c9f20b}
+.home-holo-card:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#9deaff05 4px 5px);opacity:.35}
+.home-holo-copy h2 span{background:linear-gradient(100deg,#d9ff45,#49d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-holo-cta{box-shadow:0 0 25px #d9ff4544,0 0 0 5px #d9ff4510}
+@keyframes holoTowerPulse{0%,100%{filter:brightness(.82);transform:translateY(0) translateZ(18px)}50%{filter:brightness(1.3);transform:translateY(-4px) translateZ(18px)}}
+@media(max-width:600px){.home-holo-art{width:min(100%,390px);height:290px;margin:0 auto 4px}.home-holo-card{padding:18px 17px 23px}.home-holo-copy h2{font-size:34px}.home-holo-starfield{opacity:.32}}
+@media(prefers-reduced-motion:reduce){.home-holo-tower{animation:none!important}}
+body.reduce-motion .home-holo-tower{animation:none!important}
