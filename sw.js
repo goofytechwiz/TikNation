@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v22";
+const CACHE = "tiknation-shell-v23";
 const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
 
 self.addEventListener("install", event => {
@@ -22,16 +22,17 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  const path = url.pathname.toLowerCase();
   if (url.origin !== self.location.origin) return;
 
   const isHtml = request.mode === "navigate" ||
-    url.pathname.endsWith("/index.html") ||
-    url.pathname === "/TikNation/" ||
-    url.pathname === "/TikNation";
-  const isAppScript = url.pathname.endsWith("/app.js") ||
-    url.pathname.endsWith("/supabase-config.js");
+    path.endsWith("/index.html") ||
+    path.endsWith("/tiknation/") ||
+    path.endsWith("/tiknation");
+  const isAppScript = path.endsWith("/app.js") ||
+    path.endsWith("/supabase-config.js");
 
-  const isStylesheet = url.pathname.endsWith("/styles.css");
+  const isStylesheet = path.endsWith("/styles.css");
 
   // Always check the deployed stylesheet first so visual updates cannot be
   // hidden behind an older cache entry. Keep a cached copy for offline use.
