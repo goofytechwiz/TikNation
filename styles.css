@@ -578,3 +578,17 @@ body.reduce-motion .holo-stage *{animation:none!important}
 #holovision-dialog[open]{display:block;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:99999}
 #holovision-dialog:not([open]){display:none}
 #holovision-open{position:relative;z-index:10002;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+
+/* HoloVision rebuilt: native hash navigation opens without JavaScript */
+.holo-open{text-decoration:none;cursor:pointer;touch-action:manipulation}
+.holovision-dialog{display:none;position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:100000;width:min(760px,calc(100% - 24px));max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;padding:0;border:1px solid #49c9f2;border-radius:24px;background:#07111d;color:#eafaff;box-shadow:0 0 0 1px #d9ff4530,0 30px 100px #000b}
+#holovision-panel:target{display:block}
+#holovision-panel:target .holo-emblem{animation:holoFloat 4s ease-in-out infinite}
+#holovision-panel:target .holo-glyph{animation:holoGlow 2.6s ease-in-out infinite}
+#holovision-panel:target .holo-beam{opacity:1;filter:blur(5px)}
+#holovision-panel:target .holo-platform{animation:holoPulse 2.5s ease-in-out infinite}
+#holovision-panel:target .holo-city{animation:holoCity 5s ease-in-out infinite alternate}
+.holo-close{margin-left:auto;display:grid;place-items:center;text-decoration:none;border:1px solid #49c9f255;background:#102437;color:#d9ff45;border-radius:50%;width:35px;height:35px;font-size:16px}
+#holovision-panel:target:before{content:"";position:fixed;inset:-100vh -100vw;z-index:-1;background:#020711e8;backdrop-filter:blur(10px)}
+@media(prefers-reduced-motion:reduce){#holovision-panel:target .holo-emblem,#holovision-panel:target .holo-glyph,#holovision-panel:target .holo-platform,#holovision-panel:target .holo-city{animation:none!important}}
+body.reduce-motion #holovision-panel:target .holo-emblem,body.reduce-motion #holovision-panel:target .holo-glyph,body.reduce-motion #holovision-panel:target .holo-platform,body.reduce-motion #holovision-panel:target .holo-city{animation:none!important}
