@@ -1148,3 +1148,6 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .danger-submit{width:100%;margin-top:16px;padding:13px 16px;border:0;border-radius:12px;background:#a94448;color:#fff;font:800 12px 'DM Sans',sans-serif;cursor:pointer}
 .danger-submit:disabled{opacity:.55;cursor:wait}
 @media(max-width:520px){#delete-account-dialog .account-form{padding:19px}}
+
+/* Compact six-item mobile navigation */
+@media(max-width:600px){.bottom-nav{gap:2px;justify-content:space-around;padding-left:6px;padding-right:6px}.bottom-nav .nav-item{flex:1;min-width:0;padding:6px 2px}.bottom-nav .nav-item span{font-size:20px}.bottom-nav .nav-item small{font-size:8px}.bottom-nav .nav-create{flex:0 0 42px;width:42px;height:42px;min-width:42px;border-radius:14px}}
