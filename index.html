@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-creator-portfolio-v10">
+  <link rel="stylesheet" href="./styles.css?v=20261213-portfolio-cards-v11">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -128,8 +128,9 @@
         </section>
         <div class="profile-tabs"><button class="selected" type="button">Creations</button><button type="button">About</button></div>
         <section class="portfolio-panel" aria-label="Creator portfolio">
-          <div class="portfolio-heading"><div><span class="eyebrow">THE CREATOR PORTFOLIO</span><h3>Made by you.</h3></div><span class="portfolio-count">YOUR WORK</span></div>
-          <div class="portfolio-empty"><div class="portfolio-empty-art"><span>✦</span><i></i><i></i></div><div><h4>Your next creation belongs here.</h4><p>Share a post from Create and it can become part of your public creative story.</p><button class="portfolio-create" type="button" data-go="create">Start creating <span>↗</span></button></div></div>
+          <div class="portfolio-heading"><div><span class="eyebrow">THE CREATOR PORTFOLIO</span><h3>Made by you.</h3></div><span class="portfolio-count" id="portfolio-count">YOUR WORK</span></div>
+          <div class="portfolio-empty" id="portfolio-empty"><div class="portfolio-empty-art"><span>✦</span><i></i><i></i></div><div><h4>Your next creation belongs here.</h4><p>Share a post from Create and it can become part of your public creative story.</p><button class="portfolio-create" type="button" data-go="create">Start creating <span>↗</span></button></div></div>
+          <div class="portfolio-grid hidden" id="portfolio-grid" aria-live="polite"></div>
         </section>
       </section>
       <section class="page" id="page-settings">
@@ -202,7 +203,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-navigation-fix-8"></script>
+  <script src="./app.js?v=20261213-portfolio-cards-v11"></script>
 
 <script>
 (function(){
