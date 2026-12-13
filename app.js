@@ -94,10 +94,15 @@ function initializeSupabase() {
       }
     });
     window.__TIKNATION_SUPABASE_CLIENT = supabaseClient;
-    supabaseClient.auth.onAuthStateChange((_event, session) => {
+    supabaseClient.auth.onAuthStateChange((event, session) => {
       currentUser = session?.user || null;
       if (!currentUser) currentProfile = null;
       updateAccountUI();
+      if (event === "PASSWORD_RECOVERY") {
+        const dialog = $("#password-reset-dialog");
+        if (dialog && !dialog.open) dialog.showModal();
+      }
+      if (document.body.dataset.currentPage === "settings") syncTikNationSettings();
     });
     refreshSession();
     accountSdkFailure = "";
@@ -350,9 +355,12 @@ function syncTikNationSettings(){
   const motion=$("#setting-reduced-motion"),contrastInput=$("#setting-contrast");
   if(motion)motion.checked=reduced;
   if(contrastInput)contrastInput.checked=contrast;
-  const status=$("#settings-account-status"),pill=$("#settings-status-pill");
+  const status=$("#settings-account-status"),pill=$("#settings-status-pill"),email=$("#settings-account-email");
   if(status)status.textContent=currentUser?"You're signed in. Your account is connected.":"You're browsing TikNation as a guest.";
+  if(email)email.textContent=currentUser?(currentUser.email||"Email address unavailable"):"Sign in to view your account email.";
   if(pill){pill.textContent=currentUser?"Connected":"Guest";pill.style.background=currentUser?"#e5f8ed":"#fff0dc";pill.style.color=currentUser?"#42886b":"#a36b39"}
+  const reset=$("#settings-reset-password");
+  if(reset){reset.disabled=!currentUser;reset.title=currentUser?"Send a password reset link to your account email":"Sign in to manage your password"}
 }
 $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem("tiknation-reduced-motion",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Reduced motion enabled.":"Animations restored.")});
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
@@ -403,3 +411,30 @@ document.querySelectorAll("[data-profile-theme]").forEach(button=>{
 let savedProfileTheme="sunrise";
 try{savedProfileTheme=localStorage.getItem("tiknation-profile-theme")||"sunrise"}catch{}
 applyProfileTheme(savedProfileTheme);
+
+$("#settings-reset-password").addEventListener("click",async()=>{
+  if(!currentUser||!currentUser.email){toast("Sign in before requesting a password reset.");openAuthDialog();return}
+  if(!supabaseClient){toast("Account security is temporarily unavailable. Please try again.");return}
+  const button=$("#settings-reset-password"),original=button.innerHTML;
+  button.disabled=true;button.textContent="Sending reset email…";
+  try{
+    const result=await supabaseClient.auth.resetPasswordForEmail(currentUser.email,{redirectTo:location.origin+location.pathname});
+    if(result.error)throw result.error;
+    toast("Password reset email sent. Check your inbox.");
+  }catch(error){toast(error.message||"We couldn't send the reset email.")}
+  finally{button.disabled=false;button.innerHTML=original}
+});
+$("#password-reset-close").addEventListener("click",()=>$("#password-reset-dialog").close());
+$("#password-reset-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const password=$("#password-reset-new").value,message=$("#password-reset-message"),button=$("#password-reset-submit");
+  message.textContent="";message.classList.remove("error");
+  if(password.length<8){message.textContent="Choose a password with at least 8 characters.";message.classList.add("error");return}
+  button.disabled=true;button.textContent="Updating…";
+  try{
+    const result=await supabaseClient.auth.updateUser({password});
+    if(result.error)throw result.error;
+    $("#password-reset-form").reset();$("#password-reset-dialog").close();toast("Your password has been updated.");
+  }catch(error){message.textContent=error.message||"Your password could not be updated.";message.classList.add("error")}
+  finally{button.disabled=false;button.textContent="Update password ↗"}
+});
