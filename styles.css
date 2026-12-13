@@ -376,3 +376,59 @@ dialog{border-radius:7px}
  .nav-item.active{padding:6px 8px}
 }
 @media(prefers-reduced-motion:reduce){.hero-art:before{animation:none}}
+
+
+/* SIGNAL CITY — creator discovery and community finish */
+.live-strip{
+  overflow-x:auto;overflow-y:hidden;padding:5px 3px 14px;
+  scroll-snap-type:x proximity;scrollbar-width:thin;
+  scrollbar-color:#aab3bd transparent;
+}
+.live-person{scroll-snap-align:start;min-width:118px}
+.live-ring{
+  background:conic-gradient(from 35deg,#d9ff45 0 24%,#49c9f2 24% 49%,#ff684f 49% 74%,#7d72ff 74% 100%);
+  box-shadow:4px 4px 0 #111a27;
+}
+.live-face{background:#f4f2e9;border:3px solid #111a27;color:#111a27}
+.live-person strong{font:800 11px 'Space Grotesk';color:#111a27}
+.live-person small{font-size:9px;color:#687382}
+.live-card{
+  position:relative;isolation:isolate;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.live-card:focus-within,.live-card:hover{transform:translateY(-3px);box-shadow:7px 8px 0 #111a27}
+.live-cover{isolation:isolate;font-size:54px}
+.live-cover:before{
+  content:"";position:absolute;inset:0;z-index:-1;opacity:.55;
+  background:repeating-linear-gradient(135deg,transparent 0 17px,#fff8 18px 19px,transparent 20px 37px);
+}
+.live-card:nth-child(2n) .live-cover:before{background:repeating-radial-gradient(circle at 75% 25%,transparent 0 12px,#fff8 13px 14px,transparent 15px 29px)}
+.live-card-body{background:#fffdf5}
+.live-card-body strong{font:800 14px 'Space Grotesk';color:#111a27}
+.live-card-body p{font-size:11px;color:#667080}
+.viewers{background:#eaf7bd;color:#35470b;border:1px solid #d9ff45;border-radius:4px}
+.post-card{transition:transform .2s ease,box-shadow .2s ease}
+.post-card:hover{transform:translateY(-3px);box-shadow:7px 8px 0 #111a27}
+.post-art{isolation:isolate}
+.post-art:before{
+  content:"";position:absolute;inset:0;z-index:0;opacity:.45;
+  background:linear-gradient(135deg,transparent 44%,#fff8 45% 46%,transparent 47%),
+             repeating-linear-gradient(45deg,transparent 0 22px,#111a2710 23px 24px,transparent 25px 45px);
+}
+.post-art:after{z-index:1}
+.post-art{color:#111a27;text-shadow:2px 2px 0 #fff8}
+.community-item{transition:transform .2s ease,box-shadow .2s ease}
+.community-icon{width:52px;height:52px;min-width:52px;display:grid;place-items:center;font-size:23px;box-shadow:3px 3px 0 #111a27}
+.community-info strong{font:800 14px 'Space Grotesk';color:#111a27}
+.community-info p{color:#596574;line-height:1.5}
+.join-button{font-weight:900;box-shadow:3px 3px 0 #d9ff45}
+.join-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #d9ff45}
+.nav-item:focus-visible,.nav-create:focus-visible{outline:3px solid #49c9f2;outline-offset:3px}
+@media(max-width:600px){
+  .live-strip{margin-right:-15px;padding-right:15px}
+  .live-person{min-width:106px}
+  .live-card:hover,.post-card:hover,.community-item:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .live-card,.post-card,.community-item{transition:none}
+}
