@@ -1257,3 +1257,34 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .badge-educator{background:linear-gradient(115deg,#fff2d8,#f8e8c8);border-color:#ead4a8;color:#80632b}
 .badge-nonprofit{background:linear-gradient(115deg,#e0f6e8,#d7f0df);border-color:#b7dfc4;color:#34724d}
 .badge-public-service{background:linear-gradient(115deg,#e7eaff,#e2e4f8);border-color:#c9ccef;color:#555b91}
+
+
+/* Founder Lock Room and account recovery */
+.lock-room{border:1px solid #d7dff0!important;background:linear-gradient(145deg,#f5f8ff,#fdf7ff)!important;border-radius:22px!important;padding:18px!important}
+.lock-room-heading,.lock-room-toolbar,.lock-account-head,.lock-room-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lock-room-heading h2{margin:4px 0;color:#263d61;font:800 21px 'Space Grotesk'}
+.lock-room-seal{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:15px;background:#e6eaff;color:#5a63a5;font-size:24px}
+.lock-room-toolbar{margin:12px 0;color:#53627c;font-size:11px;flex-wrap:wrap}
+.lock-room-panel{margin:14px 0;padding:14px;border:1px solid #e1e5f0;border-radius:15px;background:#ffffffd9}
+.lock-room-panel h3,.lock-room-panel-head h3{margin:0;color:#2b405e;font:750 15px 'Space Grotesk'}
+.lock-room-panel p{font-size:11px;color:#758198;line-height:1.5}
+.lock-room-panel form,.lock-recovery-form{display:grid;gap:8px}
+.lock-room-panel label,.lock-account label,.lock-case label,.lock-recovery-form label{font-size:10px;font-weight:800;color:#52627c}
+.lock-room-panel input,.lock-account textarea,.lock-account input,.lock-account select,.lock-case textarea,.lock-recovery-form input,.lock-recovery-form textarea{width:100%;min-width:0;border:1px solid #dce2ee;border-radius:10px;padding:10px;background:white;color:#2b3b55;font:12px 'DM Sans'}
+.lock-account,.lock-case{margin:10px 0;padding:13px;border:1px solid #e0e6f0;border-radius:14px;background:#fff;overflow-wrap:anywhere}
+.lock-account-head{align-items:flex-start;margin-bottom:10px}
+.lock-account-head>div{display:grid;gap:3px}.lock-account-head b,.lock-case b{font-size:13px;color:#263d61}
+.lock-account small,.lock-case small{display:block;font-size:10px;color:#7a879b}
+.lock-state{padding:5px 8px;border-radius:99px;background:#eef1f7;color:#55647e;font-size:9px;font-weight:900;text-transform:uppercase}
+.lock-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.lock-actions button{border:1px solid #dce2ed;border-radius:9px;padding:8px 10px;background:#f3f6fc;color:#405779;font-size:10px;font-weight:800}
+.lock-actions button[data-account-state="banned"],.lock-actions button[data-account-state="deactivated"],.lock-actions button[data-badge-action="revoke"]{background:#fff0ef;color:#984e4b;border-color:#f0d3d0}
+.lock-actions button[data-account-state="active"],.lock-actions button[data-badge-action="grant"]{background:#e8f7ef;color:#2d7255;border-color:#cfe9da}
+.lock-badge-controls{display:grid;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid #edf0f5}
+.lock-empty{padding:14px;border-radius:12px;background:#f5f7fb;color:#758198;font-size:11px}
+.lock-note{padding:8px;background:#f3f6fb;border-radius:8px}
+.lock-room-warning{padding:12px;border-radius:12px;background:#fff5e7;color:#805b29;font-size:10px;line-height:1.55}
+.lock-recovery-form{margin:12px 0;padding:13px;border:1px solid #e3e8f0;border-radius:14px;background:#fbfcff}
+.lock-recovery-form h3{margin:0;color:#334864;font:750 14px 'Space Grotesk'}
+.lock-recovery-form p{margin:0;color:#758198;font-size:10px;line-height:1.5}
+@media(max-width:520px){.lock-room{padding:13px!important}.lock-room-heading{align-items:flex-start}.lock-room-panel-head{align-items:flex-start;flex-direction:column}.lock-actions button{flex:1 1 40%}}
