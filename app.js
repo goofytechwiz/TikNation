@@ -788,7 +788,7 @@ $("#report-form").addEventListener("submit",async event=>{
  if(!group||!select||!assign||!list||!summary)return;
  const founderEmail="tiknationstudio@gmail.com";
  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- let founder=false,busy=false;
+ let founder=false,busy=false,founderMfaVerifiedThisVisit=false;
  async function load(){
   group.classList.add("hidden");founder=false;
   if(!currentUser||String(currentUser.email||"").toLowerCase()!==founderEmail)return;
@@ -891,9 +891,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  async function checkFounder(){
   if(!supabaseClient||!currentUser){founder=false;room.classList.add("hidden");return false}
   const {data,error}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
-  founder=!error&&data?.currentLevel==="aal2"&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com";
+  founder=founderMfaVerifiedThisVisit&&!error&&data?.currentLevel==="aal2"&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com";
   room.classList.toggle("hidden",!founder);
-  status.textContent=founder?"Founder access verified · two-step session active.":"Founder Lock Room is locked. Sign in as the founder and complete two-step authentication.";
+  status.textContent=founder?"Founder access verified · fresh two-step check complete for this visit.":"Founder Lock Room is locked. Sign in as the founder and complete a fresh authenticator check.";
   return founder;
  }
  async function loadVerifiedRecoveryQueue(){
@@ -1064,6 +1064,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   button.disabled=false;button.textContent="Verify and unlock ↗";
   if(verified.error){mfaMessage.textContent=verified.error.message||"That code could not be verified. Try the newest code.";return}
   mfaPanel.classList.add("hidden");
+  founderMfaVerifiedThisVisit=true;
   const allowed=await checkFounder();
   if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
@@ -1075,8 +1076,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(await checkFounder())await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);
  }
  initializeLockRoom();
- supabaseClient?.auth?.onAuthStateChange((_event,session)=>{
+ supabaseClient?.auth?.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
+  if(event==="SIGNED_IN"||event==="SIGNED_OUT")founderMfaVerifiedThisVisit=false;
   checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
  });
 })();
