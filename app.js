@@ -26,6 +26,7 @@ let posts = [...samples];
 let creatorWorks = [];
 let creatorPublishedTotal = 0;
 let creatorFollowerTotal = 0;
+let creatorFollowingTotal = 0;
 let publicCreatorFollowing = false;
 let publicCreatorFollowerCount = 0;
 let currentPublicCreatorId = null;
@@ -173,6 +174,11 @@ function renderCreatorPortfolio(){
   if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
   const published=$("#creator-dashboard-published"),recent=$("#creator-dashboard-recent"),mix=$("#creator-dashboard-mix"),latest=$("#creator-dashboard-latest");
   const followers=$("#creator-dashboard-followers"),likes=$("#creator-dashboard-likes"),views=$("#creator-dashboard-views");
+  const profileCreations=$("#profile-stat-creations"),profileFollowers=$("#profile-stat-followers"),profileFollowing=$("#profile-stat-following"),profileCoins=$("#profile-stat-coins");
+  if(profileCreations)profileCreations.textContent=currentUser?String(creatorPublishedTotal):"—";
+  if(profileFollowers)profileFollowers.textContent=currentUser?String(creatorFollowerTotal):"—";
+  if(profileFollowing)profileFollowing.textContent=currentUser?String(creatorFollowingTotal):"—";
+  if(profileCoins)profileCoins.textContent="Not available";
   if(followers)followers.textContent=currentUser?String(creatorFollowerTotal):"—";
   if(likes)likes.textContent=currentUser?String(creatorLikeTotal):"—";
   if(views)views.textContent="Not tracked";
@@ -195,18 +201,20 @@ function renderCreatorPortfolio(){
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];renderCreatorPortfolio();return}
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];renderCreatorPortfolio();return}
   const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
   if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
   creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;
   const postIds=creatorWorks.map(item=>item.id).filter(Boolean);
-  const [followerResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
+  const [followerResult,followingResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
     supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),
+    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",currentUser.id),
     postIds.length?supabaseClient.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",postIds):Promise.resolve({count:0,error:null}),
     supabaseClient.from("creator_achievement_definitions").select("code,title,description,icon,threshold").order("threshold",{ascending:true}),
     supabaseClient.from("creator_achievement_awards").select("achievement_code").eq("user_id",currentUser.id)
   ]);
   creatorFollowerTotal=followerResult.error?0:(followerResult.count??0);
+  creatorFollowingTotal=followingResult.error?0:(followingResult.count??0);
   creatorLikeTotal=likeResult.error?0:(likeResult.count??0);
   creatorAchievementDefinitions=definitionsResult.error?[]:(definitionsResult.data||[]);
   creatorAchievementAwards=awardsResult.error?[]:(awardsResult.data||[]);
