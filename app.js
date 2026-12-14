@@ -26,6 +26,10 @@ let posts = [...samples];
 let creatorWorks = [];
 let creatorPublishedTotal = 0;
 let creatorFollowerTotal = 0;
+let publicCreatorFollowing = false;
+let publicCreatorFollowerCount = 0;
+let currentPublicCreatorId = null;
+let publicCreatorFollowBusy = false;
 let creatorLikeTotal = 0;
 let creatorAchievementDefinitions = [];
 let creatorAchievementAwards = [];
@@ -58,25 +62,66 @@ function renderPublicCreatorProfile(profile,works){
   return '<article class="public-creator-video"><video controls playsinline preload="metadata" src="'+escaped(url)+'"></video><div><strong>'+escaped(item.title||"Creator video")+'</strong><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently shared")+'</small></div></article>';
  }).join("");
 }
+function renderPublicCreatorFollowButton(){
+ const button=$("#public-creator-follow");
+ if(!button)return;
+ const isOwn=!!(currentUser&&currentPublicCreatorId===currentUser.id);
+ button.classList.toggle("hidden",isOwn);
+ button.disabled=publicCreatorFollowBusy;
+ if(!currentUser){button.textContent="Sign in to follow";button.disabled=false;button.classList.add("follow-guest");}
+ else{button.textContent=publicCreatorFollowBusy?"Saving…":(publicCreatorFollowing?"Following ✓":"＋ Follow");button.classList.toggle("is-following",publicCreatorFollowing);button.classList.remove("follow-guest");}
+ const count=$("#public-creator-followers");
+ if(count)count.textContent=String(publicCreatorFollowerCount);
+}
+async function togglePublicCreatorFollow(){
+ if(!currentPublicCreatorId)return;
+ if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to follow creators.");return}
+ if(currentPublicCreatorId===currentUser.id)return;
+ if(publicCreatorFollowBusy)return;
+ publicCreatorFollowBusy=true;renderPublicCreatorFollowButton();
+ const result=publicCreatorFollowing
+  ?await supabaseClient.from("follows").delete().eq("follower_id",currentUser.id).eq("following_id",currentPublicCreatorId)
+  :await supabaseClient.from("follows").insert({follower_id:currentUser.id,following_id:currentPublicCreatorId});
+ publicCreatorFollowBusy=false;
+ if(result.error){
+  renderPublicCreatorFollowButton();
+  toast(result.error.code==="23505"?"You're already following this creator.":(result.error.message||"This follow could not be saved."));
+  return;
+ }
+ publicCreatorFollowing=!publicCreatorFollowing;
+ publicCreatorFollowerCount=Math.max(0,publicCreatorFollowerCount+(publicCreatorFollowing?1:-1));
+ renderPublicCreatorFollowButton();
+ toast(publicCreatorFollowing?"You're now following this creator!":"You unfollowed this creator.");
+}
 async function openPublicCreatorProfile(userId,username){
  if(!supabaseClient||!userId){toast("This creator profile is not available yet.");return}
  const dialog=$("#public-creator-dialog"),status=$("#public-creator-status");
  if(!dialog)return;
+ currentPublicCreatorId=userId;publicCreatorFollowing=false;publicCreatorFollowerCount=0;publicCreatorFollowBusy=false;
  $("#public-creator-name").textContent=username||"Creator";
  $("#public-creator-username").textContent="Loading creator profile…";
  $("#public-creator-bio").textContent="";
  $("#public-creator-grid").innerHTML="";
  $("#public-creator-empty").classList.add("hidden");
  $("#public-creator-video-count").textContent="—";
+ $("#public-creator-followers").textContent="—";
  status.textContent="Loading published videos…";
+ renderPublicCreatorFollowButton();
  dialog.showModal();
- const [profileResult,worksResult]=await Promise.all([
+ const requests=[
   supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",userId).maybeSingle(),
-  supabaseClient.from("creator_posts").select("id,created_at,title,description,media_url,media_type,status").eq("user_id",userId).eq("status","published").order("created_at",{ascending:false}).limit(30)
- ]);
+  supabaseClient.from("creator_posts").select("id,created_at,title,description,media_url,media_type,status").eq("user_id",userId).eq("status","published").order("created_at",{ascending:false}).limit(30),
+  supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",userId)
+ ];
+ if(currentUser&&currentUser.id!==userId)requests.push(supabaseClient.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle());
+ const results=await Promise.all(requests);
+ const [profileResult,worksResult,followerResult,followingResult]=results;
  if(worksResult.error){status.textContent="This creator’s videos could not be loaded. Please try again later.";return}
  renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[]);
- status.textContent=profileResult.error?"Creator details are limited, but published videos are shown below.":"";
+ publicCreatorFollowerCount=followerResult.error?0:(followerResult.count??0);
+ publicCreatorFollowing=!!followingResult?.data;
+ renderPublicCreatorFollowButton();
+ status.textContent=profileResult.error?"Creator details are limited, but published videos are shown below.":(followerResult.error?"Follower count is temporarily unavailable.":"");
 }
 
 function renderCreatorAchievements(){
@@ -194,6 +239,7 @@ $("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
 $("#home-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#discover-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
+$("#public-creator-follow").addEventListener("click",togglePublicCreatorFollow);
 
 $("#new-video").addEventListener("click",()=>{
  if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
