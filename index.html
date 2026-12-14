@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-takeover-restore-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-video-upload-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -443,6 +443,18 @@
     </div>
   </dialog>
   <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
+  <dialog id="video-dialog" class="video-upload-dialog">
+    <form id="video-form">
+      <div class="dialog-head"><div><p class="eyebrow">YOUR NEXT CREATION</p><h2>Upload a video</h2></div><button type="button" class="close-button" aria-label="Close" onclick="document.getElementById('video-dialog').close()">✕</button></div>
+      <label class="video-file-picker" for="video-file"><span>▶</span><strong>Choose a video</strong><small>MP4, MOV, or WebM · Up to 50 MB</small></label>
+      <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" required>
+      <p id="video-file-name" class="video-file-name">No video selected</p>
+      <label class="video-caption-label" for="video-caption">Caption (optional)</label>
+      <textarea id="video-caption" maxlength="500" placeholder="Tell the Nation about your video…"></textarea>
+      <p id="video-upload-message" class="video-upload-message" role="status" aria-live="polite"></p>
+      <div class="dialog-bottom"><button type="button" class="outline-button" onclick="document.getElementById('video-dialog').close()">Cancel</button><button class="primary-button" id="publish-video" type="submit">Publish video ↗</button></div>
+    </form>
+  </dialog>
   <section id="holovision-panel" class="holovision-dialog" aria-labelledby="holovision-title" role="dialog" aria-modal="true">
     <div class="holo-shell">
       <div class="holo-topline"><span class="holo-live-dot"></span> TIKNATION · HOLOVISION <a class="holo-close" href="#" aria-label="Close HoloVision">✕</a></div>
@@ -468,7 +480,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-takeover-restore-v2"></script>
+  <script src="./app.js?v=20261214-video-upload-v1"></script>
 
 <script>
 (function(){
