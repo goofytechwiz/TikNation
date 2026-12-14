@@ -43,7 +43,23 @@ function postCard(p,i){
  return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author">'+(p.remote&&p.user_id?'<button type="button" class="creator-author-link" data-view-creator="'+escaped(p.user_id)+'" data-creator-username="'+escaped(p.name)+'"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</button>':'<span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name))+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><button type="button" class="post-action-button post-like-button" data-post-action="like" aria-pressed="'+(p.liked?"true":"false")+'" '+(!p.id?'aria-label="Like preview post"':'')+'>'+(p.liked?"♥":"♡")+' <span class="post-like-count">'+escaped(p.likes??0)+'</span></button><button type="button" class="post-action-button" data-post-action="comment">◌ Comment <span class="post-comment-count">'+escaped(p.comments??0)+'</span></button><button type="button" class="post-action-button" data-post-action="share">↗ Share</button></div>'+safety+'</div></article>'
 }
 document.body.dataset.currentPage="home";
-function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
+let discoverCategory="all",discoverSort="popular",discoverQuery="";
+const discoverTopics={art:["art","design","draw","doodle","illustration","painting","photo"],gaming:["game","gaming","pixel","stream","console"],music:["music","song","acoustic","sing","band"],comedy:["comedy","funny","joke","humor","sketch"],film:["film","video","movie","cinema","animation"],learning:["learn","lesson","teach","tutorial","education","how"],lifestyle:["life","travel","food","fashion","fitness","daily"]};
+function renderDiscoverFeed(){
+ const host=$("#discover-feed");if(!host)return;
+ const query=discoverQuery.trim().toLowerCase();
+ let found=posts.filter(p=>{
+  const hay=[p.name,p.caption,p.category,p.media_type].join(" ").toLowerCase();
+  const matchesQuery=!query||hay.includes(query);
+  const terms=discoverTopics[discoverCategory]||[];
+  return matchesQuery&&(discoverCategory==="all"||terms.some(term=>hay.includes(term)));
+ });
+ found.sort((a,b)=>discoverSort==="newest"?new Date(b.created_at||0)-new Date(a.created_at||0):Number(b.likes||0)-Number(a.likes||0)||new Date(b.created_at||0)-new Date(a.created_at||0));
+ const copy=$("#discover-results-copy");
+ if(copy)copy.textContent=query?found.length+" result"+(found.length===1?"":"s")+" for “"+discoverQuery.trim()+"”":found.length+" creation"+(found.length===1?"":"s")+" to explore";
+ host.innerHTML=found.length?found.map(postCard).join(""):'<div class="discover-empty"><span>✧</span><strong>No creations found just yet.</strong><p>Try another search or choose a different creative world.</p><button type="button" class="discover-reset" id="discover-reset">Show me everything ↗</button></div>';
+}
+function renderPosts(){const feedHtml=posts.map(postCard).join("");$("#home-feed").innerHTML=feedHtml;renderDiscoverFeed()}
 
 function renderPublicCreatorProfile(profile,works,verification){
  const name=profile?.display_name||profile?.username||"TikNation creator";
@@ -242,8 +258,11 @@ $("#profile-open").addEventListener("click",()=>go("profile"));
 $("#creator-dashboard-refresh")?.addEventListener("click",()=>loadCreatorPortfolio());
 $("#search-toggle").addEventListener("click",()=>{$("#search-panel").classList.toggle("hidden");$("#search-input").focus()});
 $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add("hidden"));
-$("#search-input").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();const found=posts.filter(p=>(p.name+" "+p.caption+" "+(p.category||"")).toLowerCase().includes(q));$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No matches yet. Try another search.</p>';go("discover")});
-$(".chip").forEach(c=>c.addEventListener("click",()=>{$(".chip").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");const key=c.textContent.trim().toLowerCase();const terms={trending:[], "art & design":["art","design","draw","doodle"],gaming:["game","gaming","pixel"],music:["music","song","acoustic"],comedy:["comedy","funny","joke"]}[key]||[];const found=key==="trending"?posts:posts.filter(p=>{const hay=(p.category+" "+p.name+" "+p.caption).toLowerCase();return terms.some(term=>hay.includes(term))});$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No posts in this category yet. Try another topic.</p>'; }));
+$("#search-input").addEventListener("input",e=>{discoverQuery=e.target.value;$("#discover-query").value=discoverQuery;renderDiscoverFeed();go("discover")});
+$("#discover-query").addEventListener("input",e=>{discoverQuery=e.target.value;renderDiscoverFeed()});
+$(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$("[data-discover-sort]").forEach(button=>button.addEventListener("click",()=>{discoverSort=button.dataset.discoverSort;$("[data-discover-sort]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$("#discover-feed").addEventListener("click",event=>{if(event.target.closest("#discover-reset")){discoverCategory="all";discoverQuery="";$("#discover-query").value="";$(".discover-categories [data-discover-category]").forEach(item=>{const active=item.dataset.discoverCategory==="all";item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}});
 $("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
 
 let activeCommentPostId=null;
@@ -669,7 +688,7 @@ async function loadRemotePosts() {
       posts.forEach(p=>{if(p.remote&&p.id){if(!likes.error){p.likes=likeCounts.get(p.id)||0;p.liked=mine.has(p.id)}if(!comments.error)p.comments=commentCounts.get(p.id)||0}});
     }
     if(homeFeedMode==="for-you")$("#home-feed").innerHTML=posts.map(postCard).join("");
-    $("#discover-feed").innerHTML=posts.map(postCard).join("");
+    renderDiscoverFeed();
   }
 }
 async function logFounderSessionEnd() {
