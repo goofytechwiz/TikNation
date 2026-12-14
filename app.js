@@ -885,7 +885,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 
 /* Founder Lock Room: sensitive actions are enforced by two-step-gated server RPCs. */
 (function initFounderLockRoom(){
- const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),audit=$("#lock-audit-list"),verifiedCases=$("#lock-verified-recovery-list"),recoveryCases=$("#lock-recovery-cases-list");
+ const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),audit=$("#lock-audit-list"),securityAudit=$("#lock-security-audit-list"),verifiedCases=$("#lock-verified-recovery-list"),recoveryCases=$("#lock-recovery-cases-list");
  if(!room||!status)return;
  window.TikNationFounderFreshMfaVerified=false;
  let founder=false,busy=false,founderMfaVerifiedThisVisit=false;
@@ -921,6 +921,17 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(error){audit.innerHTML="<p class='blocked-empty'>Audit history could not be loaded.</p>";return}
   if(!data?.length){audit.innerHTML="<p class='lock-empty'>No administrative actions have been recorded yet.</p>";return}
   audit.innerHTML=data.map(a=>"<article class='lock-audit-row'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(a.reason||"")+"</p><small>"+(a.target_user_id?"Account ID: "+esc(a.target_user_id):"Recovery case")+"</small></article>").join("");
+ }
+ async function loadSecurityAudit(){
+  if(!await checkFounder())return;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_security_activity");
+  if(error){securityAudit.innerHTML="<p class='blocked-empty'>Security activity could not be loaded. Complete a fresh authenticator check and retry.</p>";return}
+  if(!data?.length){securityAudit.innerHTML="<p class='lock-empty'>No security events have been recorded yet.</p>";return}
+  securityAudit.innerHTML=data.map(a=>{
+   const outcome=String(a.outcome||"").replaceAll("_"," ");
+   const kind=String(a.event_type||"").replaceAll("_"," ");
+   return "<article class='lock-audit-row'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(kind)+" · "+esc(outcome)+"</p><small>"+esc(a.detail||"")+"</small></article>";
+  }).join("");
  }
  async function searchAccounts(query){
   if(!await checkFounder())return;
@@ -981,8 +992,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(error)toast(error.message||"Recovery review could not be saved.");else{toast("Account recovery review saved.");await Promise.all([loadRecoveryCases(),loadAudit()])}
  });
  $("#lock-recovery-cases-refresh")?.addEventListener("click",loadRecoveryCases);
- $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
+ $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
  $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
+ $("#lock-security-audit-refresh")?.addEventListener("click",loadSecurityAudit);
  $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
  $("#auth-takeover-recovery")?.addEventListener("click",()=>{
   $("#auth-dialog")?.close();
@@ -1014,7 +1026,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   button.disabled=false;out.textContent=error?(data?.error||error.message||"Request could not be submitted."):(data?.message||"Your private recovery request has been received. Do not send anyone your password or sign-in codes.");
   if(!error)e.target.reset();
  });
- window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])}};
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])}};
 
  let founderFactorId="",founderChallengeId="";
  const accessStatus=$("#founder-access-status"),mfaPanel=$("#founder-mfa-panel"),mfaMessage=$("#founder-mfa-message");
@@ -1072,14 +1084,14 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   founderMfaVerifiedThisVisit=true;
   window.TikNationFounderFreshMfaVerified=true;
   const allowed=await checkFounder();
-  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
  });
  async function initializeLockRoom(){
   if(!supabaseClient){room.classList.add("hidden");return}
   const {data}=await supabaseClient.auth.getSession();
   if(data?.session)currentUser=data.session.user;
-  if(await checkFounder())await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);
+  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);
  }
  initializeLockRoom();
  window.addEventListener("pagehide",()=>{founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;});
@@ -1087,6 +1099,6 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  supabaseClient?.auth?.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;}
-  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
+  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
  });
 })();
