@@ -44,6 +44,12 @@ assert.ok(app.includes('creatorPortfolioError') && app.includes('"Unavailable"')
 const privacyMigration = await readFile(new URL("supabase/migrations/20261214213000_remove_legacy_public_follow_read_policy.sql", root), "utf8");
 assert.match(privacyMigration, /drop policy if exists "Enable read access for all users" on public\.follows/i, "Follow privacy migration must remove the legacy unconditional public-read policy");
 
+const profileGrantsMigration = await readFile(new URL("supabase/migrations/20261214213500_restrict_profiles_client_column_privileges.sql", root), "utf8");
+assert.match(profileGrantsMigration, /revoke select, insert, update on table public\\.profiles from anon, authenticated/i, "Profile migration must remove broad client table privileges");
+assert.match(profileGrantsMigration, /grant select \\(id, username, display_name, bio, avatar_url\\)\\s+on table public\\.profiles to anon/i, "Anonymous profile access must be limited to public fields");
+assert.match(profileGrantsMigration, /grant update \\(display_name, bio, avatar_url\\)\\s+on table public\\.profiles to authenticated/i, "Signed-in profile updates must be limited to editable public fields");
+
+
 
 
 const requiredIds = [
