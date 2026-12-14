@@ -609,6 +609,37 @@ let tikNationInstallPrompt = null;
   });
 })();
 
+/* Keep people informed when their device loses or regains network access. */
+(function initTikNationNetworkStatus(){
+  const status = document.querySelector("#connection-status");
+  if (!status) return;
+  let onlineMessageTimer = null;
+  const show = (message, state) => {
+    status.textContent = message;
+    status.classList.remove("hidden", "is-offline", "is-online");
+    status.classList.add(state);
+  };
+  const hide = () => {
+    status.classList.add("hidden");
+    status.classList.remove("is-offline", "is-online");
+  };
+  const update = () => {
+    if (!navigator.onLine) {
+      clearTimeout(onlineMessageTimer);
+      show("You're offline. Your connection is unavailable; some TikNation features may not work until you're back online.", "is-offline");
+      return;
+    }
+    if (status.classList.contains("is-offline")) {
+      show("Connection restored. You're back online.", "is-online");
+      clearTimeout(onlineMessageTimer);
+      onlineMessageTimer = setTimeout(hide, 4200);
+    }
+  };
+  window.addEventListener("offline", update);
+  window.addEventListener("online", update);
+  if (!navigator.onLine) update();
+})();
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* TikNation account and database connection */
