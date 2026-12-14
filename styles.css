@@ -1564,3 +1564,11 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 @keyframes magic-sigil{0%,100%{transform:translateY(0) rotate(0);opacity:.72}50%{transform:translateY(-7px) rotate(9deg);opacity:1}}
 @media(max-width:620px){.page-intro{padding:22px 19px;border-radius:21px}.page-intro:after{right:12px;top:10px;font-size:78px}.community-signal{border-radius:20px}.profile-banner{border-radius:19px}.settings-group,.creator-dashboard,.achievement-center,.creator-signal,.portfolio-panel,.profile-about-panel{border-radius:19px}.live-grid{gap:13px}}
 @media(prefers-reduced-motion:reduce){.page-intro:after,.profile-banner:after,.magic-burst i{animation:none!important}.magic-burst{display:none!important}.create-option:after{display:none!important}}
+
+/* Feed actions: accessible, real controls rather than decorative labels. */
+.post-actions{flex-wrap:wrap}
+.post-action-button{border:0;background:linear-gradient(100deg,#fff0f3,#f4efff 60%,#edfff8);color:#716181;border-radius:999px;padding:8px 10px;font:800 10px 'DM Sans';cursor:pointer;min-height:34px}
+.post-action-button:hover{filter:saturate(1.2);transform:translateY(-1px)}
+.post-action-button:focus-visible{outline:3px solid #6bbfe0;outline-offset:2px}
+.post-like-button[aria-pressed="true"]{color:#df6387;background:#ffe5ec}
+.post-action-button:disabled{opacity:.6;cursor:wait}
