@@ -1820,3 +1820,12 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .connection-status.is-online{border-color:#bde8d8;background:linear-gradient(110deg,#eafff5,#f0f7ff);color:#477f70}
 .connection-status.hidden{display:none}
 @media(max-width:520px){.connection-status{margin:0 0 10px;padding:10px 12px;border-radius:11px;font-size:10px}}
+
+
+/* Calm, user-controlled update prompt. */
+.app-update-status{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 12px;padding:10px 13px;border:1px solid #c9d9fa;border-radius:13px;background:linear-gradient(110deg,#eef7ff,#f8efff);color:#53638f;font-size:11px;font-weight:750;line-height:1.45;box-shadow:0 5px 16px rgba(92,105,160,.07)}
+.app-update-status.hidden{display:none}
+.app-update-status button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 13px;background:linear-gradient(110deg,#6e9ef2,#a78be8);color:#fff;font:inherit;font-size:10px;font-weight:850;cursor:pointer}
+.app-update-status button:disabled{opacity:.65;cursor:wait}
+@media(max-width:520px){.app-update-status{margin:0 0 10px;padding:9px 11px;font-size:10px}.app-update-status button{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.app-update-status button{transition:none}}
