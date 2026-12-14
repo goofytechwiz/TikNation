@@ -1595,3 +1595,39 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .comment-form-footer small{font-size:10px;color:#8391a3}
 .post-comment-count{font-variant-numeric:tabular-nums}
 @media(max-width:520px){.comment-dialog{padding:17px;border-radius:20px}.comment-form-footer{align-items:flex-start;flex-direction:column}.comment-form-footer .primary-button{width:100%}}
+
+
+/* Creator inbox and private conversations */
+.inbox-open{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid rgba(255,255,255,.92);border-radius:999px;background:linear-gradient(110deg,#e0fff5,#e8edff 58%,#fff0f6);color:#547da6;font:800 11px 'DM Sans',sans-serif;box-shadow:0 5px 15px rgba(88,128,172,.09);cursor:pointer}
+.inbox-open span:first-child{font-size:15px}
+.inbox-open:hover,.public-creator-message-button:hover{filter:saturate(1.15);transform:translateY(-1px)}
+.inbox-dialog,.message-thread-dialog{width:min(620px,calc(100% - 26px));max-height:min(84dvh,760px);padding:22px;border:1px solid rgba(255,255,255,.98);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f0fbff 58%,#fff1f7 100%);color:#34465c;box-shadow:0 25px 90px rgba(31,61,92,.28)}
+.inbox-dialog::backdrop,.message-thread-dialog::backdrop{background:rgba(31,48,74,.48);backdrop-filter:blur(6px)}
+.message-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid #e5edf4}
+.message-dialog-head h2{margin:4px 0;font-size:24px;color:#293d58}
+.message-dialog-head p{margin:0;color:#718198;font-size:12px}
+.message-dialog-head .eyebrow{font-size:10px;letter-spacing:.15em;color:#63a8b8;font-weight:800}
+.dialog-close{flex:0 0 34px;width:34px;height:34px;border:1px solid #e5edf4;border-radius:50%;background:#fff;color:#637d98;font-size:22px;cursor:pointer}
+.inbox-list{display:grid;gap:9px;max-height:60dvh;overflow:auto;padding:15px 0 2px}
+.inbox-row{display:flex;align-items:center;gap:11px;width:100%;min-width:0;padding:12px;border:1px solid #e6eef5;border-radius:16px;background:rgba(255,255,255,.85);color:#34465c;text-align:left;cursor:pointer}
+.inbox-row:hover{border-color:#9bd9d5;background:#f8fffd}
+.inbox-row-copy{display:grid;gap:4px;min-width:0;flex:1}
+.inbox-row-copy strong{font-size:13px;color:#34465c}
+.inbox-row-copy small{overflow:hidden;color:#718198;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.inbox-row time{flex:0 0 auto;color:#8b9aab;font-size:10px}
+.inbox-row>i{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#48bdb0;box-shadow:0 0 0 4px #e1faf3}
+.message-thread-list{display:flex;flex-direction:column;gap:10px;max-height:45dvh;min-height:130px;overflow:auto;padding:16px 2px}
+.message-bubble{max-width:84%;padding:11px 13px;border:1px solid #e5edf4;border-radius:16px;background:#fff;overflow-wrap:anywhere}
+.message-bubble.mine{align-self:flex-end;border-color:#cfece8;background:linear-gradient(135deg,#e5fff6,#edf4ff)}
+.message-bubble.theirs{align-self:flex-start}
+.message-bubble p{margin:0;color:#34465c;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.message-bubble small{display:block;margin-top:5px;color:#8b9aab;font-size:9px;text-align:right}
+.message-form{display:grid;gap:8px;padding-top:13px;border-top:1px solid #e5edf4}
+.message-form label{font-size:12px;font-weight:800;color:#536b87}
+.message-compose-row{display:flex;align-items:flex-end;gap:9px}
+.message-compose-row textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:130px;padding:11px;border:1px solid #dce7f0;border-radius:13px;background:#fff;color:#34465c;font:13px 'DM Sans',sans-serif}
+.message-compose-row .primary-button{min-height:45px;padding:0 17px;white-space:nowrap}
+.message-form>small{font-size:10px;color:#8391a3}
+.public-creator-action-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.public-creator-message-button{padding:9px 14px;border:1px solid #dce9f0;border-radius:999px;background:linear-gradient(110deg,#e0fff5,#e8edff);color:#557ca4;font:800 11px 'DM Sans',sans-serif;cursor:pointer;transition:transform .18s ease}
+@media(max-width:520px){.inbox-open{padding:8px 9px;font-size:10px}.top-actions{gap:6px}.inbox-dialog,.message-thread-dialog{padding:17px;border-radius:20px}.message-dialog-head h2{font-size:21px}.message-compose-row{align-items:stretch;flex-direction:column}.message-compose-row .primary-button{width:100%}.inbox-row{padding:10px}.inbox-row time{font-size:9px}}
