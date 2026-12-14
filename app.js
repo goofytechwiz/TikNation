@@ -30,7 +30,14 @@ let creatorLikeTotal = 0;
 let creatorAchievementDefinitions = [];
 let creatorAchievementAwards = [];
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function postCard(p,i){const safety=p.remote&&p.user_id?`<div class="post-safety-actions"><button type="button" data-report-post="${escaped(p.id)}" aria-label="Report post by ${escaped(p.name)}">Report</button><button type="button" data-block-user="${escaped(p.user_id)}" data-block-name="${escaped(p.name)}">Block creator</button></div>`:"";return `<article class="post-card" data-post-id="${escaped(p.id||"")}"><div class="post-art ${p.art}">${p.emoji}</div><div class="post-body"><div class="post-author"><span class="mini-avatar">${escaped(p.initial)}</span>${escaped(p.name)}</div><p>${escaped(p.caption)}</p><div class="post-actions"><span>♡ ${p.likes}</span><span>◌ Comment</span><span>↗ Share</span></div>${safety}</div></article>`}
+function postCard(p,i){
+ const safety=p.remote&&p.user_id?'<div class="post-safety-actions"><button type="button" data-report-post="'+escaped(p.id)+'" aria-label="Report post by '+escaped(p.name)+'">Report</button><button type="button" data-block-user="'+escaped(p.user_id)+'" data-block-name="'+escaped(p.name)+'">Block creator</button></div>':"";
+ let mediaUrl="";
+ try{const u=new URL(p.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)mediaUrl=u.href}catch{}
+ const mediaType=String(p.media_type||"").toLowerCase();
+ const media=mediaUrl&&mediaType.includes("video")?'<video class="post-media" controls playsinline preload="metadata" src="'+escaped(mediaUrl)+'"></video>':mediaUrl&&mediaType.includes("image")?'<img class="post-media" loading="lazy" src="'+escaped(mediaUrl)+'" alt="Creator upload">':'<div class="post-art '+escaped(p.art||"art-b")+'">'+escaped(p.emoji||"✨")+'</div>';
+ return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><span>♡ '+escaped(p.likes??0)+'</span><span>◌ Comment</span><span>↗ Share</span></div>'+safety+'</div></article>'
+}
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
 function renderCreatorAchievements(){
@@ -145,7 +152,50 @@ $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add
 $("#search-input").addEventListener("input",e=>{const q=e.target.value.toLowerCase();const found=posts.filter(p=>(p.name+" "+p.caption).toLowerCase().includes(q));$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No matches yet. Try another search.</p>';go("discover")});
 $$(".chip").forEach(c=>c.addEventListener("click",()=>{$$(".chip").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");toast("Showing "+c.textContent+" picks")}));
 $("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
-$("#new-video").addEventListener("click",()=>toast("Video uploads are coming in a future build."));
+$("#new-video").addEventListener("click",()=>{
+ if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
+ $("#video-dialog").showModal();
+});
+$("#video-file").addEventListener("change",e=>{
+ const file=e.target.files?.[0],label=$("#video-file-name");
+ if(label)label.textContent=file?file.name+" · "+(file.size/1048576).toFixed(1)+" MB":"No video selected";
+});
+$("#video-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const file=$("#video-file").files?.[0],caption=$("#video-caption").value.trim();
+ const publish=$("#publish-video"),message=$("#video-upload-message");
+ if(!currentUser||!currentProfile){$("#video-dialog").close();openAuthDialog();toast("Sign in before uploading a video.");return}
+ if(!file){message.textContent="Choose a video from your device first.";return}
+ const allowed=["video/mp4","video/quicktime","video/webm","video/x-m4v"];
+ if(!allowed.includes(file.type)){message.textContent="Use an MP4, MOV, or WebM video file.";return}
+ if(file.size>50*1024*1024){message.textContent="This video is larger than TikNation's 50 MB upload limit.";return}
+ if(!supabaseClient){message.textContent="The upload service is reconnecting. Please try again.";return}
+ publish.disabled=true;publish.textContent="Uploading…";message.textContent="Uploading your video. Keep TikNation open until publishing finishes.";
+ let uploadedPath="";
+ try{
+  const safeName=(file.name||"video").replace(/[^a-zA-Z0-9._-]+/g,"-").slice(-90);
+  uploadedPath=currentUser.id+"/"+crypto.randomUUID()+"-"+safeName;
+  const upload=await supabaseClient.storage.from("creator-published-media").upload(uploadedPath,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  if(upload.error)throw upload.error;
+  const publicUrl=supabaseClient.storage.from("creator-published-media").getPublicUrl(uploadedPath).data.publicUrl;
+  const description=caption||"Shared a new video.";
+  const result=await supabaseClient.from("creator_posts").insert({
+   user_id:currentUser.id,username:currentProfile.username,title:description.slice(0,60),description,
+   media_url:publicUrl,media_path:uploadedPath,media_type:"video",status:"published",
+   content_category:"general",creative_realm:"general"
+  }).select("id,created_at,user_id,username,title,description,media_url,media_type,status").single();
+  if(result.error)throw result.error;
+  posts.unshift(mapRemotePost(result.data));renderPosts();
+  creatorWorks.unshift(result.data);creatorPublishedTotal+=1;renderCreatorPortfolio();
+  $("#video-dialog").close();$("#video-form").reset();$("#video-file-name").textContent="No video selected";message.textContent="";
+  go("home");toast("Your video is live on TikNation!");
+ }catch(error){
+  if(uploadedPath){try{await supabaseClient.storage.from("creator-published-media").remove([uploadedPath])}catch(cleanupError){console.warn("Uploaded video cleanup failed:",cleanupError?.message||cleanupError)}}
+  message.textContent=error?.message||"Your video could not be published. Please try again.";
+ }finally{
+  publish.disabled=false;publish.textContent="Publish video ↗";
+ }
+});
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
 $("#edit-profile").addEventListener("click",openProfileEditor);
 $("#post-text").addEventListener("input",e=>$("#char-count").textContent=e.target.value.length+" / 500");
@@ -301,7 +351,7 @@ async function loadOrCreateProfile(user, preferredUsername) {
   currentProfile = created.data; updateAccountUI(); return created.data;
 }
 function mapRemotePost(p) {
-  return { id:p.id, user_id:p.user_id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", emoji:"✨", art:"art-b", likes:0, remote:true };
+  return { id:p.id, user_id:p.user_id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", media_url:p.media_url||"", media_type:p.media_type||"", emoji:"✨", art:"art-b", likes:0, remote:true };
 }
 async function loadRemotePosts() {
   if (!supabaseClient) return;
