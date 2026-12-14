@@ -440,7 +440,7 @@ function resetVideoPreview(){
 }
 function validateVideoFile(file){
  if(!file)return "Choose a video from your device first.";
- const extension=(file.name.match(/\\.[^.]+$/)||[""])[0].toLowerCase();
+ const extension=VIDEO_EXTENSIONS.find(ext=>String(file.name||"").toLowerCase().endsWith(ext))||"";
  if((file.type&&!VIDEO_TYPES.includes(file.type))||(!file.type&&!VIDEO_EXTENSIONS.includes(extension)))return "That format isn't supported. Choose an MP4, MOV, or WebM video.";
  if(file.size>VIDEO_MAX_BYTES)return "This video is larger than TikNation's 50 MB upload limit.";
  return "";
