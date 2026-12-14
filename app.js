@@ -35,6 +35,9 @@ let creatorLikeTotal = 0;
 let creatorAchievementDefinitions = [];
 let creatorAchievementAwards = [];
 let creatorPortfolioError = "";
+let creatorFollowerUnavailable = false;
+let creatorFollowingUnavailable = false;
+let creatorLikesUnavailable = false;
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){
  const safety=p.remote&&p.user_id?'<div class="post-safety-actions"><button type="button" data-report-post="'+escaped(p.id)+'" aria-label="Report post by '+escaped(p.name)+'">Report</button><button type="button" data-block-user="'+escaped(p.user_id)+'" data-block-name="'+escaped(p.name)+'">Block creator</button></div>':"";
@@ -176,17 +179,17 @@ function renderCreatorPortfolio(){
   const published=$("#creator-dashboard-published"),recent=$("#creator-dashboard-recent"),mix=$("#creator-dashboard-mix"),latest=$("#creator-dashboard-latest");
   const followers=$("#creator-dashboard-followers"),likes=$("#creator-dashboard-likes"),views=$("#creator-dashboard-views");
   const profileCreations=$("#profile-stat-creations"),profileFollowers=$("#profile-stat-followers"),profileFollowing=$("#profile-stat-following"),profileCoins=$("#profile-stat-coins");
-  if(profileCreations)profileCreations.textContent=currentUser?String(creatorPublishedTotal):"—";
-  if(profileFollowers)profileFollowers.textContent=currentUser?String(creatorFollowerTotal):"—";
-  if(profileFollowing)profileFollowing.textContent=currentUser?String(creatorFollowingTotal):"—";
+  if(profileCreations)profileCreations.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(creatorPublishedTotal)):"—";
+  if(profileFollowers)profileFollowers.textContent=currentUser?(creatorFollowerUnavailable?"Unavailable":String(creatorFollowerTotal)):"—";
+  if(profileFollowing)profileFollowing.textContent=currentUser?(creatorFollowingUnavailable?"Unavailable":String(creatorFollowingTotal)):"—";
   if(profileCoins)profileCoins.textContent="Not available";
-  if(followers)followers.textContent=currentUser?String(creatorFollowerTotal):"—";
-  if(likes)likes.textContent=currentUser?String(creatorLikeTotal):"—";
+  if(followers)followers.textContent=currentUser?(creatorFollowerUnavailable?"Unavailable":String(creatorFollowerTotal)):"—";
+  if(likes)likes.textContent=currentUser?(creatorLikesUnavailable?"Unavailable":String(creatorLikeTotal)):"—";
   if(views)views.textContent="Not tracked";
 
-  if(published)published.textContent=currentUser?String(creatorPublishedTotal):"—";
-  if(recent)recent.textContent=currentUser?String(own.length):"—";
-  if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
+  if(published)published.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(creatorPublishedTotal)):"—";
+  if(recent)recent.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(own.length)):"—";
+  if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(creatorPortfolioError?"Unavailable":videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
   if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":creatorPortfolioError|| (item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.");}
 
   empty.classList.toggle("hidden",own.length>0||Boolean(creatorPortfolioError));grid.classList.toggle("hidden",own.length===0);
@@ -202,21 +205,25 @@ function renderCreatorPortfolio(){
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];creatorPortfolioError="";renderCreatorPortfolio();return}
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];creatorPortfolioError="";creatorFollowerUnavailable=creatorFollowingUnavailable=creatorLikesUnavailable=false;renderCreatorPortfolio();return}
   const requestedUserId = currentUser.id;
   const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",requestedUserId).eq("status","published").order("created_at",{ascending:false}).limit(30);
   if(currentUser?.id!==requestedUserId)return;
-  if(result.error){creatorPortfolioError="Your publishing activity could not be loaded. Check your connection and try again.";console.warn("Creator portfolio could not load:",result.error.message);renderCreatorPortfolio();return}
+  if(result.error){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorPortfolioError="Your publishing activity could not be loaded. Check your connection and try again.";creatorFollowerUnavailable=creatorFollowingUnavailable=creatorLikesUnavailable=true;console.warn("Creator portfolio could not load:",result.error.message);renderCreatorPortfolio();return}
   creatorPortfolioError="";
   creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;
   const postIds=creatorWorks.map(item=>item.id).filter(Boolean);
   const [followerResult,followingResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
-    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),
-    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",currentUser.id),
+    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",requestedUserId),
+    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",requestedUserId),
     postIds.length?supabaseClient.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",postIds):Promise.resolve({count:0,error:null}),
     supabaseClient.from("creator_achievement_definitions").select("code,title,description,icon,threshold").order("threshold",{ascending:true}),
-    supabaseClient.from("creator_achievement_awards").select("achievement_code").eq("user_id",currentUser.id)
+    supabaseClient.from("creator_achievement_awards").select("achievement_code").eq("user_id",requestedUserId)
   ]);
+  if(currentUser?.id!==requestedUserId)return;
+  creatorFollowerUnavailable=Boolean(followerResult.error);
+  creatorFollowingUnavailable=Boolean(followingResult.error);
+  creatorLikesUnavailable=Boolean(likeResult.error);
   creatorFollowerTotal=followerResult.error?0:(followerResult.count??0);
   creatorFollowingTotal=followingResult.error?0:(followingResult.count??0);
   creatorLikeTotal=likeResult.error?0:(likeResult.count??0);
