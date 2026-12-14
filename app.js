@@ -1080,14 +1080,17 @@ $("#report-form").addEventListener("submit",async event=>{
     if(error){allowed=false;group.classList.add("hidden");summary.textContent="Moderator access is not active for this account.";console.info("TikNation moderation access check:",error.message);return}
     allowed=true;group.classList.remove("hidden");
     const rows=Array.isArray(data)?data:[],pending=rows.filter(r=>r.status==="pending").length;
-    summary.textContent=pending+" pending · "+rows.length+" recent reports";
+    const isChildSafety=r=>/minor|child|groom|exploit|sexual images/i.test(String(r.reason||""));
+    const childRows=rows.filter(isChildSafety),generalRows=rows.filter(r=>!isChildSafety(r));
+    summary.textContent=pending+" pending · "+childRows.filter(r=>r.status==="pending").length+" child-safety flagged · "+rows.length+" recent reports";
     if(!rows.length){list.innerHTML='<div class="moderation-empty">No reports have been submitted yet. New private reports will appear here.</div>';return}
-    list.innerHTML=rows.map(r=>`<article class="moderation-report" data-report-id="${esc(r.id)}">
+    const renderRows=items=>items.map(r=>`<article class="moderation-report" data-report-id="${esc(r.id)}">
       <div class="moderation-report-head"><strong>${esc(r.reason||"Community report")}</strong><small>${esc(r.status||"pending")} · ${esc(r.created_at?new Date(r.created_at).toLocaleString():"")}</small></div>
-      <p><b>Content:</b> ${esc(r.target_type)} · ${esc(r.target_id)}<br><b>Reported account:</b> ${esc(r.target_user_id||"Not supplied")}<br><b>Reporter:</b> ${esc(r.reporter_id||"Private reporter ID")}</p>
+      <p><b>Content:</b> ${esc(r.target_type)} · ${esc(r.target_id)}<br><b>Reported account:</b> ${esc(r.target_user_id||"Not supplied")}</p>
       ${r.details?`<p><b>Details:</b> ${esc(r.details)}</p>`:""}${r.reviewer_note?`<p><b>Review note:</b> ${esc(r.reviewer_note)}</p>`:""}
       ${r.status==="pending"?`<textarea maxlength="2000" data-review-note placeholder="Add a review note (at least 12 characters)…"></textarea><div class="moderation-actions"><button type="button" data-review-status="reviewed">Mark reviewed</button><button type="button" data-review-status="dismissed">Dismiss report</button></div>`:""}
     </article>`).join("");
+    list.innerHTML=(childRows.length?`<section class="child-safety-queue"><h3>🛡️ Child-safety priority review</h3><p>Reports are flagged by their selected category, not treated as proof. Follow safeguarding procedures; do not contact or confront the reported account, solicit further material, or download/forward suspected sexual imagery of minors. Escalate credible immediate danger through established safety and legal channels.</p>${renderRows(childRows)}</section>`:"")+(generalRows.length?`<section class="general-report-queue"><h3>Other community reports</h3>${renderRows(generalRows)}</section>`:"");
   }
   refresh.addEventListener("click",()=>load());
   list.addEventListener("click",async event=>{
