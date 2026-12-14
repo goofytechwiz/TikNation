@@ -40,7 +40,7 @@ function postCard(p,i){
  try{const u=new URL(p.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)mediaUrl=u.href}catch{}
  const mediaType=String(p.media_type||"").toLowerCase();
  const media=mediaUrl&&mediaType.includes("video")?'<video class="post-media" controls playsinline preload="metadata" src="'+escaped(mediaUrl)+'"></video>':mediaUrl&&mediaType.includes("image")?'<img class="post-media" loading="lazy" src="'+escaped(mediaUrl)+'" alt="Creator upload">':'<div class="post-art '+escaped(p.art||"art-b")+'">'+escaped(p.emoji||"✨")+'</div>';
- return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author">'+(p.remote&&p.user_id?'<button type="button" class="creator-author-link" data-view-creator="'+escaped(p.user_id)+'" data-creator-username="'+escaped(p.name)+'"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</button>':'<span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name))+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><button type="button" class="post-action-button post-like-button" data-post-action="like" aria-pressed="'+(p.liked?"true":"false")+'" '+(!p.id?'aria-label="Like preview post"':'')+'>'+(p.liked?"♥":"♡")+' <span class="post-like-count">'+escaped(p.likes??0)+'</span></button><button type="button" class="post-action-button" data-post-action="comment">◌ Comment</button><button type="button" class="post-action-button" data-post-action="share">↗ Share</button></div>'+safety+'</div></article>'
+ return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author">'+(p.remote&&p.user_id?'<button type="button" class="creator-author-link" data-view-creator="'+escaped(p.user_id)+'" data-creator-username="'+escaped(p.name)+'"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</button>':'<span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name))+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><button type="button" class="post-action-button post-like-button" data-post-action="like" aria-pressed="'+(p.liked?"true":"false")+'" '+(!p.id?'aria-label="Like preview post"':'')+'>'+(p.liked?"♥":"♡")+' <span class="post-like-count">'+escaped(p.likes??0)+'</span></button><button type="button" class="post-action-button" data-post-action="comment">◌ Comment <span class="post-comment-count">'+escaped(p.comments??0)+'</span></button><button type="button" class="post-action-button" data-post-action="share">↗ Share</button></div>'+safety+'</div></article>'
 }
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
@@ -572,12 +572,14 @@ async function loadRemotePosts() {
     posts = result.data.map(mapRemotePost).concat(samples);
     const ids=posts.filter(p=>p.remote&&p.id).map(p=>p.id);
     if(ids.length){
-      const likes=await supabaseClient.from("post_likes").select("post_id,user_id").in("post_id",ids);
-      if(!likes.error){
-        const counts=new Map(),mine=new Set();
-        (likes.data||[]).forEach(row=>{counts.set(row.post_id,(counts.get(row.post_id)||0)+1);if(currentUser&&row.user_id===currentUser.id)mine.add(row.post_id)});
-        posts.forEach(p=>{if(p.remote&&p.id){p.likes=counts.get(p.id)||0;p.liked=mine.has(p.id)}});
-      }
+      const [likes,comments]=await Promise.all([
+        supabaseClient.from("post_likes").select("post_id,user_id").in("post_id",ids),
+        supabaseClient.from("post_comments").select("post_id").in("post_id",ids)
+      ]);
+      const likeCounts=new Map(),mine=new Set(),commentCounts=new Map();
+      if(!likes.error)(likes.data||[]).forEach(row=>{likeCounts.set(row.post_id,(likeCounts.get(row.post_id)||0)+1);if(currentUser&&row.user_id===currentUser.id)mine.add(row.post_id)});
+      if(!comments.error)(comments.data||[]).forEach(row=>commentCounts.set(row.post_id,(commentCounts.get(row.post_id)||0)+1));
+      posts.forEach(p=>{if(p.remote&&p.id){if(!likes.error){p.likes=likeCounts.get(p.id)||0;p.liked=mine.has(p.id)}if(!comments.error)p.comments=commentCounts.get(p.id)||0}});
     }
     if(homeFeedMode==="for-you")$("#home-feed").innerHTML=posts.map(postCard).join("");
     $("#discover-feed").innerHTML=posts.map(postCard).join("");
