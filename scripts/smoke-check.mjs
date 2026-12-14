@@ -49,6 +49,11 @@ assert.ok(profileGrantsMigration.includes("revoke select, insert, update on tabl
 assert.ok(profileGrantsMigration.includes("grant select (id, username, display_name, bio, avatar_url)"), "Anonymous profile access must be limited to public fields");
 assert.ok(profileGrantsMigration.includes("grant update (display_name, bio, avatar_url)"), "Signed-in profile updates must be limited to editable public fields");
 
+const groupDiscussionMigration = await readFile(new URL("supabase/migrations/20261214221500_revoke_anon_group_discussion_access.sql", root), "utf8");
+assert.ok(groupDiscussionMigration.includes("revoke all privileges on table public.community_discussion_posts from anon"), "Group discussion posts must not grant anonymous table access");
+assert.ok(groupDiscussionMigration.includes("revoke all privileges on table public.community_discussion_comments from anon"), "Group discussion comments must not grant anonymous table access");
+
+
 
 
 
