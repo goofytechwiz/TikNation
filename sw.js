@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v89";
+const CACHE = "tiknation-shell-v90";
 const CORE = [
   "./",
   "./index.html",
