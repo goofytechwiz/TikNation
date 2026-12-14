@@ -501,6 +501,15 @@ async function loadRemotePosts() {
   if (result.error) { console.warn("TikNation feed could not load:", result.error.message); return; }
   if (result.data && result.data.length) {
     posts = result.data.map(mapRemotePost).concat(samples);
+    const ids=posts.filter(p=>p.remote&&p.id).map(p=>p.id);
+    if(ids.length){
+      const likes=await supabaseClient.from("post_likes").select("post_id,user_id").in("post_id",ids);
+      if(!likes.error){
+        const counts=new Map(),mine=new Set();
+        (likes.data||[]).forEach(row=>{counts.set(row.post_id,(counts.get(row.post_id)||0)+1);if(currentUser&&row.user_id===currentUser.id)mine.add(row.post_id)});
+        posts.forEach(p=>{if(p.remote&&p.id){p.likes=counts.get(p.id)||0;p.liked=mine.has(p.id)}});
+      }
+    }
     if(homeFeedMode==="for-you")$("#home-feed").innerHTML=posts.map(postCard).join("");
     $("#discover-feed").innerHTML=posts.map(postCard).join("");
   }
