@@ -1660,4 +1660,4 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .notifications-empty>span{font-size:32px;color:#85b8c8}
 .notifications-empty strong{color:#34465c;font-size:14px}
 .notifications-empty p{max-width:300px;margin:0;color:#8191a4;font-size:11px;line-height:1.5}
-@media(max-width:520px){.notification-open{width:34px;height:34px;font-size:18px}.top-actions{gap:5px}.notifications-dialog{padding:17px;border-radius:20px}.notification-row{padding:10px;gap:9px}.notification-icon{flex-basis:34px;width:34px;height:34px}}
+@media(max-width:520px){.notification-open{width:34px;height:34px;font-size:17px}.inbox-open{width:34px;height:34px;padding:0;justify-content:center}.inbox-open span:last-child{display:none}.top-actions{gap:5px}.notifications-dialog{padding:17px;border-radius:20px}.notification-row{padding:10px;gap:9px}.notification-icon{flex-basis:34px;width:34px;height:34px}}
