@@ -788,7 +788,7 @@ $("#report-form").addEventListener("submit",async event=>{
  if(!group||!select||!assign||!list||!summary)return;
  const founderEmail="tiknationstudio@gmail.com";
  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- let founder=false,busy=false,founderMfaVerifiedThisVisit=false;
+ let founder=false,busy=false;
  async function load(){
   group.classList.add("hidden");founder=false;
   if(!currentUser||String(currentUser.email||"").toLowerCase()!==founderEmail)return;
@@ -884,7 +884,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 (function initFounderLockRoom(){
  const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),audit=$("#lock-audit-list"),verifiedCases=$("#lock-verified-recovery-list"),recoveryCases=$("#lock-recovery-cases-list");
  if(!room||!status)return;
- let founder=false,busy=false;
+ let founder=false,busy=false,founderMfaVerifiedThisVisit=false;
  const categories=[
   ["verified_identity","🔷 Verified Identity"],["celebrity","🌟 Celebrity"],["actor_actress","🎭 Actor / Actress"],["public_figure","⭐ Public Figure"],["featured_creator","🎨 Featured Creator"],["business","🏢 Business"],["official_organization","🏛️ Official Organization"],["community_partner","🤝 Community Partner"],["musician_artist","🎵 Musician / Artist"],["athlete","🏅 Athlete / Sports Figure"],["author_writer","📚 Author / Writer"],["journalist_media","📰 Journalist / Media"],["educator","🎓 Educator"],["nonprofit_charity","💚 Nonprofit / Charity"],["public_service","🏛️ Public Service"]
  ];
