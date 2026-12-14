@@ -1402,3 +1402,51 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .live-safety-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#dff5eb;font-size:24px}
 .live-safety-copy{min-width:0}.live-safety-copy .eyebrow{margin:0 0 5px;color:#4b8a79;font-size:10px;font-weight:900;letter-spacing:.12em}.live-safety-copy h2{margin:0 0 8px;color:#294c53;font:750 clamp(19px,3vw,25px) "Space Grotesk",sans-serif}.live-safety-copy>p:not(.eyebrow){margin:0;color:#526b72;font-size:13px;line-height:1.65}.live-safety-copy ul{display:grid;gap:7px;margin:13px 0;padding-left:19px;color:#526b72;font-size:12px;line-height:1.55}.live-safety-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.live-safety-status{color:#477e70;font-size:9px;font-weight:900;letter-spacing:.1em}.live-safety-button{border:0;border-radius:999px;padding:10px 15px;background:#d9f0e7;color:#315d55;font-size:11px;font-weight:850;cursor:pointer}.live-safety-button:hover{background:#c8e9dc}.live-safety-copy>small{display:block;margin-top:10px;color:#7b8990;font-size:10px;line-height:1.5}
 @media(max-width:520px){.live-safety-watch{grid-template-columns:1fr;gap:10px}.live-safety-icon{width:42px;height:42px}}
+
+
+/* TIKNATION MAGICAL WORLD — layered aurora, stardust and glass */
+:root{--magic-ink:#20314e;--magic-blue:#31b9d0;--magic-teal:#43d7bd;--magic-lilac:#9c8cf0;--magic-pink:#ff91ba;--magic-gold:#ffd88b}
+html,body{min-height:100%;background:#e9fbff}
+body{position:relative;isolation:isolate;background:linear-gradient(135deg,#dffaff 0%,#edf2ff 44%,#fff0f7 75%,#fff7df 100%);color:var(--magic-ink)}
+.magic-atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 12% 18%,rgba(91,226,219,.48),transparent 36%),radial-gradient(ellipse at 85% 12%,rgba(164,160,255,.38),transparent 34%),radial-gradient(ellipse at 70% 82%,rgba(255,167,205,.34),transparent 36%),linear-gradient(135deg,#e2fbff,#f0efff 53%,#fff0f6)}
+.magic-atmosphere:before,.magic-atmosphere:after{content:"";position:absolute;inset:-35%;border-radius:45%;filter:blur(50px);opacity:.55;transform:rotate(-13deg);background:conic-gradient(from 0deg,transparent 0 15%,rgba(75,220,205,.42) 22%,transparent 34%,rgba(150,151,255,.34) 49%,transparent 62%,rgba(255,177,211,.38) 76%,transparent 90%);animation:magic-drift 34s ease-in-out infinite alternate}
+.magic-atmosphere:after{inset:-48%;opacity:.3;filter:blur(70px);transform:rotate(32deg);animation-duration:48s;animation-direction:alternate-reverse}
+.magic-aurora{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.68),transparent 48%),linear-gradient(120deg,transparent 15%,rgba(91,228,216,.13) 34%,transparent 51%,rgba(180,154,255,.14) 68%,transparent 82%);animation:aurora-breathe 12s ease-in-out infinite alternate}
+.magic-moon{position:absolute;right:9%;top:12%;width:clamp(90px,14vw,180px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 5%,#fff9db 18%,#ffe9b8 42%,rgba(255,225,179,.15) 70%,transparent 72%);filter:drop-shadow(0 0 32px rgba(255,223,168,.55));opacity:.65}
+.magic-motes{position:absolute;inset:0;overflow:hidden}
+.magic-mote{position:absolute;left:var(--x);bottom:-12px;width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(79,198,220,.65),0 0 18px rgba(173,142,255,.5);opacity:0;animation:magic-rise var(--duration) linear var(--delay) infinite}
+.app-shell{position:relative;z-index:1;max-width:1160px;background:rgba(255,255,255,.70);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 90px rgba(75,117,176,.12),0 0 1px rgba(255,255,255,.9) inset}
+.topbar{background:rgba(255,255,255,.76);border-bottom:1px solid rgba(255,255,255,.85);box-shadow:0 8px 28px rgba(78,115,157,.07)}
+.brand-mark{background:linear-gradient(145deg,#36c9c9,#6d9df5 52%,#bd8cf4 78%,#ff9fbc);box-shadow:0 0 0 4px rgba(255,255,255,.7),0 8px 22px rgba(88,154,211,.28)}
+.brand>span:last-child>span{background:linear-gradient(100deg,#27b8b6,#6f87e8 55%,#db75a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.magic-toggle{border:1px solid rgba(103,176,196,.25);border-radius:999px;padding:9px 12px;background:linear-gradient(110deg,rgba(213,255,249,.95),rgba(232,229,255,.95),rgba(255,231,242,.95));color:#4d6c91;font-size:10px;font-weight:900;box-shadow:0 4px 14px rgba(94,142,190,.12);white-space:nowrap}
+.magic-toggle:active{transform:scale(.96)}
+.welcome-row,.page-intro{background:linear-gradient(115deg,rgba(220,255,250,.94),rgba(235,237,255,.94) 52%,rgba(255,235,245,.94));border:1px solid rgba(255,255,255,.95);box-shadow:0 14px 36px rgba(103,133,184,.12),inset 0 1px rgba(255,255,255,.9)}
+.welcome-row h1 span,.page-intro h1 span{background:linear-gradient(100deg,#13aeb6,#6f83ed 48%,#d56fa9 78%,#e9a64d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-card{background:linear-gradient(120deg,#35c9c1 0%,#6b91ed 48%,#b48be9 74%,#f19cbd 100%);box-shadow:0 22px 55px rgba(97,133,208,.27),0 0 34px rgba(100,221,211,.12)}
+.hero-art{background:radial-gradient(circle at 50% 48%,#fff9d6 0 4%,#ffd88b 5% 13%,#ff9ec1 14% 27%,transparent 28%),radial-gradient(circle at 20% 25%,#ffffff8a 0 2px,transparent 3px),linear-gradient(135deg,#54dfcb,#7c9bf1 55%,#e99bc9);background-size:auto,26px 26px,auto}
+#faith-trust-dust{background:linear-gradient(100deg,#dcfff4,#e9eaff 55%,#fff0f5);box-shadow:0 6px 20px rgba(93,166,185,.14)}
+.quick-links button,.post-card,.live-card,.create-option,.community-item,.settings-group,.creator-tip,.home-recovery-card,.home-holo-card{box-shadow:0 12px 30px rgba(89,119,166,.10),0 1px 0 rgba(255,255,255,.9) inset}
+.quick-links button{border-color:rgba(255,255,255,.95);background:rgba(255,255,255,.82)}
+.quick-links button span{background:linear-gradient(135deg,#d9fff3,#e6eaff 55%,#ffe8f2)}
+.primary-button,.nav-create{background:linear-gradient(120deg,#22bdb8,#568eea 52%,#b17fe4 78%,#f08db7);box-shadow:0 9px 24px rgba(88,137,205,.28),inset 0 1px rgba(255,255,255,.45)}
+.nav-create{background:linear-gradient(140deg,#20beb9,#5e8cf0 55%,#c07ee0);box-shadow:0 8px 22px rgba(92,135,213,.35),inset 0 2px 4px #ffffffa8}
+.nav-item.active{color:#477dba;background:linear-gradient(135deg,#d7fff3,#e3eaff 60%,#ffe6f1)}
+.bottom-nav{background:rgba(255,255,255,.83);border-top:1px solid rgba(255,255,255,.95);box-shadow:0 -8px 28px rgba(80,113,161,.08)}
+.post-card,.live-card,.create-option,.community-item{border-color:rgba(255,255,255,.95);background:rgba(255,255,255,.88)}
+.post-art.art-a{background:radial-gradient(circle at 25% 25%,#fff9c7 0 5%,transparent 25%),linear-gradient(135deg,#ffc0d5,#ff93b2 55%,#ffda9d)}
+.post-art.art-b{background:radial-gradient(circle at 72% 22%,#ffffffb0 0 5%,transparent 24%),linear-gradient(135deg,#9af0dc,#83c9f1 55%,#bbaaff)}
+.post-art.art-c{background:radial-gradient(circle at 25% 24%,#fff8c2 0 5%,transparent 23%),linear-gradient(135deg,#ffe7a2,#ffb29b 55%,#eab4df)}
+.post-art.art-d{background:radial-gradient(circle at 72% 22%,#ffffffb0 0 5%,transparent 22%),linear-gradient(135deg,#a9f0c9,#76e5d8 55%,#b5b4ff)}
+.section-heading h2,.profile-head h2,.community-footer strong{color:#243a59}
+.eyebrow{color:#6384b8}
+.text-button{color:#4e91c6}
+.auth-button{background:linear-gradient(110deg,#376eac,#786fca);box-shadow:0 5px 14px rgba(87,117,184,.2)}
+.icon-button{border-color:rgba(255,255,255,.95);background:rgba(255,255,255,.8)}
+@keyframes magic-rise{0%{transform:translate3d(0,0,0) scale(.55);opacity:0}12%{opacity:.8}80%{opacity:.55}100%{transform:translate3d(var(--drift),-110vh,0) scale(1.25);opacity:0}}
+@keyframes magic-drift{0%{transform:translate3d(-2%,1%,0) rotate(-13deg) scale(.96)}100%{transform:translate3d(3%,-2%,0) rotate(8deg) scale(1.06)}}
+@keyframes aurora-breathe{0%{opacity:.55;filter:hue-rotate(0deg)}100%{opacity:1;filter:hue-rotate(18deg)}}
+.magic-effects-off .magic-atmosphere:before,.magic-effects-off .magic-atmosphere:after,.magic-effects-off .magic-aurora,.magic-effects-off .magic-mote{animation-play-state:paused}
+.magic-effects-off .magic-mote{opacity:0}
+@media(max-width:520px){.topbar{padding-inline:14px}.top-actions{gap:7px}.magic-toggle{padding:8px 9px;font-size:9px}.auth-button{padding:9px 11px;font-size:10px}.magic-moon{right:3%;top:15%;opacity:.42}.app-shell{background:rgba(255,255,255,.78)}}
+@media(prefers-reduced-motion:reduce){.magic-atmosphere:before,.magic-atmosphere:after,.magic-aurora,.magic-mote{animation:none!important}.magic-mote{display:none!important}html{scroll-behavior:auto}}
