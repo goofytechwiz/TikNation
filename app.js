@@ -240,6 +240,7 @@ $("#home-feed").addEventListener("click",e=>{const trigger=e.target.closest("[da
 $("#discover-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
 $("#public-creator-follow").addEventListener("click",togglePublicCreatorFollow);
+$("[data-feed-mode]").forEach(button=>button.addEventListener("click",()=>setHomeFeedMode(button.dataset.feedMode)));
 
 $("#new-video").addEventListener("click",()=>{
  if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
@@ -302,7 +303,7 @@ $("#community-list").addEventListener("click",async e=>{
  await loadCommunities();
  toast(action==="join"?"You joined the community!":"You left the community.");
 });
-renderPosts();renderLive();renderCommunities();
+renderPosts();renderLive();renderCommunities();setHomeFeedMode("for-you");
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* TikNation account and database connection */
@@ -442,11 +443,57 @@ async function loadOrCreateProfile(user, preferredUsername) {
 function mapRemotePost(p) {
   return { id:p.id, user_id:p.user_id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", media_url:p.media_url||"", media_type:p.media_type||"", emoji:"✨", art:"art-b", likes:0, remote:true };
 }
+let homeFeedMode="for-you";
+async function setHomeFeedMode(mode){
+  homeFeedMode=mode==="following"?"following":"for-you";
+  document.querySelectorAll("[data-feed-mode]").forEach(button=>{
+    const active=button.dataset.feedMode===homeFeedMode;
+    button.classList.toggle("is-active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+  if(homeFeedMode==="for-you"){
+    $("#feed-mode-status").textContent="Discover fresh creations from across TikNation.";
+    $("#home-feed").innerHTML=posts.map(postCard).join("");
+  }else await loadFollowingFeed();
+}
+async function loadFollowingFeed(){
+  const feed=$("#home-feed"),status=$("#feed-mode-status");
+  if(!currentUser){
+    status.textContent="Sign in to see posts from creators you follow.";
+    feed.innerHTML='<div class="feed-empty"><span>♡</span><strong>Your Following feed starts here.</strong><p>Sign in, follow creators you love, and their published posts will appear here.</p><button type="button" class="primary-button" id="feed-signin">Sign in to continue</button></div>';
+    $("#feed-signin")?.addEventListener("click",()=>{openAuthDialog();setAuthMode("signin")});
+    return;
+  }
+  const userId=currentUser.id;
+  status.textContent="Finding the creators you follow…";
+  feed.innerHTML='<p class="feed-loading">Loading your Following feed…</p>';
+  const follows=await supabaseClient.from("follows").select("following_id").eq("follower_id",userId);
+  if(currentUser?.id!==userId||homeFeedMode!=="following")return;
+  if(follows.error){status.textContent="Your Following feed could not be loaded.";feed.innerHTML='<p class="feed-loading">Please refresh and try again.</p>';return;}
+  const ids=(follows.data||[]).map(row=>row.following_id).filter(Boolean);
+  if(!ids.length){
+    status.textContent="Your feed is ready when you are.";
+    feed.innerHTML='<div class="feed-empty"><span>✦</span><strong>You haven’t followed anyone yet.</strong><p>Visit Discover, open a creator’s profile, and tap Follow. Their new posts will show up here.</p><button type="button" class="primary-button" id="feed-discover">Discover creators ↗</button></div>';
+    $("#feed-discover")?.addEventListener("click",()=>go("discover"));
+    return;
+  }
+  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type").eq("status","published").in("user_id",ids).order("created_at",{ascending:false}).limit(30);
+  if(currentUser?.id!==userId||homeFeedMode!=="following")return;
+  if(result.error){status.textContent="Posts from followed creators could not be loaded.";feed.innerHTML='<p class="feed-loading">Please refresh and try again.</p>';return;}
+  const rows=(result.data||[]).map(mapRemotePost);
+  status.textContent=rows.length?"The latest posts from creators you follow.":"The creators you follow haven’t published anything yet.";
+  feed.innerHTML=rows.length?rows.map(postCard).join(""):'<div class="feed-empty"><span>🌱</span><strong>Your feed is all caught up.</strong><p>When creators you follow publish new posts, they’ll appear here.</p><button type="button" class="outline-button" id="feed-discover">Discover more creators</button></div>';
+  $("#feed-discover")?.addEventListener("click",()=>go("discover"));
+}
 async function loadRemotePosts() {
   if (!supabaseClient) return;
   const result = await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type").eq("status", "published").order("created_at", { ascending:false }).limit(12);
   if (result.error) { console.warn("TikNation feed could not load:", result.error.message); return; }
-  if (result.data && result.data.length) { posts = result.data.map(mapRemotePost).concat(samples); renderPosts(); }
+  if (result.data && result.data.length) {
+    posts = result.data.map(mapRemotePost).concat(samples);
+    if(homeFeedMode==="for-you")$("#home-feed").innerHTML=posts.map(postCard).join("");
+    $("#discover-feed").innerHTML=posts.map(postCard).join("");
+  }
 }
 async function logFounderSessionEnd() {
   if (!supabaseClient || !currentUser || String(currentUser.email || "").toLowerCase() !== "tiknationstudio@gmail.com") return;
