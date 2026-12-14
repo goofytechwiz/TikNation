@@ -375,7 +375,7 @@
     </nav>
   </div>
   <dialog id="auth-dialog">
-    <form id="auth-form" class="account-form">
+    <form id="auth-form" class="account-form" novalidate>
       <div class="dialog-head"><div><p class="eyebrow">YOUR CREATIVE UNIVERSE</p><h2 id="auth-title">Welcome back</h2></div><button type="button" class="close-button" id="auth-close" aria-label="Close">✕</button></div>
       <p class="auth-intro" id="auth-intro">Sign in to share creations and make your profile yours.</p>
       <div id="signup-fields" class="hidden"><label for="auth-username">Username</label><input id="auth-username" maxlength="24" autocomplete="username" placeholder="Choose a username"><label for="auth-display-name">Display name</label><input id="auth-display-name" maxlength="60" placeholder="Your name"></div>
@@ -500,7 +500,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-auth-session-guard-v3"></script>
+  <script src="./app.js?v=20261214-signin-validation-fix-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
