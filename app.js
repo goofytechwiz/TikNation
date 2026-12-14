@@ -263,7 +263,45 @@ $("#discover-query").addEventListener("input",e=>{discoverQuery=e.target.value;r
 $(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
 $("[data-discover-sort]").forEach(button=>button.addEventListener("click",()=>{discoverSort=button.dataset.discoverSort;$("[data-discover-sort]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
 $("#discover-feed").addEventListener("click",event=>{if(event.target.closest("#discover-reset")){discoverCategory="all";discoverQuery="";$("#discover-query").value="";$(".discover-categories [data-discover-category]").forEach(item=>{const active=item.dataset.discoverCategory==="all";item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}});
-$("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
+const POST_DRAFT_KEY="tiknation-post-draft-v1";
+function updatePostComposerPreview(){
+ const value=$("#post-text").value;
+ $("#char-count").textContent=value.length+" / 500";
+ const preview=$("#post-preview-copy");
+ if(preview)preview.textContent=value.trim()||"Your words will appear here as you write…";
+ $("#post-preview")?.classList.toggle("has-content",Boolean(value.trim()));
+}
+function readPostDraft(){
+ try{const raw=localStorage.getItem(POST_DRAFT_KEY);if(!raw)return null;const draft=JSON.parse(raw);return draft&&typeof draft.text==="string"?draft:null}catch(error){return null}
+}
+function savePostDraft(){
+ const text=$("#post-text").value,category=$("#post-category").value||"general",status=$("#post-draft-status");
+ try{
+  if(!text.trim()){localStorage.removeItem(POST_DRAFT_KEY);if(status)status.textContent="Drafts stay on this device until you publish or clear them.";return}
+  localStorage.setItem(POST_DRAFT_KEY,JSON.stringify({text,category,updatedAt:Date.now()}));
+  if(status)status.textContent="Draft saved on this device · "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ }catch(error){if(status)status.textContent="Couldn't save this draft on this device. Keep this window open."}
+}
+function clearPostDraft(showMessage=true){
+ try{localStorage.removeItem(POST_DRAFT_KEY)}catch(error){}
+ $("#post-text").value="";
+ $("#post-category").value="general";
+ updatePostComposerPreview();
+ const status=$("#post-draft-status");
+ if(status)status.textContent=showMessage?"Draft cleared from this device.":"Drafts stay on this device until you publish or clear them.";
+}
+$("#new-post").addEventListener("click",()=>{
+ const draft=readPostDraft();
+ if(draft){
+  $("#post-text").value=draft.text.slice(0,500);
+  $("#post-category").value=["general","art","gaming","music","comedy","film","learning","lifestyle"].includes(draft.category)?draft.category:"general";
+  updatePostComposerPreview();
+  const status=$("#post-draft-status");
+  if(status)status.textContent="Your saved draft is back. It stays on this device.";
+ }else{updatePostComposerPreview()}
+ $("#post-dialog").showModal();
+});
+$("#clear-post-draft").addEventListener("click",()=>clearPostDraft(true));
 
 let activeCommentPostId=null;
 let activeMessageUserId=null;
@@ -509,8 +547,8 @@ $("#video-form").addEventListener("submit",async e=>{
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
 $("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
 $("#edit-profile").addEventListener("click",openProfileEditor);
-$("#post-text").addEventListener("input",e=>{const value=e.target.value;$("#char-count").textContent=value.length+" / 500";const preview=$("#post-preview-copy");if(preview)preview.textContent=value.trim()||"Your words will appear here as you write…";$("#post-preview")?.classList.toggle("has-content",Boolean(value.trim()))});
-$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:$("#post-category").value||"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";$("#post-preview-copy").textContent="Your words will appear here as you write…";$("#post-preview").classList.remove("has-content");go("home");toast("Your post is live on TikNation!")});
+$("#post-text").addEventListener("input",()=>{updatePostComposerPreview();savePostDraft()});$("#post-category").addEventListener("change",savePostDraft);
+$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:$("#post-category").value||"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();clearPostDraft(false);$("#post-dialog").close();go("home");toast("Your post is live on TikNation!")});
 $("#community-list").addEventListener("click",async e=>{
  const b=e.target.closest("[data-community-action]");if(!b||b.disabled)return;
  if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to join and save your communities.");return}
