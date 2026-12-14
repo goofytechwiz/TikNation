@@ -1029,17 +1029,19 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
    $("#founder-mfa-instructions").textContent="Enter the current six-digit code from your already enrolled authenticator app.";
   }else{
    const pending=(factors?.totp||[]).find(f=>f.status==="unverified");
-   if(pending){founderFactorId=pending.id}
-   else{
-    const enrolled=await supabaseClient.auth.mfa.enroll({factorType:"totp",friendlyName:"TikNation Founder Authenticator"});
-    if(enrolled.error){accessStatus.textContent=enrolled.error.message||"Authenticator setup could not start.";return}
-    founderFactorId=enrolled.data.id;
-    $("#founder-mfa-qr").src=enrolled.data.totp.qr_code;
-    $("#founder-mfa-qr").classList.remove("hidden");
-    $("#founder-mfa-secret").textContent="Manual setup key: "+enrolled.data.totp.secret;
-    $("#founder-mfa-secret").classList.remove("hidden");
+   if(pending){
+    accessStatus.textContent="Clearing an unfinished authenticator setup…";
+    const removed=await supabaseClient.auth.mfa.unenroll({factorId:pending.id});
+    if(removed.error){accessStatus.textContent=removed.error.message||"The unfinished authenticator setup could not be cleared. Please try again.";return}
    }
-   $("#founder-mfa-instructions").textContent="Scan this QR code with an authenticator app (such as Google Authenticator or Microsoft Authenticator). Then enter the current six-digit code.";
+   const enrolled=await supabaseClient.auth.mfa.enroll({factorType:"totp",friendlyName:"TikNation Founder Authenticator"});
+   if(enrolled.error){accessStatus.textContent=enrolled.error.message||"Authenticator setup could not start.";return}
+   founderFactorId=enrolled.data.id;
+   $("#founder-mfa-qr").src=enrolled.data.totp.qr_code;
+   $("#founder-mfa-qr").classList.remove("hidden");
+   $("#founder-mfa-secret").textContent="Manual setup key: "+enrolled.data.totp.secret;
+   $("#founder-mfa-secret").classList.remove("hidden");
+   $("#founder-mfa-instructions").textContent="Scan this NEW QR code with an authenticator app (such as Google Authenticator or Microsoft Authenticator). Then enter the current six-digit code.";
    const challenge=await supabaseClient.auth.mfa.challenge({factorId:founderFactorId});
    if(challenge.error){accessStatus.textContent=challenge.error.message||"Could not start authenticator setup.";return}
    founderChallengeId=challenge.data.id;
