@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v84";
+const CACHE = "tiknation-shell-v85";
 const CORE = [
   "./",
   "./index.html",
@@ -13,15 +13,22 @@ const CORE = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(CORE))
-      .then(() => self.skipWaiting())
+      .then(cache => Promise.allSettled(CORE.map(asset => cache.add(asset))))
+      .then(results => {
+        const failed = results.filter(result => result.status === "rejected").length;
+        if (failed) console.warn(`[TikNation] ${failed} optional shell asset(s) could not be cached.`);
+        return self.skipWaiting();
+      })
   );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith("tiknation-shell-") && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
