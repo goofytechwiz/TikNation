@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b4960">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-inbox-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-notifications-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -16,6 +16,7 @@
       <a class="brand" href="#" aria-label="TikNation home"><span class="brand-mark">t</span><span>Tik<span>Nation</span></span></a>
       <div class="top-actions">
         <button type="button" class="magic-toggle" id="magic-toggle" aria-pressed="true" title="Toggle magical visual effects">✧ Magic on</button>
+        <button type="button" class="notification-open" id="notifications-open" aria-label="Notifications" aria-haspopup="dialog" aria-controls="notifications-dialog"><span aria-hidden="true">♧</span><b id="notification-count" class="notification-count hidden">0</b></button>
         <button type="button" class="inbox-open" id="messages-open" aria-haspopup="dialog" aria-controls="inbox-dialog"><span aria-hidden="true">✉</span><span>Inbox</span></button>
         <button type="button" class="auth-button" id="auth-open" aria-haspopup="dialog" aria-controls="auth-dialog">Sign in</button>
         <button class="icon-button" id="search-toggle" aria-label="Search">⌕</button>
@@ -503,7 +504,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-inbox-v1"></script>
+  <script src="./app.js?v=20261214-notifications-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
@@ -648,6 +649,14 @@
 })();
 </script>
 
+  <dialog id="notifications-dialog" class="notifications-dialog" aria-labelledby="notifications-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">THE LATEST FROM YOUR WORLD</span><h2 id="notifications-title">Notifications</h2><p id="notification-status">Your creator activity, all in one place.</p></div>
+      <button type="button" class="dialog-close" id="notifications-close" aria-label="Close notifications">×</button>
+    </div>
+    <div class="notifications-toolbar"><span id="notification-unread-label">You're all caught up.</span><button type="button" id="notifications-mark-all" class="notifications-mark-all">Mark all read</button></div>
+    <div id="notifications-list" class="notifications-list" aria-live="polite"><p class="subcopy">Sign in to see your notifications.</p></div>
+  </dialog>
   <dialog id="inbox-dialog" class="inbox-dialog" aria-labelledby="inbox-title">
     <div class="message-dialog-head">
       <div><span class="eyebrow">YOUR CREATOR CONNECTIONS</span><h2 id="inbox-title">Your inbox</h2><p>Private conversations with creators.</p></div>
