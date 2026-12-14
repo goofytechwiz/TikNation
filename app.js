@@ -563,6 +563,52 @@ $("#community-list").addEventListener("click",async e=>{
  toast(action==="join"?"You joined the community!":"You left the community.");
 });
 renderPosts();renderLive();renderCommunities();setHomeFeedMode("for-you");
+
+/* Native-feeling install flow for supported mobile browsers. */
+let tikNationInstallPrompt = null;
+(function initTikNationInstall(){
+  const button = document.querySelector("#install-app");
+  if (!button) return;
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const hide = () => button.classList.add("hidden");
+  const show = () => button.classList.remove("hidden");
+  if (isStandalone()) { hide(); return; }
+  if (isAppleMobile) {
+    show();
+    button.addEventListener("click", () => toast("To install TikNation: tap Share in Safari, then choose Add to Home Screen."));
+  }
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    tikNationInstallPrompt = event;
+    show();
+  });
+  window.addEventListener("appinstalled", () => {
+    tikNationInstallPrompt = null;
+    hide();
+    toast("TikNation has been added to your home screen!");
+  });
+  button.addEventListener("click", async () => {
+    if (isStandalone()) { hide(); return; }
+    if (!tikNationInstallPrompt) {
+      if (!isAppleMobile) toast("To install TikNation, open your browser menu and choose Install app or Add to Home screen when available.");
+      return;
+    }
+    button.disabled = true;
+    try {
+      await tikNationInstallPrompt.prompt();
+      const choice = await tikNationInstallPrompt.userChoice;
+      if (choice?.outcome === "accepted") toast("TikNation is being installed!");
+    } catch (error) {
+      toast("TikNation couldn't start installation. Please try again from your browser menu.");
+    } finally {
+      tikNationInstallPrompt = null;
+      button.disabled = false;
+      if (isStandalone()) hide();
+    }
+  });
+})();
+
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* TikNation account and database connection */
