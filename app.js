@@ -896,6 +896,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 /* Founder Lock Room: sensitive actions are enforced by two-step-gated server RPCs. */
 (function initFounderLockRoom(){
  const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),audit=$("#lock-audit-list"),securityAudit=$("#lock-security-audit-list"),verifiedCases=$("#lock-verified-recovery-list"),recoveryCases=$("#lock-recovery-cases-list");
+ const esc=escaped; // Share the page-level HTML escaper with Founder Lock Room renderers.
  if(!room||!status)return;
  window.TikNationFounderFreshMfaVerified=false;
  let founder=false,busy=false,founderMfaVerifiedThisVisit=false;
