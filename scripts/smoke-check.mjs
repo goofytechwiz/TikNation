@@ -21,6 +21,20 @@ for (const asset of localAssets) {
   }
 }
 
+const elementIds = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicateIds = elementIds.filter((id, index) => elementIds.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicateIds)], [], "HTML element IDs must be unique");
+
+const pageIds = new Set([...html.matchAll(/<section[^>]*\\bid=["']page-([^"']+)["']/g)].map(match => match[1]));
+const navigationTargets = [...html.matchAll(/\\bdata-page=["']([^"']+)["']/g)].map(match => match[1]);
+for (const target of navigationTargets) {
+  assert.ok(pageIds.has(target), `Navigation points to a missing page: ${target}`);
+}
+assert.ok(pageIds.has("profile"), "Creator profile page must remain available");
+assert.ok(html.includes('id="profile-stat-creations"') && html.includes('id="profile-stat-followers"') && html.includes('id="profile-stat-following"'), "Creator profile statistics must use data-bound elements");
+const profileStats = html.match(/<div class="stats"[^>]*>[\\s\\S]*?<\\/div>/)?.[0] || "";
+assert.doesNotMatch(profileStats, /<strong>\\s*\\d+\\s*<\\/strong>/, "Profile statistics must not contain fabricated hardcoded numbers");
+
 const requiredIds = [
   "main-content",
   "connection-status",
