@@ -908,7 +908,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   const {data,error}=await supabaseClient.rpc("tiknation_founder_list_recovery_cases");
   if(error){recoveryCases.innerHTML="<p class='blocked-empty'>No-login recovery requests could not be loaded.</p>";return}
   if(!data?.length){recoveryCases.innerHTML="<p class='lock-empty'>No account takeover requests are waiting for review.</p>";return}
-  recoveryCases.innerHTML=data.map(c=>`<article class="lock-case" data-recovery-case-id="${esc(c.id)}"><div><b>@${esc(c.claimed_username)}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Safe contact email supplied:</b> ${esc(c.contact_email)}</p><p>${esc(c.details)}</p>${c.reviewer_note?"<p class='lock-note'>Previous review note: "+esc(c.reviewer_note)+"</p>":""}<label>Review status</label><select data-recovery-case-status>${["pending","investigating","verified","rejected","resolved"].map(s=>"<option value='"+s+"' "+(c.status===s?"selected":"")+">"+s.replaceAll("_"," ")+"</option>").join("")}</select><label>Private review note (at least 12 characters)</label><textarea data-recovery-case-note maxlength="2000" placeholder="Record what you checked. Never record passwords or one-time codes."></textarea><div class="lock-actions"><button type="button" data-recovery-case-save>Save review decision</button></div></article>`).join("");
+  recoveryCases.innerHTML=data.map(c=>`<article class="lock-case" data-recovery-case-id="${esc(c.id)}"><div><b>@${esc(c.claimed_username)}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Safe contact email supplied:</b> ${esc(c.contact_email)}</p><p>${esc(c.details)}</p>${c.reviewer_note?"<p class='lock-note'>Previous review note: "+esc(c.reviewer_note)+"</p>":""}<label>Review status</label><select data-recovery-case-status><option value="" disabled ${["investigating","verified","rejected","resolved"].includes(c.status)?"":"selected"}>Choose a review decision</option>${["investigating","verified","rejected","resolved"].map(s=>"<option value='"+s+"' "+(c.status===s?"selected":"")+">"+s.replaceAll("_"," ")+"</option>").join("")}</select><label>Private review note (at least 12 characters)</label><textarea data-recovery-case-note maxlength="2000" placeholder="Record what you checked. Never record passwords or one-time codes."></textarea><div class="lock-actions"><button type="button" data-recovery-case-save>Save review decision</button></div></article>`).join("");
  }
  async function loadAudit(){
   if(!await checkFounder())return;
@@ -966,7 +966,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  recoveryCases?.addEventListener("click",async e=>{
   const button=e.target.closest("[data-recovery-case-save]");if(!button||busy||!await checkFounder())return;
   const card=button.closest("[data-recovery-case-id]"),statusValue=card.querySelector("[data-recovery-case-status]").value,note=card.querySelector("[data-recovery-case-note]").value.trim();
-  if(note.length<12){toast("Add a private review note of at least 12 characters.");return}
+  if(!statusValue){toast("Choose a recovery review decision.");return}
+  const minimumNote=statusValue==="verified"?40:12;
+  if(note.length<minimumNote){toast(statusValue==="verified"?"A verified decision requires at least 40 characters describing the independent checks.":"Add a private review note of at least 12 characters.");return}
   if(!window.confirm("Save this private account recovery review decision? This does not change the account's login credentials."))return;
   busy=true;button.disabled=true;
   const {error}=await supabaseClient.rpc("tiknation_founder_update_recovery_case",{p_case_id:card.dataset.recoveryCaseId,p_status:statusValue,p_note:note});
