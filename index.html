@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b4960">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-discover-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-create-studio-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -120,13 +120,19 @@
         <div class="live-grid" id="live-grid"></div>
       </section>
       <section class="page" id="page-create">
-        <div class="page-intro"><p class="eyebrow">MAKE IT YOURS</p><h1>What will you <span>make?</span></h1><p class="subcopy">Every great thing starts with sharing it.</p></div>
+        <div class="page-intro create-intro"><p class="eyebrow">YOUR IDEAS START HERE</p><h1>Welcome to your <span>studio.</span></h1><p class="subcopy">A thought, a tiny spark, a whole new world. Whatever you're making, there's a place for it here.</p></div>
+        <section class="create-studio-banner" aria-label="Create Studio introduction">
+          <div class="create-studio-copy"><span class="create-studio-kicker">✦ THE CREATOR WORKSHOP</span><h2>Dream it. Make it. <span>Share it.</span></h2><p>Choose your format and bring something new into the Nation.</p><div class="create-studio-promise"><span>✧ YOUR VOICE</span><i>·</i><span>YOUR VISION</span><i>·</i><span>YOUR SPACE</span></div></div>
+          <div class="create-studio-art" aria-hidden="true"><span class="studio-orbit orbit-a"></span><span class="studio-orbit orbit-b"></span><span class="studio-crystal">✦</span><span class="studio-art-dot dot-a">✧</span><span class="studio-art-dot dot-b">✦</span><span class="studio-art-caption">MAKE SOMETHING</span></div>
+        </section>
+        <div class="create-section-heading"><div><span class="eyebrow">CHOOSE YOUR CANVAS</span><h2>What are we creating today?</h2></div><span class="create-step-pill">01 <i> / </i> 03</span></div>
         <div class="create-options">
-          <button class="create-option" id="new-post"><span class="option-icon peach">✎</span><span><strong>Share a post</strong><small>A thought, photo, or moment.</small></span><b>↗</b></button>
-          <button class="create-option" id="new-video"><span class="option-icon lavender">▶</span><span><strong>Upload a video</strong><small>Show the Nation what you've made.</small></span><b>↗</b></button>
-          <button class="create-option" id="start-live"><span class="option-icon mint">◉</span><span><strong>Go live</strong><small>For approved creators, coming soon.</small></span><b>↗</b></button>
+          <button class="create-option create-option-post" id="new-post" type="button"><span class="option-icon peach">✎</span><span><strong>Write a post</strong><small>Share a thought, story, update, or idea.</small><em>TEXT · UP TO 500 CHARACTERS</em></span><b>↗</b></button>
+          <button class="create-option create-option-video" id="new-video" type="button"><span class="option-icon lavender">▶</span><span><strong>Publish a video</strong><small>Give your latest creation its moment.</small><em>MP4 · MOV · WEBM · UP TO 50 MB</em></span><b>↗</b></button>
+          <button class="create-option create-option-live" id="start-live" type="button"><span class="option-icon mint">◉</span><span><strong>Host a Live World</strong><small>Bring people together in real time.</small><em>INVITE-ONLY · APPROVED CREATORS</em></span><b>↗</b></button>
         </div>
-        <div class="creator-tip"><span>✦ CREATOR NOTE</span><p>Be original. Be kind. Make a space where others feel welcome to create, too.</p></div>
+        <section class="create-guidance-grid" aria-label="Creator tips"><article><span>✧ 01</span><strong>Start with a spark</strong><p>It doesn't need to be perfect. Share what you're excited about.</p></article><article><span>♡ 02</span><strong>Make room for others</strong><p>Keep it original, welcoming, and respectful.</p></article><article><span>☼ 03</span><strong>Let it find its people</strong><p>Your creation joins the community once you publish it.</p></article></section>
+        <div class="creator-tip create-tip-refresh"><span>✦ A LITTLE CREATOR MAGIC</span><p>Every creator starts somewhere. Your next idea could be the one that inspires somebody else.</p></div>
       </section>
       <section class="page" id="page-community">
         <div class="page-intro"><p class="eyebrow">BETTER TOGETHER</p><h1>Find your <span>people.</span></h1><p class="subcopy">Communities built around the things you love.</p></div>
@@ -468,7 +474,7 @@
       <p class="safety-note">TikNation is in beta. These guidelines describe the intended community standards; they are not a substitute for emergency help. If someone is in immediate danger, contact local emergency services.</p>
     </div>
   </dialog>
-  <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
+  <dialog id="post-dialog" class="create-composer-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">✦ YOUR VOICE MATTERS</p><h2>Put your idea into words.</h2><p class="composer-intro">A little thought can travel a long way.</p></div><button class="close-button" type="button" aria-label="Close" onclick="document.getElementById('post-dialog').close()">✕</button></div><label class="composer-field-label" for="post-text">YOUR POST</label><textarea id="post-text" maxlength="500" placeholder="What's on your mind? Share a thought, a story, or something you're excited about…" aria-describedby="post-compose-hint char-count"></textarea><div class="composer-footer"><span id="post-compose-hint">Keep it kind. Keep it yours. ✧</span><span id="char-count" aria-live="polite">0 / 500</span></div><div class="composer-preview" id="post-preview" aria-live="polite"><span>YOUR PREVIEW</span><p id="post-preview-copy">Your words will appear here as you write…</p></div><div class="dialog-bottom"><span>Ready when you are ✨</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
   <dialog id="public-creator-dialog" class="public-creator-dialog" aria-labelledby="public-creator-name">
     <div class="public-creator-shell">
       <div class="public-creator-banner"><span>✦ TIKNATION CREATOR SPACE</span><i></i></div>
@@ -488,8 +494,9 @@
       <label class="video-file-picker" for="video-file"><span>▶</span><strong>Choose a video</strong><small>MP4, MOV, or WebM · Up to 50 MB</small></label>
       <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" required>
       <p id="video-file-name" class="video-file-name">No video selected</p>
-      <label class="video-caption-label" for="video-caption">Caption (optional)</label>
-      <textarea id="video-caption" maxlength="500" placeholder="Tell the Nation about your video…"></textarea>
+      <label class="video-caption-label" for="video-caption">Give your video a caption <span>(optional)</span></label>
+      <textarea id="video-caption" maxlength="500" placeholder="What's the story behind this creation?…" aria-describedby="video-caption-count"></textarea>
+      <div class="composer-footer video-caption-footer"><span>A few words help people discover your work.</span><span id="video-caption-count" aria-live="polite">0 / 500</span></div>
       <p id="video-upload-message" class="video-upload-message" role="status" aria-live="polite"></p>
       <div class="dialog-bottom"><button type="button" class="outline-button" onclick="document.getElementById('video-dialog').close()">Cancel</button><button class="primary-button" id="publish-video" type="submit">Publish video ↗</button></div>
     </form>
@@ -519,7 +526,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-discover-v1"></script>
+  <script src="./app.js?v=20261214-create-studio-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
