@@ -3,8 +3,17 @@
   "short_name": "TikNation",
   "description": "Create. Connect. Belong.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#fffaf3",
   "theme_color": "#fff8ef",
-  "icons": []
+  "icons": [
+    {
+      "src": "./tiknation-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
