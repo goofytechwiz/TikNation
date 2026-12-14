@@ -1714,3 +1714,64 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .discover-empty p{margin:0;color:#7b8da0;font-size:11px}
 .discover-reset{margin-top:5px;border:0;border-radius:999px;padding:10px 16px;background:#dff6ef;color:#39776f;font-size:11px;font-weight:850;cursor:pointer}
 @media(max-width:520px){.discover-explore-panel{padding:13px;border-radius:19px}.discover-controls{align-items:flex-end}.discover-control-copy strong{font-size:13px}.discover-sort button{padding:8px 10px}.discover-search{min-height:50px}.discover-search kbd{display:none}}
+
+/* Create Studio — a bright, mobile-first creative workspace */
+.create-studio-banner{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(170px,.8fr);min-height:230px;margin:20px 0 26px;overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:26px;background:radial-gradient(circle at 82% 25%,rgba(255,255,255,.78),transparent 23%),linear-gradient(115deg,#d9fff1 0%,#e4efff 53%,#ffe5f0 100%);box-shadow:0 15px 38px rgba(77,137,164,.12)}
+.create-studio-copy{position:relative;z-index:2;align-self:center;padding:clamp(22px,4vw,34px)}
+.create-studio-kicker{display:inline-flex;padding:7px 10px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.62);color:#559b98;font-size:8px;font-weight:950;letter-spacing:.14em}
+.create-studio-copy h2{max-width:420px;margin:13px 0 8px;color:#35516d;font:800 clamp(25px,4vw,37px)/1.08 'Space Grotesk',sans-serif;letter-spacing:-.04em}
+.create-studio-copy h2 span{color:#579e9c}
+.create-studio-copy>p{max-width:390px;margin:0;color:#71869c;font-size:12px;line-height:1.65}
+.create-studio-promise{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;color:#678b9e;font-size:8px;font-weight:900;letter-spacing:.1em}
+.create-studio-promise i{font-style:normal;color:#d18cae}
+.create-studio-art{position:relative;display:grid;place-items:center;min-height:210px;overflow:hidden}
+.studio-orbit{position:absolute;width:170px;height:170px;border:1px solid rgba(255,255,255,.9);border-radius:50%;box-shadow:0 0 0 17px rgba(255,255,255,.14),0 0 0 35px rgba(255,255,255,.11)}
+.studio-orbit.orbit-a{transform:rotate(-28deg) scaleX(.72)}
+.studio-orbit.orbit-b{transform:rotate(48deg) scaleX(.9) scaleY(.65)}
+.studio-crystal{position:relative;z-index:1;display:grid;place-items:center;width:94px;height:108px;border:1px solid rgba(255,255,255,.95);border-radius:29px 29px 37px 37px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(197,246,238,.7) 45%,rgba(219,216,255,.8));box-shadow:0 15px 35px rgba(101,151,184,.2),inset 0 0 22px rgba(255,255,255,.9);color:#77b9b3;font-size:47px;text-shadow:0 0 20px white;transform:rotate(9deg)}
+.studio-art-dot{position:absolute;z-index:2;color:#fff;font-size:22px;text-shadow:0 2px 12px rgba(101,151,184,.35)}
+.studio-art-dot.dot-a{top:24%;left:17%}.studio-art-dot.dot-b{right:14%;bottom:24%;font-size:17px}
+.studio-art-caption{position:absolute;bottom:18px;color:#7398a9;font-size:7px;font-weight:950;letter-spacing:.2em}
+.create-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 13px}
+.create-section-heading .eyebrow{margin:0 0 5px;color:#6ca8a6;font-size:8px;letter-spacing:.14em}
+.create-section-heading h2{margin:0;color:#344b66;font:750 clamp(17px,2.6vw,22px) 'Space Grotesk',sans-serif}
+.create-step-pill{flex:none;padding:7px 10px;border:1px solid #e0edf0;border-radius:999px;background:#fff;color:#5b9c9b;font-size:9px;font-weight:900}
+.create-step-pill i{color:#a9b8c5;font-style:normal}
+.create-options{gap:11px}
+.create-option{position:relative;min-height:88px;padding:16px 18px;border-color:rgba(255,255,255,.98);background:linear-gradient(110deg,rgba(255,255,255,.97),rgba(246,253,255,.95));box-shadow:0 8px 22px rgba(80,125,159,.08);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.create-option:hover{transform:translateY(-2px);border-color:#b6e8df;box-shadow:0 13px 27px rgba(80,145,160,.13)}
+.create-option>span:nth-child(2){gap:5px}
+.create-option strong{color:#344c67;font:750 14px 'Space Grotesk',sans-serif}
+.create-option small{color:#788ba0;font-size:11px;line-height:1.45}
+.create-option em{margin-top:2px;color:#82a3ad;font-size:7px;font-style:normal;font-weight:900;letter-spacing:.11em}
+.create-option>b{color:#6baaa6;font-size:18px}
+.create-option-post .option-icon{background:linear-gradient(140deg,#ffe6dc,#fff0e8);color:#d47c70}
+.create-option-video .option-icon{background:linear-gradient(140deg,#e8e7ff,#e9f2ff);color:#7c83c3}
+.create-option-live .option-icon{background:linear-gradient(140deg,#ddf7e9,#e4fbf5);color:#56a18c}
+.create-guidance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.create-guidance-grid article{display:grid;align-content:start;gap:7px;min-height:115px;padding:14px;border:1px solid rgba(255,255,255,.95);border-radius:17px;background:linear-gradient(145deg,#fff,#f4fbff);box-shadow:0 7px 18px rgba(80,125,159,.06)}
+.create-guidance-grid article>span{color:#75aaa7;font-size:8px;font-weight:950;letter-spacing:.1em}
+.create-guidance-grid article strong{color:#405873;font:750 11px 'Space Grotesk',sans-serif}
+.create-guidance-grid article p{margin:0;color:#8191a3;font-size:9px;line-height:1.5}
+.create-tip-refresh{border:1px solid rgba(255,255,255,.96);background:linear-gradient(110deg,#e2fff4,#edf0ff 55%,#fff0f6)}
+.create-tip-refresh span{color:#68a5a2}
+.create-tip-refresh p{color:#58748b}
+.create-composer-dialog{width:min(92vw,560px);max-height:min(88dvh,760px);overflow:auto}
+.create-composer-dialog #post-form{padding:clamp(17px,4vw,26px);gap:12px}
+.create-composer-dialog .dialog-head{align-items:flex-start}
+.create-composer-dialog .dialog-head h2{margin:4px 0 3px;color:#344b66}
+.composer-intro{margin:0;color:#8191a3;font-size:11px}
+.composer-field-label{margin-top:5px;color:#699f9e;font-size:8px;font-weight:950;letter-spacing:.14em}
+.create-composer-dialog #post-text{min-height:145px;border:1px solid #dcebf0;border-radius:16px;background:#fbfeff;color:#344b66;font:13px/1.65 'DM Sans',sans-serif}
+.composer-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#8a9aaa;font-size:9px}
+.composer-footer #char-count,.composer-footer #video-caption-count{flex:none;color:#629b9a;font-weight:900;font-variant-numeric:tabular-nums}
+.composer-preview{display:grid;gap:7px;padding:12px 14px;border:1px dashed #d7e8ec;border-radius:14px;background:linear-gradient(110deg,#f4fffb,#f5f7ff 65%,#fff8fb)}
+.composer-preview>span{color:#81a4a9;font-size:7px;font-weight:950;letter-spacing:.14em}
+.composer-preview p{margin:0;color:#9aa8b6;font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.composer-preview.has-content{border-style:solid;border-color:#bfe6dd;background:linear-gradient(110deg,#f0fff9,#f3f6ff 65%,#fff7fa)}
+.composer-preview.has-content p{color:#526c83}
+.video-caption-label span{color:#9aa7b5;font-weight:500}
+.video-caption-footer{margin-top:-5px}
+.video-file-name.has-file{padding:9px 11px;border-radius:10px;background:#e9faf4;color:#4b9188}
+@media(max-width:600px){.create-studio-banner{grid-template-columns:minmax(0,1fr) 115px;min-height:205px;border-radius:21px}.create-studio-copy{padding:19px 15px}.create-studio-copy h2{font-size:25px}.create-studio-copy>p{font-size:10px}.create-studio-art{min-height:190px}.studio-orbit{width:125px;height:125px}.studio-crystal{width:70px;height:84px;border-radius:22px;font-size:37px}.create-studio-promise{gap:5px;font-size:6px}.create-guidance-grid{grid-template-columns:1fr;gap:8px}.create-guidance-grid article{min-height:0;padding:12px 14px}.create-guidance-grid article p{font-size:10px}.create-option{padding:13px;gap:11px}.create-option .option-icon{width:45px;height:45px;flex:0 0 45px}.create-option em{font-size:6px}.create-composer-dialog .dialog-bottom{align-items:stretch;flex-direction:column}.create-composer-dialog .dialog-bottom .primary-button{width:100%}.create-composer-dialog .dialog-bottom>span{display:none}}
+@media(prefers-reduced-motion:reduce){.create-option{transition:none}.create-option:hover{transform:none}}
