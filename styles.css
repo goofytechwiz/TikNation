@@ -1294,3 +1294,11 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .lock-confirm-label{display:flex!important;align-items:flex-start;gap:8px;margin:7px 0!important;font-size:10px!important;line-height:1.45}.lock-confirm-label input{width:auto!important;min-width:16px!important;margin:0}
 
 .founder-access-entry{border:1px solid #b9c7e0;background:linear-gradient(135deg,rgba(234,242,255,.88),rgba(250,245,255,.9));border-radius:18px;padding:18px}.founder-access-entry h2{margin:3px 0 8px}.founder-access-actions{display:flex;gap:9px;flex-wrap:wrap}.founder-access-actions .settings-action{flex:1 1 190px}.founder-mfa-panel{margin-top:14px;padding:14px;border:1px solid #d8deeb;border-radius:14px;background:#fff}.founder-mfa-qr{display:block;width:min(230px,100%);height:auto;margin:12px auto;background:#fff;padding:8px;border:1px solid #e1e5ed;border-radius:10px}.founder-mfa-secret{overflow-wrap:anywhere;font-size:12px;padding:10px;background:#f3f5fa;border-radius:8px}.founder-mfa-panel form{display:grid;gap:8px}.founder-mfa-panel input{width:100%;padding:12px;border:1px solid #cbd4e3;border-radius:9px;font-size:18px;letter-spacing:5px;text-align:center}.founder-mfa-panel #founder-mfa-message{font-size:12px;color:#a33;margin-top:8px}
+
+
+/* Public, no-login account takeover recovery intake. */
+.takeover-recovery-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+#takeover-recovery-dialog{max-width:min(520px,calc(100vw - 28px))}
+#takeover-recovery-form .auth-intro{line-height:1.55}
+#takeover-recovery-form textarea{min-height:110px;resize:vertical}
+#auth-takeover-recovery{font-size:11px}
