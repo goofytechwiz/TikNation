@@ -41,6 +41,10 @@ assert.ok(app.includes('currentProfile.id === currentUser.id'), "Authenticated p
 assert.ok(app.includes('authStateRevision'), "Startup session restoration must guard against stale auth events");
 assert.ok(app.includes('creatorPortfolioError') && app.includes('"Unavailable"'), "Creator metrics must distinguish unavailable data from real zero counts");
 
+const privacyMigration = await readFile(new URL("supabase/migrations/20261214213000_remove_legacy_public_follow_read_policy.sql", root), "utf8");
+assert.match(privacyMigration, /drop policy if exists "Enable read access for all users" on public\\.follows/i, "Follow privacy migration must remove the legacy unconditional public-read policy");
+
+
 
 const requiredIds = [
   "main-content",
