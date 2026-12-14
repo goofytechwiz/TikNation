@@ -421,10 +421,27 @@ $("#new-video").addEventListener("click",()=>{
  if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
  $("#video-dialog").showModal();
 });
+let videoPreviewUrl="";
+function resetVideoPreview(){
+ const player=$("#video-preview-player"),empty=$("#video-preview-empty"),label=$("#video-file-name");
+ if(videoPreviewUrl){URL.revokeObjectURL(videoPreviewUrl);videoPreviewUrl=""}
+ if(player){player.pause();player.removeAttribute("src");player.load();player.hidden=true}
+ if(empty)empty.hidden=false;
+ if(label){label.textContent="No video selected";label.classList.remove("has-file")}
+}
 $("#video-file").addEventListener("change",e=>{
- const file=e.target.files?.[0],label=$("#video-file-name");
- if(label)label.textContent=file?file.name+" · "+(file.size/1048576).toFixed(1)+" MB":"No video selected";
- if(file&&label)label.classList.add("has-file");else label?.classList.remove("has-file");
+ const file=e.target.files?.[0],label=$("#video-file-name"),message=$("#video-upload-message");
+ const player=$("#video-preview-player"),empty=$("#video-preview-empty");
+ if(videoPreviewUrl){URL.revokeObjectURL(videoPreviewUrl);videoPreviewUrl=""}
+ if(!file){resetVideoPreview();if(message)message.textContent="";return}
+ if(label){label.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";label.classList.add("has-file")}
+ const allowed=["video/mp4","video/quicktime","video/webm","video/x-m4v"];
+ if(!allowed.includes(file.type)){if(message)message.textContent="That format isn't supported. Choose an MP4, MOV, or WebM video.";if(player)player.hidden=true;if(empty)empty.hidden=false;return}
+ if(file.size>50*1024*1024){if(message)message.textContent="This video is larger than TikNation's 50 MB upload limit.";if(player)player.hidden=true;if(empty)empty.hidden=false;return}
+ if(message)message.textContent="";
+ videoPreviewUrl=URL.createObjectURL(file);
+ if(player){player.src=videoPreviewUrl;player.hidden=false;player.load()}
+ if(empty)empty.hidden=true;
 });
 $("#video-caption").addEventListener("input",e=>{const count=$("#video-caption-count");if(count)count.textContent=e.target.value.length+" / 500"});
 $("#video-form").addEventListener("submit",async e=>{
@@ -454,7 +471,7 @@ $("#video-form").addEventListener("submit",async e=>{
   if(result.error)throw result.error;
   posts.unshift(mapRemotePost(result.data));renderPosts();
   creatorWorks.unshift(result.data);creatorPublishedTotal+=1;renderCreatorPortfolio();
-  $("#video-dialog").close();$("#video-form").reset();$("#video-file-name").textContent="No video selected";$("#video-file-name").classList.remove("has-file");$("#video-caption-count").textContent="0 / 500";message.textContent="";
+  $("#video-dialog").close();$("#video-form").reset();resetVideoPreview();$("#video-caption-count").textContent="0 / 500";message.textContent="";
   go("home");toast("Your video is live on TikNation!");
  }catch(error){
   if(uploadedPath){try{await supabaseClient.storage.from("creator-published-media").remove([uploadedPath])}catch(cleanupError){console.warn("Uploaded video cleanup failed:",cleanupError?.message||cleanupError)}}
