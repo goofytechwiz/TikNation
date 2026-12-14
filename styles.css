@@ -1812,3 +1812,11 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .install-app-button:disabled{opacity:.65;cursor:wait}
 @media(max-width:620px){.top-actions{gap:7px}.install-app-button{padding:8px 10px;font-size:9px}.magic-toggle{font-size:0;padding:8px 10px}.magic-toggle::first-letter{font-size:13px}}
 @media(max-width:390px){.install-app-button{font-size:0;width:36px;height:36px;padding:0}.install-app-button::after{content:"＋";font-size:17px}}
+
+
+/* Clear, accessible network feedback without covering the app. */
+.connection-status{position:relative;z-index:20;margin:0 auto 12px;padding:11px 15px;border:1px solid #f0d6a7;border-radius:13px;background:linear-gradient(110deg,#fff7e8,#fff1ec);color:#8a6336;font-size:11px;font-weight:750;line-height:1.5;box-shadow:0 5px 16px rgba(125,100,62,.07)}
+.connection-status.is-offline{border-color:#efc9c5;background:linear-gradient(110deg,#fff0ed,#fff7eb);color:#98584f}
+.connection-status.is-online{border-color:#bde8d8;background:linear-gradient(110deg,#eafff5,#f0f7ff);color:#477f70}
+.connection-status.hidden{display:none}
+@media(max-width:520px){.connection-status{margin:0 0 10px;padding:10px 12px;border-radius:11px;font-size:10px}}
