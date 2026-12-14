@@ -26,7 +26,7 @@
       <section class="page active" id="page-home">
         <div class="welcome-row">
           <div>
-            <p class="eyebrow">THE CREATOR NETWORK</p>
+            <p class="eyebrow">DREAM THE IMPOSSIBLE · THE CREATOR NETWORK</p>
             <h1>Make your <span>mark.</span></h1>
             <p class="subcopy">A different kind of social space. Built for what you create.</p>
             <div id="faith-trust-dust">✦ Faith <span>•</span> Trust <span>•</span> Pixie Dust ✦</div>
@@ -622,5 +622,30 @@
   if(toggle){toggle.addEventListener("click",function(){var off=document.body.classList.toggle("magic-effects-off");toggle.setAttribute("aria-pressed",String(!off));toggle.textContent=off?"✧ Magic off":"✧ Magic on";});}
 })();
 </script>
+
+<script>
+(function(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#55d9d0","#8c9cff","#d99bea","#ffabc9","#f5d58d"];
+  document.addEventListener("pointerdown",function(e){
+    if(e.target.closest("input,textarea,select,[contenteditable=true]"))return;
+    var burst=document.createElement("span");burst.className="magic-burst";
+    burst.style.left=e.clientX+"px";burst.style.top=e.clientY+"px";
+    for(var i=0;i<7;i++){
+      var star=document.createElement("i");var angle=(Math.PI*2*i/7)+(Math.random()*.22);
+      var distance=22+Math.random()*28;
+      star.textContent=i%3===0?"✧":"✦";
+      star.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+      star.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+      star.style.setProperty("--spark-color",colors[i%colors.length]);
+      star.style.setProperty("--spark-delay",i*16+"ms");
+      burst.appendChild(star);
+    }
+    document.body.appendChild(burst);
+    burst.addEventListener("animationend",function(){burst.remove();},{once:true});
+  },{passive:true});
+})();
+</script>
+
 </body>
 </html>
