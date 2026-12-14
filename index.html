@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-video-upload-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-creator-profiles-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -443,6 +443,17 @@
     </div>
   </dialog>
   <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
+  <dialog id="public-creator-dialog" class="public-creator-dialog" aria-labelledby="public-creator-name">
+    <div class="public-creator-shell">
+      <div class="public-creator-top"><span class="eyebrow">TIKNATION CREATOR PROFILE</span><button type="button" class="close-button" id="public-creator-close" aria-label="Close creator profile">✕</button></div>
+      <div class="public-creator-identity"><div class="avatar avatar-large" id="public-creator-avatar">T</div><div><h2 id="public-creator-name">Creator</h2><p id="public-creator-username">@creator</p></div></div>
+      <p class="public-creator-bio" id="public-creator-bio"></p>
+      <div class="public-creator-section-head"><div><span class="eyebrow">THE VIDEO GALLERY</span><h3>Videos by this creator</h3></div><span class="public-creator-count"><b id="public-creator-video-count">—</b> VIDEOS</span></div>
+      <p class="public-creator-status" id="public-creator-status" role="status" aria-live="polite">Loading…</p>
+      <div class="public-creator-grid hidden" id="public-creator-grid"></div>
+      <div class="public-creator-empty hidden" id="public-creator-empty"><span>▶</span><strong>No videos published yet.</strong><p>When this creator shares a video, it will appear here.</p></div>
+    </div>
+  </dialog>
   <dialog id="video-dialog" class="video-upload-dialog">
     <form id="video-form">
       <div class="dialog-head"><div><p class="eyebrow">YOUR NEXT CREATION</p><h2>Upload a video</h2></div><button type="button" class="close-button" aria-label="Close" onclick="document.getElementById('video-dialog').close()">✕</button></div>
@@ -480,7 +491,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-video-upload-v1"></script>
+  <script src="./app.js?v=20261214-creator-profiles-v1"></script>
 
 <script>
 (function(){
