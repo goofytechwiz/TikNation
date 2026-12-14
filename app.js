@@ -34,6 +34,7 @@ let publicCreatorFollowBusy = false;
 let creatorLikeTotal = 0;
 let creatorAchievementDefinitions = [];
 let creatorAchievementAwards = [];
+let creatorPortfolioError = "";
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){
  const safety=p.remote&&p.user_id?'<div class="post-safety-actions"><button type="button" data-report-post="'+escaped(p.id)+'" aria-label="Report post by '+escaped(p.name)+'">Report</button><button type="button" data-block-user="'+escaped(p.user_id)+'" data-block-name="'+escaped(p.name)+'">Block creator</button></div>':"";
@@ -186,9 +187,9 @@ function renderCreatorPortfolio(){
   if(published)published.textContent=currentUser?String(creatorPublishedTotal):"—";
   if(recent)recent.textContent=currentUser?String(own.length):"—";
   if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
-  if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.";}
+  if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":creatorPortfolioError|| (item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.");}
 
-  empty.classList.toggle("hidden",own.length>0);grid.classList.toggle("hidden",own.length===0);
+  empty.classList.toggle("hidden",own.length>0||Boolean(creatorPortfolioError));grid.classList.toggle("hidden",own.length===0);
   grid.innerHTML=own.map(item=>{
     const title=escaped(item.title||"Untitled creation"),caption=escaped(item.description||item.title||"Shared a new creation.");
     let media="";try{const u=new URL(item.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)media=u.href}catch{}
@@ -201,9 +202,12 @@ function renderCreatorPortfolio(){
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];renderCreatorPortfolio();return}
-  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
-  if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];creatorPortfolioError="";renderCreatorPortfolio();return}
+  const requestedUserId = currentUser.id;
+  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",requestedUserId).eq("status","published").order("created_at",{ascending:false}).limit(30);
+  if(currentUser?.id!==requestedUserId)return;
+  if(result.error){creatorPortfolioError="Your publishing activity could not be loaded. Check your connection and try again.";console.warn("Creator portfolio could not load:",result.error.message);renderCreatorPortfolio();return}
+  creatorPortfolioError="";
   creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;
   const postIds=creatorWorks.map(item=>item.id).filter(Boolean);
   const [followerResult,followingResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
@@ -718,16 +722,30 @@ function initializeSupabase() {
     });
     window.__TIKNATION_SUPABASE_CLIENT = supabaseClient;
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      // Ignore an empty non-sign-out event if a newer sign-in has already
-      // populated currentUser. Only an explicit SIGNED_OUT clears the UI.
+      authStateRevision += 1;
       if (session?.user) {
+        if (currentUser?.id !== session.user.id) currentProfile = null;
         currentUser = session.user;
       } else if (event === "SIGNED_OUT") {
         currentUser = null;
         currentProfile = null;
+        creatorWorks = [];
+        creatorPublishedTotal = creatorFollowerTotal = creatorFollowingTotal = creatorLikeTotal = 0;
+        creatorPortfolioError = "";
       }
       updateAccountUI();
-      if(session?.user)Promise.resolve().then(loadNotifications);else if(event==="SIGNED_OUT")renderNotificationBadge(0);
+      if (session?.user) {
+        Promise.resolve().then(async () => {
+          if (!currentProfile || currentProfile.id !== session.user.id) {
+            try { await loadOrCreateProfile(session.user); }
+            catch (error) { console.error("TikNation profile could not load:", error); }
+          }
+          await Promise.all([loadNotifications(), loadCreatorPortfolio()]);
+        });
+      } else if (event === "SIGNED_OUT") {
+        renderNotificationBadge(0);
+        Promise.resolve().then(loadCreatorPortfolio);
+      }
       if (event === "PASSWORD_RECOVERY") {
         const dialog = $("#password-reset-dialog");
         if (dialog && !dialog.open) dialog.showModal();
@@ -747,6 +765,7 @@ function initializeSupabase() {
 }
 let currentUser = null;
 let currentProfile = null;
+let authStateRevision = 0;
 let authMode = "signin";
 let accountSdkReady = Promise.resolve(false);
 
@@ -790,11 +809,18 @@ async function loadProfileVerificationBadge(){
   const badge=badges[key]||{label:"Verified",icon:"🔷",cls:"identity"};const chip=document.createElement("span");chip.className="profile-verification-badge badge-"+badge.cls;chip.textContent=badge.icon+" "+badge.label;chip.title="TikNation "+badge.label+" badge";target.appendChild(chip);
 }
 function updateAccountUI() {
-  $("#auth-open").classList.remove("hidden");
-  $("#auth-open").textContent = currentUser ? "Sign out" : "Sign in";
-  $("#sign-out").classList.toggle("hidden", !currentUser);
-  $("#edit-profile").classList.toggle("hidden", !currentUser);
-  if (currentUser && currentProfile) {
+  const authButton = $("#auth-open");
+  if (authButton) {
+    authButton.classList.remove("hidden");
+    authButton.textContent = currentUser ? "Sign out" : "Sign in";
+  }
+  $("#sign-out")?.classList.toggle("hidden", !currentUser);
+  $("#edit-profile")?.classList.toggle("hidden", !currentUser || !currentProfile || currentProfile.id !== currentUser.id);
+
+  const badgeTarget = $("#profile-verification-badges");
+  if (badgeTarget) badgeTarget.innerHTML = "";
+
+  if (currentUser && currentProfile && currentProfile.id === currentUser.id) {
     const name = currentProfile.display_name || currentProfile.username || "Creator";
     $("#profile-display-name").textContent = name;
     $("#profile-username").textContent = "@" + currentProfile.username + " · Creator";
@@ -808,6 +834,21 @@ function updateAccountUI() {
     applyCreatorAvatar($("#profile-avatar"), name, currentProfile.avatar_url);
     applyCreatorAvatar($("#profile-open"), name, currentProfile.avatar_url);
     loadProfileVerificationBadge();
+  } else if (currentUser) {
+    const metadata = currentUser.user_metadata || {};
+    const fallback = metadata.display_name || metadata.username || currentUser.email?.split("@")[0] || "TikNation member";
+    const username = String(metadata.username || currentUser.email?.split("@")[0] || "member").replace(/[^a-zA-Z0-9_.]/g, "").slice(0, 24) || "member";
+    $("#profile-display-name").textContent = fallback;
+    $("#profile-username").textContent = "@" + username + " · Profile unavailable";
+    $("#profile-bio").textContent = "Your account is signed in, but your creator profile has not loaded yet.";
+    const aboutBio = $("#profile-about-bio");
+    const aboutUsername = $("#profile-about-username");
+    const aboutAccount = $("#profile-about-account");
+    if (aboutBio) aboutBio.textContent = "Your account is signed in. Profile details are temporarily unavailable.";
+    if (aboutUsername) aboutUsername.textContent = "@" + username;
+    if (aboutAccount) aboutAccount.textContent = "Signed-in account · profile unavailable";
+    applyCreatorAvatar($("#profile-avatar"), fallback, "");
+    applyCreatorAvatar($("#profile-open"), fallback, "");
   } else {
     $("#profile-display-name").textContent = "MattOnLive";
     $("#profile-username").textContent = "@MattOnLive · Preview profile";
@@ -820,9 +861,8 @@ function updateAccountUI() {
     if (aboutAccount) aboutAccount.textContent = "Preview profile";
     applyCreatorAvatar($("#profile-avatar"), "MattOnLive", "");
     applyCreatorAvatar($("#profile-open"), "MattOnLive", "");
-    const badgeTarget=$("#profile-verification-badges");if(badgeTarget)badgeTarget.innerHTML="";
   }
-  if(document.body.dataset.currentPage==="settings")loadVerificationPanel();
+  if (document.body.dataset.currentPage === "settings") loadVerificationPanel();
 }
 async function loadOrCreateProfile(user, preferredUsername) {
   const read = await supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url,security_state").eq("id", user.id).maybeSingle();
@@ -911,15 +951,20 @@ async function logFounderSessionEnd() {
 }
 async function refreshSession() {
   if (!supabaseClient) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
+  const revisionAtStart = authStateRevision;
   const result = await supabaseClient.auth.getSession();
   if (result.error) { console.warn(result.error.message); return; }
-  // A startup getSession() can finish after a fresh sign-in event. Never let
-  // that older, empty result overwrite the authenticated user from the live event.
   const sessionUser = result.data.session?.user || null;
-  if (sessionUser) currentUser = sessionUser;
+  // Do not let an older startup lookup resurrect an account after a newer
+  // SIGNED_OUT event, or replace a more recent account switch.
+  if (revisionAtStart !== authStateRevision && (!sessionUser || currentUser?.id !== sessionUser.id)) return;
+  if (sessionUser) {
+    if (currentUser?.id !== sessionUser.id) currentProfile = null;
+    currentUser = sessionUser;
+  }
   if (currentUser) {
     try { await loadOrCreateProfile(currentUser); }
-    catch (error) { console.error(error); toast("Signed in, but your profile could not load."); }
+    catch (error) { console.error(error); toast("Signed in, but your profile could not load. Your account remains signed in."); }
   }
   updateAccountUI();
   if(currentUser)loadNotifications();else renderNotificationBadge(0);
