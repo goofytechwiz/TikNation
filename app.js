@@ -374,7 +374,9 @@ function setAuthMode(mode) {
   $("#auth-switch-copy").textContent = signup ? "Already part of TikNation?" : "New to TikNation?";
   $("#auth-switch").textContent = signup ? "Sign in" : "Create an account";
   $("#auth-password").autocomplete = signup ? "new-password" : "current-password";
+  $("#auth-password").minLength = signup ? 8 : 0;
   $("#auth-message").textContent = "";
+  $("#auth-message").classList.remove("error");
 }
 function openAuthDialog() { setAuthMode("signin"); $("#auth-dialog").showModal(); }
 function applyCreatorAvatar(element, name, imageUrl) {
