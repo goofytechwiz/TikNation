@@ -36,11 +36,49 @@ function postCard(p,i){
  try{const u=new URL(p.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)mediaUrl=u.href}catch{}
  const mediaType=String(p.media_type||"").toLowerCase();
  const media=mediaUrl&&mediaType.includes("video")?'<video class="post-media" controls playsinline preload="metadata" src="'+escaped(mediaUrl)+'"></video>':mediaUrl&&mediaType.includes("image")?'<img class="post-media" loading="lazy" src="'+escaped(mediaUrl)+'" alt="Creator upload">':'<div class="post-art '+escaped(p.art||"art-b")+'">'+escaped(p.emoji||"✨")+'</div>';
- return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><span>♡ '+escaped(p.likes??0)+'</span><span>◌ Comment</span><span>↗ Share</span></div>'+safety+'</div></article>'
+ return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author">'+(p.remote&&p.user_id?'<button type="button" class="creator-author-link" data-view-creator="'+escaped(p.user_id)+'" data-creator-username="'+escaped(p.name)+'"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</button>':'<span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name))+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><span>♡ '+escaped(p.likes??0)+'</span><span>◌ Comment</span><span>↗ Share</span></div>'+safety+'</div></article>'
 }
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
-function renderCreatorAchievements(){
+
+function renderPublicCreatorProfile(profile,works){
+ const name=profile?.display_name||profile?.username||"TikNation creator";
+ $("#public-creator-name").textContent=name;
+ $("#public-creator-username").textContent="@"+(profile?.username||"creator");
+ $("#public-creator-bio").textContent=profile?.bio||"Sharing creations with the TikNation community.";
+ applyCreatorAvatar($("#public-creator-avatar"),name,profile?.avatar_url||"");
+ const videos=(works||[]).filter(item=>String(item.media_type||"").toLowerCase().includes("video")&&item.media_url);
+ $("#public-creator-video-count").textContent=String(videos.length);
+ const grid=$("#public-creator-grid"),empty=$("#public-creator-empty");
+ empty.classList.toggle("hidden",videos.length>0);
+ grid.classList.toggle("hidden",videos.length===0);
+ grid.innerHTML=videos.map(item=>{
+  let url="";try{const parsed=new URL(item.media_url,location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)url=parsed.href}catch{}
+  if(!url)return "";
+  return '<article class="public-creator-video"><video controls playsinline preload="metadata" src="'+escaped(url)+'"></video><div><strong>'+escaped(item.title||"Creator video")+'</strong><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently shared")+'</small></div></article>';
+ }).join("");
+}
+async function openPublicCreatorProfile(userId,username){
+ if(!supabaseClient||!userId){toast("This creator profile is not available yet.");return}
+ const dialog=$("#public-creator-dialog"),status=$("#public-creator-status");
+ if(!dialog)return;
+ $("#public-creator-name").textContent=username||"Creator";
+ $("#public-creator-username").textContent="Loading creator profile…";
+ $("#public-creator-bio").textContent="";
+ $("#public-creator-grid").innerHTML="";
+ $("#public-creator-empty").classList.add("hidden");
+ $("#public-creator-video-count").textContent="—";
+ status.textContent="Loading published videos…";
+ dialog.showModal();
+ const [profileResult,worksResult]=await Promise.all([
+  supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",userId).maybeSingle(),
+  supabaseClient.from("creator_posts").select("id,created_at,title,description,media_url,media_type,status").eq("user_id",userId).eq("status","published").order("created_at",{ascending:false}).limit(30)
+ ]);
+ if(worksResult.error){status.textContent="This creator’s videos could not be loaded. Please try again later.";return}
+ renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[]);
+ status.textContent=profileResult.error?"Creator details are limited, but published videos are shown below.":"";
+}
+\nfunction renderCreatorAchievements(){
   const grid=$("#achievement-grid"),progress=$("#achievement-progress");
   if(!grid||!progress)return;
   if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
@@ -152,6 +190,10 @@ $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add
 $("#search-input").addEventListener("input",e=>{const q=e.target.value.toLowerCase();const found=posts.filter(p=>(p.name+" "+p.caption).toLowerCase().includes(q));$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No matches yet. Try another search.</p>';go("discover")});
 $$(".chip").forEach(c=>c.addEventListener("click",()=>{$$(".chip").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");toast("Showing "+c.textContent+" picks")}));
 $("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
+$("#home-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
+$("#discover-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
+$("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
+
 $("#new-video").addEventListener("click",()=>{
  if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
  $("#video-dialog").showModal();
