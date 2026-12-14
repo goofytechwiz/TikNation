@@ -745,7 +745,8 @@ $("#report-form").addEventListener("submit",async event=>{
   group.classList.add("hidden");summary.textContent="Checking secure reviewer access…";
   try{
    const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
-   if(assurance.error||assurance.data?.currentLevel!=="aal2"){summary.textContent="Verification review requires two-step authentication.";loading=false;return}
+   const founderAccount=String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com";
+   if(assurance.error||assurance.data?.currentLevel!=="aal2"||(founderAccount&&window.TikNationFounderFreshMfaVerified!==true)){summary.textContent="Verification review requires a fresh founder authenticator check or reviewer two-step authentication.";loading=false;return}
    const result=await supabaseClient.rpc("tiknation_list_verification_applications");
    if(result.error){summary.textContent=result.error.message?.includes("Verification Academy")?"Complete the Verification Academy and 30-day probation before reviewing applications.":"No active Verification Reviewer assignment was found.";loading=false;return}
    allowed=true;group.classList.remove("hidden");
@@ -794,7 +795,7 @@ $("#report-form").addEventListener("submit",async event=>{
   if(!currentUser||String(currentUser.email||"").toLowerCase()!==founderEmail)return;
   try{
    const assurance=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
-   if(assurance.error||assurance.data?.currentLevel!=="aal2"){summary.textContent="Founder management requires two-step authentication.";return}
+   if(assurance.error||assurance.data?.currentLevel!=="aal2"||window.TikNationFounderFreshMfaVerified!==true){summary.textContent="Founder management requires a fresh authenticator check for this visit.";return}
    const [candidates,assignments]=await Promise.all([
     supabaseClient.rpc("tiknation_founder_list_verification_reviewer_candidates"),
     supabaseClient.rpc("tiknation_founder_list_verification_reviewer_assignments")
@@ -884,6 +885,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
 (function initFounderLockRoom(){
  const room=$("#founder-lock-room"),status=$("#lock-room-status"),results=$("#lock-account-results"),audit=$("#lock-audit-list"),verifiedCases=$("#lock-verified-recovery-list"),recoveryCases=$("#lock-recovery-cases-list");
  if(!room||!status)return;
+ window.TikNationFounderFreshMfaVerified=false;
  let founder=false,busy=false,founderMfaVerifiedThisVisit=false;
  const categories=[
   ["verified_identity","🔷 Verified Identity"],["celebrity","🌟 Celebrity"],["actor_actress","🎭 Actor / Actress"],["public_figure","⭐ Public Figure"],["featured_creator","🎨 Featured Creator"],["business","🏢 Business"],["official_organization","🏛️ Official Organization"],["community_partner","🤝 Community Partner"],["musician_artist","🎵 Musician / Artist"],["athlete","🏅 Athlete / Sports Figure"],["author_writer","📚 Author / Writer"],["journalist_media","📰 Journalist / Media"],["educator","🎓 Educator"],["nonprofit_charity","💚 Nonprofit / Charity"],["public_service","🏛️ Public Service"]
@@ -1065,6 +1067,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(verified.error){mfaMessage.textContent=verified.error.message||"That code could not be verified. Try the newest code.";return}
   mfaPanel.classList.add("hidden");
   founderMfaVerifiedThisVisit=true;
+  window.TikNationFounderFreshMfaVerified=true;
   const allowed=await checkFounder();
   if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
@@ -1078,7 +1081,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  initializeLockRoom();
  supabaseClient?.auth?.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
-  if(event==="SIGNED_IN"||event==="SIGNED_OUT")founderMfaVerifiedThisVisit=false;
+  if(event==="SIGNED_IN"||event==="SIGNED_OUT"){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;}
   checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
  });
 })();
