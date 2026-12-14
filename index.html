@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-creator-profiles-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-follows-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -447,6 +447,7 @@
     <div class="public-creator-shell">
       <div class="public-creator-top"><span class="eyebrow">TIKNATION CREATOR PROFILE</span><button type="button" class="close-button" id="public-creator-close" aria-label="Close creator profile">✕</button></div>
       <div class="public-creator-identity"><div class="avatar avatar-large" id="public-creator-avatar">T</div><div><h2 id="public-creator-name">Creator</h2><p id="public-creator-username">@creator</p></div></div>
+      <div class="public-creator-actions"><span class="public-creator-followers"><b id="public-creator-followers">—</b> followers</span><button type="button" class="public-creator-follow-button" id="public-creator-follow">＋ Follow</button></div>
       <p class="public-creator-bio" id="public-creator-bio"></p>
       <div class="public-creator-section-head"><div><span class="eyebrow">THE VIDEO GALLERY</span><h3>Videos by this creator</h3></div><span class="public-creator-count"><b id="public-creator-video-count">—</b> VIDEOS</span></div>
       <p class="public-creator-status" id="public-creator-status" role="status" aria-live="polite">Loading…</p>
@@ -491,7 +492,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-creator-profiles-v1"></script>
+  <script src="./app.js?v=20261214-follows-v1"></script>
 
 <script>
 (function(){
