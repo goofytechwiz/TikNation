@@ -1,5 +1,12 @@
-const CACHE = "tiknation-shell-v83";
-const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
+const CACHE = "tiknation-shell-v84";
+const CORE = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./app.js",
+  "./manifest.json",
+  "./tiknation-icon.svg"
+];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -31,12 +38,10 @@ self.addEventListener("fetch", event => {
     path.endsWith("/tiknation");
   const isAppScript = path.endsWith("/app.js") || path.endsWith("/holovision.js") ||
     path.endsWith("/supabase-config.js");
-
   const isStylesheet = path.endsWith("/styles.css");
 
-  // Always check the deployed stylesheet first so visual updates cannot be
-  // hidden behind an older cache entry. Keep a cached copy for offline use.
-  if (isStylesheet) {
+  // Prefer the newest deployed app shell, while keeping the last good copy offline.
+  if (isStylesheet || isHtml || isAppScript) {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then(response => {
@@ -46,22 +51,9 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("./styles.css")))
-    );
-    return;
-  }
-
-  if (isHtml || isAppScript) {
-    event.respondWith(
-      fetch(request, { cache: "no-store" })
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+        .catch(() => caches.match(request).then(cached =>
+          cached || caches.match(isStylesheet ? "./styles.css" : "./index.html")
+        ))
     );
     return;
   }
