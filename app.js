@@ -236,7 +236,76 @@ $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add
 $("#search-input").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();const found=posts.filter(p=>(p.name+" "+p.caption+" "+(p.category||"")).toLowerCase().includes(q));$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No matches yet. Try another search.</p>';go("discover")});
 $(".chip").forEach(c=>c.addEventListener("click",()=>{$(".chip").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");const key=c.textContent.trim().toLowerCase();const terms={trending:[], "art & design":["art","design","draw","doodle"],gaming:["game","gaming","pixel"],music:["music","song","acoustic"],comedy:["comedy","funny","joke"]}[key]||[];const found=key==="trending"?posts:posts.filter(p=>{const hay=(p.category+" "+p.name+" "+p.caption).toLowerCase();return terms.some(term=>hay.includes(term))});$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No posts in this category yet. Try another topic.</p>'; }));
 $("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
-async function handleFeedAction(event){const button=event.target.closest("[data-post-action]");if(!button)return;const card=button.closest("[data-post-id]");const postId=card?.dataset.postId;const action=button.dataset.postAction;if(action==="comment"){toast("Comments are not available yet. We're building this next.");return}if(action==="share"){const url=location.origin+location.pathname+(postId?"#post-"+encodeURIComponent(postId):"");const title="TikNation creation";try{if(navigator.share){await navigator.share({title,text:"Check out this creation on TikNation.",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Post link copied. Share it anywhere!");}else{toast("Sharing is not supported by this browser yet.");}}catch(error){if(error?.name!=="AbortError")toast("This post could not be shared right now.");}return}if(action==="like"){if(!postId){toast("Sign in and publish a post to save likes.");return}if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to like creations.");return}if(button.disabled)return;button.disabled=true;const existing=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();if(existing.error){button.disabled=false;toast("Your like could not be checked. Please try again.");return}const result=existing.data?await supabaseClient.from("post_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});button.disabled=false;if(result.error){toast(result.error.code==="23505"?"You already liked this post.":"Your like could not be saved.");return}const liked=!existing.data;const count=button.querySelector(".post-like-count");const value=Math.max(0,Number(count?.textContent||0)+(liked?1:-1));button.setAttribute("aria-pressed",String(liked));button.firstChild.textContent=liked?"♥ ":"♡ ";if(count)count.textContent=String(value);const local=posts.find(item=>String(item.id)===String(postId));if(local){local.liked=liked;local.likes=value}toast(liked?"Added to your likes.":"Like removed.");}}
+
+let activeCommentPostId=null;
+let activeMessageUserId=null;
+let activeMessageUserName="Creator";
+function openCommentDialog(postId){
+ if(!postId){toast("Comments are available on published posts.");return}
+ activeCommentPostId=postId;$("#comment-post-list").innerHTML='<p class="subcopy">Loading comments…</p>';$("#comment-dialog").showModal();loadPostComments(postId);
+}
+async function loadPostComments(postId){
+ const list=$("#comment-post-list");if(!supabaseClient){list.innerHTML='<p class="subcopy">Comments are temporarily unavailable.</p>';return}
+ const result=await supabaseClient.from("post_comments").select("id,created_at,user_id,username,comment").eq("post_id",postId).order("created_at",{ascending:true}).limit(60);
+ if(result.error){list.innerHTML='<p class="subcopy">Comments could not load. Please try again.</p>';return}
+ const rows=result.data||[];
+ list.innerHTML=rows.length?rows.map(row=>'<article class="comment-row"><div class="comment-avatar">'+escaped((row.username||"T").slice(0,1).toUpperCase())+'</div><div class="comment-copy"><strong>'+escaped(row.username||"TikNation member")+'</strong><p>'+escaped(row.comment||"")+'</p><small>'+escaped(new Date(row.created_at).toLocaleString())+'</small></div>'+(currentUser&&row.user_id===currentUser.id?'<button type="button" class="comment-delete" data-delete-comment="'+escaped(row.id)+'">Delete</button>':"")+'</article>').join(""):'<p class="subcopy">No comments yet. Start the conversation!</p>';
+}
+$("#comment-form").addEventListener("submit",async event=>{
+ event.preventDefault();const field=$("#comment-input"),button=$("#comment-submit"),body=field.value.trim();
+ if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in to comment.");return}
+ if(!activeCommentPostId||!body)return;button.disabled=true;
+ const result=await supabaseClient.from("post_comments").insert({post_id:activeCommentPostId,user_id:currentUser.id,username:currentProfile.username||"TikNation member",comment:body});
+ button.disabled=false;
+ if(result.error){toast("Your comment could not be posted. Creator settings or safety filters may restrict it.");return}
+ field.value="";await loadPostComments(activeCommentPostId);toast("Comment posted!");
+});
+$("#comment-post-list").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-delete-comment]");if(!button||!currentUser)return;button.disabled=true;
+ const result=await supabaseClient.from("post_comments").delete().eq("id",button.dataset.deleteComment).eq("user_id",currentUser.id);
+ if(result.error){button.disabled=false;toast("Your comment could not be deleted.");return}
+ await loadPostComments(activeCommentPostId);toast("Comment deleted.");
+});
+$("#comment-close").addEventListener("click",()=>$("#comment-dialog").close());
+function openMessageThread(userId,userName){
+ if(!userId||!currentUser){openAuthDialog();toast("Sign in to message creators.");return}
+ if(userId===currentUser.id){toast("This is your own profile.");return}
+ activeMessageUserId=userId;activeMessageUserName=userName||"Creator";$("#message-thread-title").textContent=activeMessageUserName;$("#message-thread-status").textContent="Loading conversation…";$("#message-thread-list").innerHTML="";$("#message-thread-dialog").showModal();loadMessageThread();
+}
+async function loadMessageThread(){
+ if(!activeMessageUserId||!currentUser)return;
+ const result=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+activeMessageUserId+"),and(sender_id.eq."+activeMessageUserId+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(100);
+ const list=$("#message-thread-list");if(result.error){$("#message-thread-status").textContent="Messages could not load. Please try again.";return}
+ const rows=result.data||[];
+ list.innerHTML=rows.length?rows.map(row=>'<article class="message-bubble '+(row.sender_id===currentUser.id?"mine":"theirs")+'"><p>'+escaped(row.body)+'</p><small>'+escaped(new Date(row.created_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</small></article>').join(""):'<p class="subcopy">This is the beginning of your conversation. Say hello!</p>';
+ $("#message-thread-status").textContent="Private conversation with "+activeMessageUserName;list.scrollTop=list.scrollHeight;
+ const unread=rows.filter(row=>row.recipient_id===currentUser.id&&!row.read_at).map(row=>row.id);
+ if(unread.length)await supabaseClient.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread).eq("recipient_id",currentUser.id);
+}
+$("#message-form").addEventListener("submit",async event=>{
+ event.preventDefault();const field=$("#message-input"),button=$("#message-send"),body=field.value.trim();
+ if(!currentUser||!activeMessageUserId||!body)return;button.disabled=true;
+ const result=await supabaseClient.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeMessageUserId,body});
+ button.disabled=false;if(result.error){toast("This creator may not accept messages, or messaging is restricted by their settings.");return}
+ field.value="";await loadMessageThread();toast("Message sent.");
+});
+$("#message-thread-close").addEventListener("click",()=>$("#message-thread-dialog").close());
+async function loadInbox(){
+ const list=$("#inbox-list");if(!currentUser){list.innerHTML='<p class="subcopy">Sign in to see your conversations.</p>';return}
+ list.innerHTML='<p class="subcopy">Loading conversations…</p>';
+ const result=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(result.error){list.innerHTML='<p class="subcopy">Your inbox could not load. Please try again.</p>';return}
+ const latest=new Map();(result.data||[]).forEach(row=>{const other=row.sender_id===currentUser.id?row.recipient_id:row.sender_id;if(!latest.has(other))latest.set(other,row)});
+ const ids=[...latest.keys()];if(!ids.length){list.innerHTML='<p class="subcopy">No conversations yet. Visit a creator profile and choose Message to say hello.</p>';return}
+ const profiles=await supabaseClient.from("profiles").select("id,username,display_name").in("id",ids);const byId=new Map((profiles.data||[]).map(p=>[p.id,p]));
+ list.innerHTML=ids.map(id=>{const row=latest.get(id),profile=byId.get(id)||{},name=profile.display_name||profile.username||"TikNation creator",unread=row.recipient_id===currentUser.id&&!row.read_at;return '<button type="button" class="inbox-row" data-open-thread="'+escaped(id)+'" data-thread-name="'+escaped(name)+'"><span class="comment-avatar">'+escaped(name.slice(0,1).toUpperCase())+'</span><span class="inbox-row-copy"><strong>'+escaped(name)+'</strong><small>'+escaped(row.body)+'</small></span><time>'+escaped(new Date(row.created_at).toLocaleDateString())+'</time>'+(unread?'<i aria-label="Unread"></i>':"")+'</button>'}).join("");
+}
+$("#inbox-list").addEventListener("click",event=>{const row=event.target.closest("[data-open-thread]");if(!row)return;$("#inbox-dialog").close();openMessageThread(row.dataset.openThread,row.dataset.threadName)});
+$("#messages-open").addEventListener("click",()=>{if(!currentUser){openAuthDialog();toast("Sign in to open your messages.");return}$("#inbox-dialog").showModal();loadInbox()});
+$("#inbox-close").addEventListener("click",()=>$("#inbox-dialog").close());
+$("#public-creator-message").addEventListener("click",()=>{if(currentPublicCreatorId)openMessageThread(currentPublicCreatorId,$("#public-creator-name").textContent)});
+
+async function handleFeedAction(event){const button=event.target.closest("[data-post-action]");if(!button)return;const card=button.closest("[data-post-id]");const postId=card?.dataset.postId;const action=button.dataset.postAction;if(action==="comment"){openCommentDialog(postId);return}if(action==="share"){const url=location.origin+location.pathname+(postId?"#post-"+encodeURIComponent(postId):"");const title="TikNation creation";try{if(navigator.share){await navigator.share({title,text:"Check out this creation on TikNation.",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Post link copied. Share it anywhere!");}else{toast("Sharing is not supported by this browser yet.");}}catch(error){if(error?.name!=="AbortError")toast("This post could not be shared right now.");}return}if(action==="like"){if(!postId){toast("Sign in and publish a post to save likes.");return}if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to like creations.");return}if(button.disabled)return;button.disabled=true;const existing=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();if(existing.error){button.disabled=false;toast("Your like could not be checked. Please try again.");return}const result=existing.data?await supabaseClient.from("post_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});button.disabled=false;if(result.error){toast(result.error.code==="23505"?"You already liked this post.":"Your like could not be saved.");return}const liked=!existing.data;const count=button.querySelector(".post-like-count");const value=Math.max(0,Number(count?.textContent||0)+(liked?1:-1));button.setAttribute("aria-pressed",String(liked));button.firstChild.textContent=liked?"♥ ":"♡ ";if(count)count.textContent=String(value);const local=posts.find(item=>String(item.id)===String(postId));if(local){local.liked=liked;local.likes=value}toast(liked?"Added to your likes.":"Like removed.");}}
 $("#home-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#discover-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
