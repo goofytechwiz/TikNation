@@ -494,6 +494,10 @@
       <label class="video-file-picker" for="video-file"><span>▶</span><strong>Choose a video</strong><small>MP4, MOV, or WebM · Up to 50 MB</small></label>
       <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" required>
       <p id="video-file-name" class="video-file-name">No video selected</p>
+      <div class="video-preview-stage" id="video-preview-stage" aria-live="polite">
+        <video id="video-preview-player" controls playsinline preload="metadata" hidden></video>
+        <div class="video-preview-empty" id="video-preview-empty"><span>✧</span><strong>Your video preview will appear here</strong><small>Choose a clip to check it before sharing.</small></div>
+      </div>
       <label class="video-caption-label" for="video-caption">Give your video a caption <span>(optional)</span></label>
       <textarea id="video-caption" maxlength="500" placeholder="What's the story behind this creation?…" aria-describedby="video-caption-count"></textarea>
       <div class="composer-footer video-caption-footer"><span>A few words help people discover your work.</span><span id="video-caption-count" aria-live="polite">0 / 500</span></div>
