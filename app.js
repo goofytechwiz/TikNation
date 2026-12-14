@@ -240,6 +240,80 @@ $("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
 let activeCommentPostId=null;
 let activeMessageUserId=null;
 let activeMessageUserName="Creator";
+let notificationRows=[];
+let notificationLoadBusy=false;
+async function createInteractionNotification(recipientId,type,message){
+ if(!currentUser||!recipientId||recipientId===currentUser.id||!supabaseClient)return;
+ const allowed={follow:"follows",like:"likes",comment:"comments"};
+ if(!allowed[type]||notificationPreferences[allowed[type]]===false)return;
+ const result=await supabaseClient.from("notifications").insert({recipient_id:recipientId,actor_id:currentUser.id,type,message:message.slice(0,300)});
+ if(result.error)console.warn("TikNation activity notification was not saved:",result.error.message);
+}
+function notificationIcon(type){return ({follow:"♡",like:"♥",comment:"◌",message:"✉",appeal:"✦"})[type]||"✧"}
+function renderNotificationBadge(count){
+ const badge=$("#notification-count");if(!badge)return;
+ const n=Math.max(0,Number(count)||0);badge.textContent=n>99?"99+":String(n);badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" unread notifications");
+}
+async function loadNotifications(){
+ const list=$("#notifications-list"),label=$("#notification-unread-label");
+ if(!currentUser||!supabaseClient){list.innerHTML='<p class="subcopy">Sign in to see your notifications.</p>';renderNotificationBadge(0);return}
+ if(notificationLoadBusy)return;notificationLoadBusy=true;
+ list.innerHTML='<p class="subcopy">Gathering your latest activity…</p>';
+ const uid=currentUser.id;
+ const [noticeResult,messageResult]=await Promise.all([
+  supabaseClient.from("notifications").select("id,recipient_id,actor_id,type,message,created_at,read_at").eq("recipient_id",uid).order("created_at",{ascending:false}).limit(60),
+  supabaseClient.from("direct_messages").select("id,sender_id,body,created_at,read_at").eq("recipient_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(60)
+ ]);
+ notificationLoadBusy=false;
+ if(currentUser?.id!==uid)return;
+ if(noticeResult.error){list.innerHTML='<p class="subcopy">Notifications could not load. Please refresh and try again.</p>';renderNotificationBadge(0);return}
+ const messagesBySender=new Map();(messageResult.data||[]).forEach(row=>{if(!messagesBySender.has(row.sender_id))messagesBySender.set(row.sender_id,row)});
+ const messageRows=[...messagesBySender.values()].map(row=>({id:"message:"+row.sender_id,actor_id:row.sender_id,type:"message",message:row.body||"Sent you a message.",created_at:row.created_at,read_at:null,message_sender_id:row.sender_id}));
+ notificationRows=[...(noticeResult.data||[]),...messageRows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ const unread=notificationRows.filter(row=>!row.read_at).length;renderNotificationBadge(unread);
+ if(label)label.textContent=unread?unread+" unread update"+(unread===1?"":"s"):"You're all caught up.";
+ if(!notificationRows.length){list.innerHTML='<div class="notifications-empty"><span>✧</span><strong>All quiet in your corner.</strong><p>When someone follows, likes, comments, or messages you, you’ll find it here.</p></div>';return}
+ const actorIds=[...new Set(notificationRows.map(row=>row.actor_id).filter(Boolean))];
+ const profileResult=actorIds.length?await supabaseClient.from("profiles").select("id,username,display_name").in("id",actorIds):{data:[],error:null};
+ const byId=new Map((profileResult.data||[]).map(row=>[row.id,row]));
+ list.innerHTML=notificationRows.map(row=>{
+  const profile=byId.get(row.actor_id)||{},name=profile.display_name||profile.username||"A TikNation creator";
+  const kind=row.type==="follow"?"started following you":row.type==="like"?"liked your creation":row.type==="comment"?"commented on your creation":row.type==="message"?"sent you a message":row.message||"shared an update";
+  const copy=row.type==="message"?row.message:kind;
+  return '<button type="button" class="notification-row '+(row.read_at?"is-read":"is-unread")+'" data-notification-id="'+escaped(row.id)+'" data-notification-type="'+escaped(row.type)+'" data-notification-actor="'+escaped(row.actor_id||"")+'" data-notification-name="'+escaped(name)+'"><span class="notification-icon notification-'+escaped(row.type)+'">'+notificationIcon(row.type)+'</span><span class="notification-copy"><strong>'+escaped(name)+'</strong><span>'+escaped(copy)+'</span><small>'+escaped(new Date(row.created_at).toLocaleString())+'</small></span>'+(row.read_at?"":'<i class="notification-unread-dot" aria-label="Unread"></i>')+'</button>';
+ }).join("");
+}
+async function markAllNotificationsRead(){
+ if(!currentUser||!supabaseClient)return;
+ const button=$("#notifications-mark-all");button.disabled=true;
+ const now=new Date().toISOString();
+ const [noticeResult,messageResult]=await Promise.all([
+  supabaseClient.from("notifications").update({read_at:now}).eq("recipient_id",currentUser.id).is("read_at",null),
+  supabaseClient.from("direct_messages").update({read_at:now}).eq("recipient_id",currentUser.id).is("read_at",null)
+ ]);
+ button.disabled=false;
+ if(noticeResult.error||messageResult.error){toast("Some notifications could not be marked read. Please try again.");return}
+ await loadNotifications();toast("You're all caught up!");
+}
+$("#notifications-open").addEventListener("click",()=>{if(!currentUser){openAuthDialog();toast("Sign in to see your notifications.");return}$("#notifications-dialog").showModal();loadNotifications()});
+$("#notifications-close").addEventListener("click",()=>$("#notifications-dialog").close());
+$("#notifications-mark-all").addEventListener("click",markAllNotificationsRead);
+$("#notifications-list").addEventListener("click",async event=>{
+ const row=event.target.closest("[data-notification-id]");if(!row||!currentUser)return;
+ const type=row.dataset.notificationType,actor=row.dataset.notificationActor,name=row.dataset.notificationName;
+ if(type==="message"){
+  await supabaseClient.from("direct_messages").update({read_at:new Date().toISOString()}).eq("recipient_id",currentUser.id).eq("sender_id",actor).is("read_at",null);
+  $("#notifications-dialog").close();openMessageThread(actor,name);loadNotifications();return;
+ }
+ const id=row.dataset.notificationId;
+ const result=await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",currentUser.id);
+ if(result.error){toast("This notification could not be updated.");return}
+ const item=notificationRows.find(x=>x.id===id);if(item)item.read_at=new Date().toISOString();
+ row.classList.remove("is-unread");row.classList.add("is-read");row.querySelector(".notification-unread-dot")?.remove();
+ renderNotificationBadge(notificationRows.filter(x=>!x.read_at).length);
+ const label=$("#notification-unread-label");if(label)label.textContent=notificationRows.some(x=>!x.read_at)?notificationRows.filter(x=>!x.read_at).length+" unread updates":"You're all caught up.";
+ if(actor){$("#notifications-dialog").close();openPublicCreatorProfile(actor,name)}
+});
 function openCommentDialog(postId){
  if(!postId){toast("Comments are available on published posts.");return}
  activeCommentPostId=postId;$("#comment-post-list").innerHTML='<p class="subcopy">Loading comments…</p>';$("#comment-dialog").showModal();loadPostComments(postId);
@@ -305,7 +379,7 @@ $("#messages-open").addEventListener("click",()=>{if(!currentUser){openAuthDialo
 $("#inbox-close").addEventListener("click",()=>$("#inbox-dialog").close());
 $("#public-creator-message").addEventListener("click",()=>{if(currentPublicCreatorId)openMessageThread(currentPublicCreatorId,$("#public-creator-name").textContent)});
 
-async function handleFeedAction(event){const button=event.target.closest("[data-post-action]");if(!button)return;const card=button.closest("[data-post-id]");const postId=card?.dataset.postId;const action=button.dataset.postAction;if(action==="comment"){openCommentDialog(postId);return}if(action==="share"){const url=location.origin+location.pathname+(postId?"#post-"+encodeURIComponent(postId):"");const title="TikNation creation";try{if(navigator.share){await navigator.share({title,text:"Check out this creation on TikNation.",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Post link copied. Share it anywhere!");}else{toast("Sharing is not supported by this browser yet.");}}catch(error){if(error?.name!=="AbortError")toast("This post could not be shared right now.");}return}if(action==="like"){if(!postId){toast("Sign in and publish a post to save likes.");return}if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to like creations.");return}if(button.disabled)return;button.disabled=true;const existing=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();if(existing.error){button.disabled=false;toast("Your like could not be checked. Please try again.");return}const result=existing.data?await supabaseClient.from("post_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});button.disabled=false;if(result.error){toast(result.error.code==="23505"?"You already liked this post.":"Your like could not be saved.");return}const liked=!existing.data;const count=button.querySelector(".post-like-count");const value=Math.max(0,Number(count?.textContent||0)+(liked?1:-1));button.setAttribute("aria-pressed",String(liked));button.firstChild.textContent=liked?"♥ ":"♡ ";if(count)count.textContent=String(value);const local=posts.find(item=>String(item.id)===String(postId));if(local){local.liked=liked;local.likes=value}toast(liked?"Added to your likes.":"Like removed.");}}
+async function handleFeedAction(event){const button=event.target.closest("[data-post-action]");if(!button)return;const card=button.closest("[data-post-id]");const postId=card?.dataset.postId;const action=button.dataset.postAction;if(action==="comment"){openCommentDialog(postId);return}if(action==="share"){const url=location.origin+location.pathname+(postId?"#post-"+encodeURIComponent(postId):"");const title="TikNation creation";try{if(navigator.share){await navigator.share({title,text:"Check out this creation on TikNation.",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Post link copied. Share it anywhere!");}else{toast("Sharing is not supported by this browser yet.");}}catch(error){if(error?.name!=="AbortError")toast("This post could not be shared right now.");}return}if(action==="like"){if(!postId){toast("Sign in and publish a post to save likes.");return}if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to like creations.");return}if(button.disabled)return;button.disabled=true;const existing=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();if(existing.error){button.disabled=false;toast("Your like could not be checked. Please try again.");return}const result=existing.data?await supabaseClient.from("post_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});button.disabled=false;if(result.error){toast(result.error.code==="23505"?"You already liked this post.":"Your like could not be saved.");return}const liked=!existing.data;const localPost=posts.find(item=>String(item.id)===String(postId));if(liked&&localPost?.user_id)createInteractionNotification(localPost.user_id,"like",(currentProfile?.display_name||currentProfile?.username||"Someone")+" liked your creation.");const count=button.querySelector(".post-like-count");const value=Math.max(0,Number(count?.textContent||0)+(liked?1:-1));button.setAttribute("aria-pressed",String(liked));button.firstChild.textContent=liked?"♥ ":"♡ ";if(count)count.textContent=String(value);const local=posts.find(item=>String(item.id)===String(postId));if(local){local.liked=liked;local.likes=value}toast(liked?"Added to your likes.":"Like removed.");}}
 $("#home-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#discover-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
