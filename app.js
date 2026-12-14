@@ -1034,7 +1034,8 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
     const removed=await supabaseClient.auth.mfa.unenroll({factorId:pending.id});
     if(removed.error){accessStatus.textContent=removed.error.message||"The unfinished authenticator setup could not be cleared. Please try again.";return}
    }
-   const enrolled=await supabaseClient.auth.mfa.enroll({factorType:"totp",friendlyName:"TikNation Founder Authenticator"});
+   const setupLabel="TikNation Founder Authenticator · Setup "+Date.now();
+   const enrolled=await supabaseClient.auth.mfa.enroll({factorType:"totp",friendlyName:setupLabel});
    if(enrolled.error){accessStatus.textContent=enrolled.error.message||"Authenticator setup could not start.";return}
    founderFactorId=enrolled.data.id;
    $("#founder-mfa-qr").src=enrolled.data.totp.qr_code;
