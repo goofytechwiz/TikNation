@@ -1305,7 +1305,14 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 #auth-takeover-recovery{font-size:11px}
 
 
-/* Public account recovery entry point in the global header. */
-.account-help-link{border:1px solid rgba(90,116,150,.28);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.82);color:#405779;font-size:10px;font-weight:850;white-space:nowrap}
-.account-help-link:focus-visible{outline:3px solid #7e9be9;outline-offset:3px}
-@media(max-width:380px){.top-actions{gap:6px}.account-help-link{padding:9px 8px;font-size:9px}}
+
+/* Account recovery is presented as a clear home-screen safety card. */
+.home-recovery-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;margin:22px 0 26px;padding:20px 22px;border:1px solid rgba(99,126,170,.2);border-radius:22px;background:linear-gradient(115deg,rgba(232,242,255,.94),rgba(250,244,255,.96) 55%,rgba(255,247,235,.96));box-shadow:0 12px 32px rgba(46,71,111,.07)}
+.home-recovery-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#fff;font-size:24px;box-shadow:0 5px 16px rgba(49,75,118,.08)}
+.home-recovery-copy .eyebrow{margin:0 0 5px;color:#637ba0;font-size:9px;font-weight:900;letter-spacing:.14em}
+.home-recovery-copy h2{margin:0 0 5px;color:#1d2b43;font-size:clamp(16px,2vw,20px);letter-spacing:-.025em}
+.home-recovery-copy p:not(.eyebrow){margin:0;color:#65738a;font-size:12px;line-height:1.55;max-width:560px}
+.home-recovery-button{border:0;border-radius:13px;padding:13px 17px;background:#253c60;color:#fff;font-size:11px;font-weight:850;white-space:nowrap;box-shadow:0 6px 15px rgba(37,60,96,.16)}
+.home-recovery-button span{margin-left:7px}
+.home-recovery-button:focus-visible{outline:3px solid #7e9be9;outline-offset:3px}
+@media(max-width:560px){.home-recovery-card{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px;border-radius:18px}.home-recovery-button{grid-column:1/-1;width:100%;padding:14px}.home-recovery-copy p:not(.eyebrow){font-size:11px}}
