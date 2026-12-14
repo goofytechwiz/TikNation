@@ -1775,3 +1775,15 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .video-file-name.has-file{padding:9px 11px;border-radius:10px;background:#e9faf4;color:#4b9188}
 @media(max-width:600px){.create-studio-banner{grid-template-columns:minmax(0,1fr) 115px;min-height:205px;border-radius:21px}.create-studio-copy{padding:19px 15px}.create-studio-copy h2{font-size:25px}.create-studio-copy>p{font-size:10px}.create-studio-art{min-height:190px}.studio-orbit{width:125px;height:125px}.studio-crystal{width:70px;height:84px;border-radius:22px;font-size:37px}.create-studio-promise{gap:5px;font-size:6px}.create-guidance-grid{grid-template-columns:1fr;gap:8px}.create-guidance-grid article{min-height:0;padding:12px 14px}.create-guidance-grid article p{font-size:10px}.create-option{padding:13px;gap:11px}.create-option .option-icon{width:45px;height:45px;flex:0 0 45px}.create-option em{font-size:6px}.create-composer-dialog .dialog-bottom{align-items:stretch;flex-direction:column}.create-composer-dialog .dialog-bottom .primary-button{width:100%}.create-composer-dialog .dialog-bottom>span{display:none}}
 @media(prefers-reduced-motion:reduce){.create-option{transition:none}.create-option:hover{transform:none}}
+
+
+/* Video upload preview — inspect the clip before it goes live. */
+.video-preview-stage{display:grid;place-items:center;min-height:150px;overflow:hidden;border:1px dashed #cfe3e9;border-radius:16px;background:linear-gradient(145deg,#f2fffa,#f1f5ff 62%,#fff5fa)}
+.video-preview-stage video{display:block;width:100%;max-height:310px;aspect-ratio:16/9;object-fit:contain;background:#17243a}
+.video-preview-stage video[hidden],.video-preview-empty[hidden]{display:none}
+.video-preview-empty{display:grid;justify-items:center;gap:6px;padding:23px 12px;text-align:center}
+.video-preview-empty>span{color:#78b9b0;font-size:25px}
+.video-preview-empty strong{color:#526d84;font:750 12px 'Space Grotesk',sans-serif}
+.video-preview-empty small{color:#8b9bac;font-size:10px}
+.video-upload-message{min-height:16px}
+@media(max-width:520px){.video-preview-stage{min-height:130px}.video-preview-stage video{max-height:230px}}
