@@ -933,16 +933,47 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   audit.innerHTML=data.map(a=>"<article class='lock-audit-row'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(a.reason||"")+"</p><small>"+(a.target_user_id?"Account ID: "+esc(a.target_user_id):"Recovery case")+"</small></article>").join("");
  }
  async function loadSecurityAudit(){
-  if(!await checkFounder())return;
-  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_security_activity");
-  if(error){securityAudit.innerHTML="<p class='blocked-empty'>Security activity could not be loaded. Complete a fresh authenticator check and retry.</p>";return}
-  if(!data?.length){securityAudit.innerHTML="<p class='lock-empty'>No security events have been recorded yet.</p>";return}
-  securityAudit.innerHTML=data.map(a=>{
-   const outcome=String(a.outcome||"").replaceAll("_"," ");
-   const kind=String(a.event_type||"").replaceAll("_"," ");
-   const alert=["suspicious_activity","security_gate_rejected"].includes(a.event_type)?" lock-audit-alert":"";
-   return "<article class='lock-audit-row"+alert+"'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(kind)+" · "+esc(outcome)+"</p><small>"+esc(a.detail||"")+"</small></article>";
-  }).join("");
+  securityAudit.innerHTML="<p class='blocked-empty'>Checking founder authorization…</p>";
+  try{
+   const allowed=await Promise.race([
+    checkFounder(),
+    new Promise(resolve=>setTimeout(()=>resolve("timeout"),12000))
+   ]);
+   if(allowed==="timeout"){
+    securityAudit.innerHTML="<p class='blocked-empty'>Founder verification is taking too long. Please unlock Founder Lock Room again, then retry.</p>";
+    return;
+   }
+   if(!allowed){
+    securityAudit.innerHTML="<p class='blocked-empty'>Security activity is locked. Complete a fresh authenticator check, then refresh this panel.</p>";
+    return;
+   }
+   securityAudit.innerHTML="<p class='blocked-empty'>Loading security activity…</p>";
+   const result=await Promise.race([
+    supabaseClient.rpc("tiknation_founder_list_security_activity"),
+    new Promise(resolve=>setTimeout(()=>resolve({timeout:true}),15000))
+   ]);
+   if(result?.timeout){
+    securityAudit.innerHTML="<p class='blocked-empty'>The security activity request timed out. Check your connection and retry.</p>";
+    return;
+   }
+   const {data,error}=result;
+   if(error){
+    securityAudit.innerHTML="<p class='blocked-empty'>Security activity could not be loaded: "+esc(error.message||"Request failed")+"</p>";
+    return;
+   }
+   if(!data?.length){
+    securityAudit.innerHTML="<p class='lock-empty'>No security events have been recorded yet.</p>";
+    return;
+   }
+   securityAudit.innerHTML=data.map(a=>{
+    const outcome=String(a.outcome||"").replaceAll("_"," ");
+    const kind=String(a.event_type||"").replaceAll("_"," ");
+    const alert=["suspicious_activity","security_gate_rejected"].includes(a.event_type)?" lock-audit-alert":"";
+    return "<article class='lock-audit-row"+alert+"'><div><b>"+esc(a.action||"Security event")+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(kind)+" · "+esc(outcome)+"</p><small>"+esc(a.detail||"")+"</small></article>";
+   }).join("");
+  }catch(error){
+   securityAudit.innerHTML="<p class='blocked-empty'>Security activity failed to load: "+esc(error?.message||"Unexpected error")+"</p>";
+  }
  }
  async function searchAccounts(query){
   if(!await checkFounder())return;
