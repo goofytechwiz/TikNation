@@ -457,14 +457,15 @@
   <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
   <dialog id="public-creator-dialog" class="public-creator-dialog" aria-labelledby="public-creator-name">
     <div class="public-creator-shell">
-      <div class="public-creator-top"><span class="eyebrow">TIKNATION CREATOR PROFILE</span><button type="button" class="close-button" id="public-creator-close" aria-label="Close creator profile">✕</button></div>
-      <div class="public-creator-identity"><div class="avatar avatar-large" id="public-creator-avatar">T</div><div><h2 id="public-creator-name">Creator</h2><p id="public-creator-username">@creator</p></div></div>
+      <div class="public-creator-banner"><span>✦ TIKNATION CREATOR SPACE</span><i></i></div>
+      <div class="public-creator-top"><span class="eyebrow">A CREATOR IN THE NATION</span><button type="button" class="close-button" id="public-creator-close" aria-label="Close creator profile">✕</button></div>
+      <div class="public-creator-identity"><div class="avatar avatar-large" id="public-creator-avatar">T</div><div class="public-creator-title"><h2 id="public-creator-name">Creator</h2><p id="public-creator-username">@creator</p><div id="public-creator-badges" class="public-creator-badges" aria-label="Creator verification badges"></div></div></div>
       <div class="public-creator-actions"><span class="public-creator-followers"><b id="public-creator-followers">—</b> followers</span><div class="public-creator-action-buttons"><button type="button" class="public-creator-follow-button" id="public-creator-follow">＋ Follow</button><button type="button" class="public-creator-message-button" id="public-creator-message">✉ Message</button></div></div>
       <p class="public-creator-bio" id="public-creator-bio"></p>
-      <div class="public-creator-section-head"><div><span class="eyebrow">THE VIDEO GALLERY</span><h3>Videos by this creator</h3></div><span class="public-creator-count"><b id="public-creator-video-count">—</b> VIDEOS</span></div>
+      <div class="public-creator-section-head"><div><span class="eyebrow">THE CREATOR PORTFOLIO</span><h3>Made by this creator</h3></div><span class="public-creator-count"><b id="public-creator-video-count">—</b> CREATIONS</span></div>
       <p class="public-creator-status" id="public-creator-status" role="status" aria-live="polite">Loading…</p>
       <div class="public-creator-grid hidden" id="public-creator-grid"></div>
-      <div class="public-creator-empty hidden" id="public-creator-empty"><span>▶</span><strong>No videos published yet.</strong><p>When this creator shares a video, it will appear here.</p></div>
+      <div class="public-creator-empty hidden" id="public-creator-empty"><span>✦</span><strong>No creations published yet.</strong><p>When this creator shares something, it will appear here.</p></div>
     </div>
   </dialog>
   <dialog id="video-dialog" class="video-upload-dialog">
