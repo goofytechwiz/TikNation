@@ -1325,3 +1325,20 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .takeover-restore-panel .lock-confirm-label{display:flex;align-items:flex-start;gap:9px}
 .takeover-restore-panel .lock-confirm-label input{margin-top:3px;flex:0 0 auto}
 .takeover-restore-panel textarea{width:100%;min-height:90px}
+
+/* TikNation creator video publishing */
+.post-media{display:block;width:100%;max-height:520px;object-fit:contain;background:#101827;border-radius:16px 16px 0 0}
+.video-upload-dialog{width:min(520px,calc(100vw - 28px));max-width:520px;padding:22px;border:1px solid #dfe6f1;border-radius:22px;background:#fff;box-shadow:0 24px 80px rgba(20,35,60,.25)}
+.video-upload-dialog::backdrop{background:rgba(17,28,47,.58);backdrop-filter:blur(5px)}
+.video-upload-dialog form{display:grid;gap:12px}
+.video-upload-dialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.video-upload-dialog h2{margin:0;color:#20334f;font-size:23px}
+.video-file-picker{display:grid;justify-items:center;gap:7px;padding:28px 16px;border:2px dashed #cbd8eb;border-radius:17px;background:linear-gradient(135deg,#f3f8ff,#fff8f4);color:#304866;text-align:center;cursor:pointer}
+.video-file-picker span{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:#e5efff;color:#4778bd;font-size:22px}
+.video-file-picker small,.video-file-name{color:#718096;font-size:12px}
+#video-file{width:100%;font-size:13px}
+.video-caption-label{font-size:12px;font-weight:800;color:#405571}
+#video-caption{width:100%;min-height:88px;padding:12px;border:1px solid #dce4ef;border-radius:12px;resize:vertical;font:inherit}
+.video-upload-message{min-height:18px;margin:0;color:#526b8b;font-size:12px;line-height:1.5}
+.video-upload-dialog .dialog-bottom{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:520px){.video-upload-dialog{padding:17px}.video-upload-dialog h2{font-size:20px}.post-media{max-height:380px}}
