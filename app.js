@@ -508,7 +508,10 @@ async function refreshSession() {
   if (!supabaseClient) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
   const result = await supabaseClient.auth.getSession();
   if (result.error) { console.warn(result.error.message); return; }
-  currentUser = result.data.session?.user || null;
+  // A startup getSession() can finish after a fresh sign-in event. Never let
+  // that older, empty result overwrite the authenticated user from the live event.
+  const sessionUser = result.data.session?.user || null;
+  if (sessionUser) currentUser = sessionUser;
   if (currentUser) {
     try { await loadOrCreateProfile(currentUser); }
     catch (error) { console.error(error); toast("Signed in, but your profile could not load."); }
