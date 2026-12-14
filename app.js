@@ -640,7 +640,47 @@ let tikNationInstallPrompt = null;
   if (!navigator.onLine) update();
 })();
 
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+/* Offer controlled app-shell updates; never reload while someone is using TikNation. */
+(function initTikNationUpdates(){
+  if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
+  const banner = document.querySelector("#app-update-status");
+  const updateButton = document.querySelector("#app-update-button");
+  let refreshing = false;
+  let waitingWorker = null;
+  const showUpdate = worker => {
+    if (!banner || !updateButton || !worker) return;
+    waitingWorker = worker;
+    banner.classList.remove("hidden");
+  };
+  if (updateButton) updateButton.addEventListener("click", () => {
+    if (!waitingWorker) return;
+    updateButton.disabled = true;
+    updateButton.textContent = "Updating…";
+    waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js");
+      if (registration.waiting && navigator.serviceWorker.controller) showUpdate(registration.waiting);
+      registration.addEventListener("updatefound", () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) {
+            showUpdate(registration.waiting || installing);
+          }
+        });
+      });
+    } catch (error) {
+      console.warn("[TikNation] App update checks are temporarily unavailable.", error);
+    }
+  });
+})();
 
 /* TikNation account and database connection */
 let supabaseClient = null;
