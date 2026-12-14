@@ -647,5 +647,17 @@
 })();
 </script>
 
+  <dialog id="comment-dialog" class="comment-dialog" aria-labelledby="comment-dialog-title">
+    <div class="comment-dialog-header">
+      <div><span class="eyebrow">THE COMMUNITY</span><h2 id="comment-dialog-title">Comments</h2><p>Join the conversation.</p></div>
+      <button type="button" class="dialog-close" id="comment-close" aria-label="Close comments">×</button>
+    </div>
+    <div id="comment-post-list" class="comment-post-list" aria-live="polite"><p class="subcopy">Comments will appear here.</p></div>
+    <form id="comment-form" class="comment-form">
+      <label for="comment-input">Add a comment</label>
+      <textarea id="comment-input" maxlength="1000" rows="3" placeholder="Write something kind…" required></textarea>
+      <div class="comment-form-footer"><small>Up to 1,000 characters.</small><button type="submit" class="primary-button" id="comment-submit">Post comment</button></div>
+    </form>
+  </dialog>
 </body>
 </html>
