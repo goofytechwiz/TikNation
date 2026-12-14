@@ -626,7 +626,7 @@ async function loadOrCreateProfile(user, preferredUsername) {
   currentProfile = created.data; updateAccountUI(); return created.data;
 }
 function mapRemotePost(p) {
-  return { id:p.id, user_id:p.user_id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", media_url:p.media_url||"", media_type:p.media_type||"", emoji:"✨", art:"art-b", likes:0, category:p.content_category||p.creative_realm||"general", liked:false, remote:true };
+  return { id:p.id, user_id:p.user_id, created_at:p.created_at||null, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", media_url:p.media_url||"", media_type:p.media_type||"", emoji:"✨", art:"art-b", likes:0, category:p.content_category||p.creative_realm||"general", liked:false, remote:true };
 }
 let homeFeedMode="for-you";
 async function setHomeFeedMode(mode){
