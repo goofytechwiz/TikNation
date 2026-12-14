@@ -1572,3 +1572,26 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .post-action-button:focus-visible{outline:3px solid #6bbfe0;outline-offset:2px}
 .post-like-button[aria-pressed="true"]{color:#df6387;background:#ffe5ec}
 .post-action-button:disabled{opacity:.6;cursor:wait}
+
+/* Comment dialog — bright, accessible, and phone-friendly */
+.comment-dialog{width:min(620px,calc(100% - 28px));max-height:min(82dvh,760px);padding:22px;border:1px solid rgba(114,180,205,.35);border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f5fbff 58%,#fff7fc 100%);color:#34465c;box-shadow:0 24px 90px rgba(31,61,92,.28)}
+.comment-dialog::backdrop{background:rgba(31,48,74,.48);backdrop-filter:blur(5px)}
+.comment-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border-bottom:1px solid #e5edf4;padding-bottom:14px}
+.comment-dialog-header h2{margin:4px 0;font-size:24px;color:#293d58}
+.comment-dialog-header p,.comment-dialog .subcopy{margin:0;color:#718198;font-size:13px}
+.comment-dialog-header .eyebrow{font-size:10px;letter-spacing:.15em;color:#63a8b8;font-weight:800}
+.comment-post-list{display:grid;gap:14px;max-height:42dvh;overflow:auto;padding:16px 2px}
+.comment-row{display:flex;gap:10px;align-items:flex-start}
+.comment-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#c8f2e9,#d9e8ff,#ffe0ef);font-weight:900;color:#4b6680}
+.comment-copy{min-width:0;flex:1}
+.comment-copy strong{font-size:13px;color:#34465c}
+.comment-copy p{margin:4px 0;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-copy small{font-size:10px;color:#8b9aab}
+.comment-delete{margin-left:auto;border:0;background:none;color:#c05d7c;font-size:11px;cursor:pointer}
+.comment-form{border-top:1px solid #e5edf4;padding-top:14px;display:grid;gap:9px}
+.comment-form label{font-size:12px;font-weight:800}
+.comment-form textarea{width:100%;resize:vertical;border:1px solid #dce7f0;border-radius:13px;padding:12px;font:inherit;font-size:13px;background:#fff;color:#34465c}
+.comment-form-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.comment-form-footer small{font-size:10px;color:#8391a3}
+.post-comment-count{font-variant-numeric:tabular-nums}
+@media(max-width:520px){.comment-dialog{padding:17px;border-radius:20px}.comment-form-footer{align-items:flex-start;flex-direction:column}.comment-form-footer .primary-button{width:100%}}
