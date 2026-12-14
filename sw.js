@@ -4,6 +4,8 @@ const CORE = [
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./supabase-config.js",
+  "./vendor/supabase.js?v=20261213-global-name-fix",
   "./manifest.json",
   "./tiknation-icon.svg"
 ];
