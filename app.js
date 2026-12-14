@@ -992,18 +992,56 @@ $("#auth-form").addEventListener("submit", async event => {
 });
 $("#profile-close").addEventListener("click", () => $("#profile-dialog").close());
 $("#profile-form").addEventListener("submit", async event => {
-  event.preventDefault(); if (!currentUser) return;
+  event.preventDefault();
+  if (!currentUser || !supabaseClient) {
+    $("#profile-message").textContent = "Sign in again before saving your profile.";
+    $("#profile-message").classList.add("error");
+    return;
+  }
   const display_name = $("#edit-display-name").value.trim();
   const bio = $("#edit-bio").value.trim();
   const rawAvatar = $("#edit-avatar-url").value.trim();
+  const message = $("#profile-message");
+  const submit = $("#profile-form").querySelector('button[type="submit"]');
+  if (!display_name) {
+    message.textContent = "Please add a display name before saving.";
+    message.classList.add("error");
+    $("#edit-display-name").focus();
+    return;
+  }
   let avatar_url = null;
   if (rawAvatar) {
-    try { const parsed = new URL(rawAvatar); if (parsed.protocol !== "https:") throw new Error(); avatar_url = parsed.href; }
-    catch { $("#profile-message").textContent = "Please enter a valid HTTPS image link, or leave the field blank."; $("#profile-message").classList.add("error"); return; }
+    try {
+      const parsed = new URL(rawAvatar);
+      if (parsed.protocol !== "https:") throw new Error();
+      avatar_url = parsed.href;
+    } catch {
+      message.textContent = "Please enter a valid HTTPS image link, or leave the field blank.";
+      message.classList.add("error");
+      $("#edit-avatar-url").focus();
+      return;
+    }
   }
-  const result = await supabaseClient.from("profiles").update({ display_name, bio, avatar_url }).eq("id", currentUser.id).select("id,username,display_name,bio,avatar_url").single();
-  if (result.error) { $("#profile-message").textContent = result.error.message; $("#profile-message").classList.add("error"); return; }
-  currentProfile = result.data; updateAccountUI(); $("#profile-dialog").close(); toast("Your profile has been updated.");
+  if (submit) { submit.disabled = true; submit.textContent = "Saving…"; }
+  message.textContent = "Saving your profile…";
+  message.classList.remove("error");
+  try {
+    const result = await supabaseClient.from("profiles")
+      .update({ display_name, bio, avatar_url })
+      .eq("id", currentUser.id)
+      .select("id,username,display_name,bio,avatar_url")
+      .single();
+    if (result.error) throw result.error;
+    currentProfile = result.data;
+    updateAccountUI();
+    $("#profile-dialog").close();
+    toast("Your profile has been updated.");
+  } catch (error) {
+    message.textContent = error?.message || "Your profile could not be saved. Check your connection and try again.";
+    message.classList.add("error");
+  } finally {
+    if (submit) { submit.disabled = false; submit.textContent = "Save profile ↗"; }
+  }
 });
 $("#sign-out").addEventListener("click", async () => {
   if (!supabaseClient) return;
