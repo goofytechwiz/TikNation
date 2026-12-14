@@ -90,6 +90,7 @@ async function togglePublicCreatorFollow(){
  }
  publicCreatorFollowing=!publicCreatorFollowing;
  publicCreatorFollowerCount=Math.max(0,publicCreatorFollowerCount+(publicCreatorFollowing?1:-1));
+ if(publicCreatorFollowing)createInteractionNotification(currentPublicCreatorId,"follow",(currentProfile?.display_name||currentProfile?.username||"Someone")+" started following you.");
  renderPublicCreatorFollowButton();
  toast(publicCreatorFollowing?"You're now following this creator!":"You unfollowed this creator.");
 }
@@ -245,7 +246,7 @@ let notificationLoadBusy=false;
 async function createInteractionNotification(recipientId,type,message){
  if(!currentUser||!recipientId||recipientId===currentUser.id||!supabaseClient)return;
  const allowed={follow:"follows",like:"likes",comment:"comments"};
- if(!allowed[type]||notificationPreferences[allowed[type]]===false)return;
+ if(!allowed[type])return;
  const result=await supabaseClient.from("notifications").insert({recipient_id:recipientId,actor_id:currentUser.id,type,message:message.slice(0,300)});
  if(result.error)console.warn("TikNation activity notification was not saved:",result.error.message);
 }
@@ -260,16 +261,19 @@ async function loadNotifications(){
  if(notificationLoadBusy)return;notificationLoadBusy=true;
  list.innerHTML='<p class="subcopy">Gathering your latest activity…</p>';
  const uid=currentUser.id;
- const [noticeResult,messageResult]=await Promise.all([
+ const [noticeResult,messageResult,preferenceResult]=await Promise.all([
   supabaseClient.from("notifications").select("id,recipient_id,actor_id,type,message,created_at,read_at").eq("recipient_id",uid).order("created_at",{ascending:false}).limit(60),
-  supabaseClient.from("direct_messages").select("id,sender_id,body,created_at,read_at").eq("recipient_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(60)
+  supabaseClient.from("direct_messages").select("id,sender_id,body,created_at,read_at").eq("recipient_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(60),
+  supabaseClient.from("notification_preferences").select("*").eq("user_id",uid).maybeSingle()
  ]);
  notificationLoadBusy=false;
  if(currentUser?.id!==uid)return;
  if(noticeResult.error){list.innerHTML='<p class="subcopy">Notifications could not load. Please refresh and try again.</p>';renderNotificationBadge(0);return}
+ const prefs=preferenceResult.error?{}:(preferenceResult.data||{});notificationPreferences={...NOTIFICATION_DEFAULTS,...prefs};
  const messagesBySender=new Map();(messageResult.data||[]).forEach(row=>{if(!messagesBySender.has(row.sender_id))messagesBySender.set(row.sender_id,row)});
  const messageRows=[...messagesBySender.values()].map(row=>({id:"message:"+row.sender_id,actor_id:row.sender_id,type:"message",message:row.body||"Sent you a message.",created_at:row.created_at,read_at:null,message_sender_id:row.sender_id}));
- notificationRows=[...(noticeResult.data||[]),...messageRows].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ const preferenceKey={follow:"follows",like:"likes",comment:"comments",message:"messages",appeal_update:"appeal_updates",creator_update:"creator_updates",event_reminder:"event_reminders"};
+ notificationRows=[...(noticeResult.data||[]),...messageRows].filter(row=>{const key=preferenceKey[row.type];return !key||notificationPreferences[key]!==false}).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  const unread=notificationRows.filter(row=>!row.read_at).length;renderNotificationBadge(unread);
  if(label)label.textContent=unread?unread+" unread update"+(unread===1?"":"s"):"You're all caught up.";
  if(!notificationRows.length){list.innerHTML='<div class="notifications-empty"><span>✧</span><strong>All quiet in your corner.</strong><p>When someone follows, likes, comments, or messages you, you’ll find it here.</p></div>';return}
@@ -332,7 +336,7 @@ $("#comment-form").addEventListener("submit",async event=>{
  const result=await supabaseClient.from("post_comments").insert({post_id:activeCommentPostId,user_id:currentUser.id,username:currentProfile.username||"TikNation member",comment:body});
  button.disabled=false;
  if(result.error){toast("Your comment could not be posted. Creator settings or safety filters may restrict it.");return}
- field.value="";await loadPostComments(activeCommentPostId);toast("Comment posted!");
+ field.value="";await loadPostComments(activeCommentPostId);let recipientId=posts.find(post=>String(post.id)===String(activeCommentPostId))?.user_id;if(!recipientId){const ownerResult=await supabaseClient.from("creator_posts").select("user_id").eq("id",activeCommentPostId).maybeSingle();recipientId=ownerResult.data?.user_id}createInteractionNotification(recipientId,"comment",(currentProfile?.display_name||currentProfile?.username||"Someone")+" commented on your creation.");toast("Comment posted!");
 });
 $("#comment-post-list").addEventListener("click",async event=>{
  const button=event.target.closest("[data-delete-comment]");if(!button||!currentUser)return;button.disabled=true;
@@ -486,6 +490,7 @@ function initializeSupabase() {
         currentProfile = null;
       }
       updateAccountUI();
+      if(session?.user)Promise.resolve().then(loadNotifications);else if(event==="SIGNED_OUT")renderNotificationBadge(0);
       if (event === "PASSWORD_RECOVERY") {
         const dialog = $("#password-reset-dialog");
         if (dialog && !dialog.open) dialog.showModal();
@@ -680,6 +685,7 @@ async function refreshSession() {
     catch (error) { console.error(error); toast("Signed in, but your profile could not load."); }
   }
   updateAccountUI();
+  if(currentUser)loadNotifications();else renderNotificationBadge(0);
   await loadRemotePosts();
   await loadCreatorPortfolio();
   await loadCommunities();
