@@ -64,9 +64,12 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then(cached =>
-          cached || caches.match(isStylesheet ? "./styles.css" : "./index.html")
-        ))
+        .catch(() => caches.match(request, { ignoreSearch: true }).then(cached => {
+          if (cached) return cached;
+          if (isStylesheet) return caches.match("./styles.css");
+          if (isAppScript) return caches.match("./app.js");
+          return caches.match("./index.html");
+        }))
     );
     return;
   }
