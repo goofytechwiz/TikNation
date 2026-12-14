@@ -1316,3 +1316,12 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .home-recovery-button span{margin-left:7px}
 .home-recovery-button:focus-visible{outline:3px solid #7e9be9;outline-offset:3px}
 @media(max-width:560px){.home-recovery-card{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:16px;border-radius:18px}.home-recovery-button{grid-column:1/-1;width:100%;padding:14px}.home-recovery-copy p:not(.eyebrow){font-size:11px}}
+
+
+/* Founder-controlled takeover restoration */
+.takeover-restore-panel{margin-top:16px;padding:16px;border:1px solid rgba(87,157,211,.28);border-radius:16px;background:linear-gradient(145deg,rgba(230,246,255,.72),rgba(248,240,255,.72));display:grid;gap:10px}
+.takeover-restore-panel h4{margin:0;color:#245b83;font-size:1rem}
+.takeover-restore-panel p{margin:0;color:#526477;font-size:.9rem;line-height:1.5}
+.takeover-restore-panel .lock-confirm-label{display:flex;align-items:flex-start;gap:9px}
+.takeover-restore-panel .lock-confirm-label input{margin-top:3px;flex:0 0 auto}
+.takeover-restore-panel textarea{width:100%;min-height:90px}
