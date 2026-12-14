@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111a27">
+  <meta name="theme-color" content="#0b4960">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-following-feed-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-magic-world-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
+  <div class="magic-atmosphere" aria-hidden="true"><div class="magic-aurora"></div><div class="magic-moon"></div><div class="magic-motes" id="magic-motes"></div></div>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="TikNation home"><span class="brand-mark">t</span><span>Tik<span>Nation</span></span></a>
       <div class="top-actions">
+        <button type="button" class="magic-toggle" id="magic-toggle" aria-pressed="true" title="Toggle magical visual effects">✧ Magic on</button>
         <button type="button" class="auth-button" id="auth-open" aria-haspopup="dialog" aria-controls="auth-dialog">Sign in</button>
         <button class="icon-button" id="search-toggle" aria-label="Search">⌕</button>
         <button class="avatar avatar-small" id="profile-open" aria-label="Open profile">M</button>
@@ -611,6 +613,13 @@
     notes.forEach(function(freq,i){var osc=audio.createOscillator(),gain=audio.createGain();osc.type=i<2?"triangle":"sine";osc.frequency.setValueAtTime(freq,now);gain.gain.setValueAtTime(.0001,now+i*.13);gain.gain.exponentialRampToValueAtTime(i<2?.24:.13,now+i*.13+.05);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.72);osc.connect(gain);gain.connect(master);osc.start(now+i*.13);osc.stop(now+i*.13+.76);});
     sound.textContent="♫ Play signal again";sound.setAttribute("aria-pressed","true");
   });
+})();
+</script>
+<script>
+(function(){
+  var host=document.getElementById("magic-motes"),toggle=document.getElementById("magic-toggle");
+  if(host){var count=window.matchMedia&&window.matchMedia("(max-width: 600px)").matches?18:34;for(var i=0;i<count;i++){var mote=document.createElement("span");mote.className="magic-mote";mote.style.setProperty("--x",(Math.random()*100)+"%");mote.style.setProperty("--delay",(-Math.random()*24)+"s");mote.style.setProperty("--duration",(14+Math.random()*20)+"s");mote.style.setProperty("--drift",((Math.random()-.5)*100)+"px");mote.style.setProperty("--size",(2+Math.random()*4)+"px");host.appendChild(mote);}}
+  if(toggle){toggle.addEventListener("click",function(){var off=document.body.classList.toggle("magic-effects-off");toggle.setAttribute("aria-pressed",String(!off));toggle.textContent=off?"✧ Magic off":"✧ Magic on";});}
 })();
 </script>
 </body>
