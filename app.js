@@ -268,6 +268,14 @@ async function loadRemotePosts() {
   if (result.error) { console.warn("TikNation feed could not load:", result.error.message); return; }
   if (result.data && result.data.length) { posts = result.data.map(mapRemotePost).concat(samples); renderPosts(); }
 }
+async function logFounderSessionEnd() {
+  if (!supabaseClient || !currentUser || String(currentUser.email || "").toLowerCase() !== "tiknationstudio@gmail.com") return;
+  try {
+    await supabaseClient.functions.invoke("tiknation-command-center", { body: { action: "record_session_end" } });
+  } catch (error) {
+    console.warn("Founder session end could not be recorded:", error?.message || "unknown");
+  }
+}
 async function refreshSession() {
   if (!supabaseClient) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
   const result = await supabaseClient.auth.getSession();
@@ -295,6 +303,7 @@ $("#auth-open").addEventListener("click", async () => {
   const button = $("#auth-open");
   button.disabled = true;
   try {
+    await logFounderSessionEnd();
     const result = await supabaseClient.auth.signOut();
     if (result.error) throw result.error;
     currentUser = null;
@@ -369,6 +378,7 @@ $("#profile-form").addEventListener("submit", async event => {
 });
 $("#sign-out").addEventListener("click", async () => {
   if (!supabaseClient) return;
+  await logFounderSessionEnd();
   const result = await supabaseClient.auth.signOut();
   if (result.error) { toast(result.error.message); return; }
   currentUser = null; currentProfile = null; creatorWorks=[];renderCreatorPortfolio(); updateAccountUI(); toast("You've signed out.");
@@ -930,7 +940,8 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   securityAudit.innerHTML=data.map(a=>{
    const outcome=String(a.outcome||"").replaceAll("_"," ");
    const kind=String(a.event_type||"").replaceAll("_"," ");
-   return "<article class='lock-audit-row'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(kind)+" · "+esc(outcome)+"</p><small>"+esc(a.detail||"")+"</small></article>";
+   const alert=["suspicious_activity","security_gate_rejected"].includes(a.event_type)?" lock-audit-alert":"";
+   return "<article class='lock-audit-row"+alert+"'><div><b>"+esc(a.action.replaceAll("_"," "))+"</b><small>"+esc(new Date(a.created_at).toLocaleString())+"</small></div><p>"+esc(kind)+" · "+esc(outcome)+"</p><small>"+esc(a.detail||"")+"</small></article>";
   }).join("");
  }
  async function searchAccounts(query){
