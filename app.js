@@ -767,6 +767,7 @@ $("#report-form").addEventListener("submit",async event=>{
   loading=false;
  }
  refresh.addEventListener("click",load);
+ window.TikNationVerificationReviewRefresh=load;
  list.addEventListener("click",async event=>{
   const button=event.target.closest("[data-verification-decision]");if(!button||!allowed)return;
   const card=button.closest("[data-verification-id]"),note=card?.querySelector("[data-verification-note]")?.value.trim()||"",decision=button.dataset.verificationDecision;
@@ -809,6 +810,7 @@ $("#report-form").addEventListener("submit",async event=>{
    list.innerHTML=rows.length?rows.map(a=>'<article class="verification-assignment-row" data-assignment-id="'+esc(a.assignment_id)+'"><div><b>@'+esc(a.username||"unknown")+'</b><small>'+esc(a.status)+' · probation ends '+esc(a.probation_until?new Date(a.probation_until).toLocaleDateString():"—")+(a.ends_at?" · expires "+esc(new Date(a.ends_at).toLocaleDateString()):" · no expiry")+'</small></div><div class="verification-assignment-actions">'+(a.status==="active"?'<button type="button" data-assignment-status="suspended">Suspend</button><button type="button" data-assignment-status="revoked">Revoke</button>':"")+'</div></article>').join(""):'<p class="verification-review-empty">No reviewer assignments yet.</p>';
   }catch(error){summary.textContent="Founder reviewer management is unavailable.";console.warn(error)}
  }
+ window.TikNationFounderReviewerManagerRefresh=load;
  assign.addEventListener("click",async()=>{
   if(!founder||busy||!select.value)return;
   busy=true;assign.disabled=true;
@@ -1069,7 +1071,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   founderMfaVerifiedThisVisit=true;
   window.TikNationFounderFreshMfaVerified=true;
   const allowed=await checkFounder();
-  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
  });
  async function initializeLockRoom(){
