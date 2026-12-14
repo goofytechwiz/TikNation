@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-follows-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-following-feed-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -83,6 +83,11 @@
         <div class="section-heading"><div><p class="eyebrow">HAPPENING NOW</p><h2>Live Worlds</h2><p class="section-subtitle">Step into something happening.</p></div><button class="text-button" data-go="live">Explore all ↗</button></div>
         <div class="live-strip" id="home-live"></div>
         <div class="section-heading feed-heading"><div><p class="eyebrow">FRESH FROM THE NATION</p><h2>Made by the community</h2><p class="section-subtitle">A little inspiration from your creative universe.</p></div><button class="text-button" data-go="discover">Discover ↗</button></div>
+        <div class="feed-switch" role="group" aria-label="Choose your home feed">
+          <button type="button" class="feed-switch-button is-active" data-feed-mode="for-you" aria-pressed="true">For You</button>
+          <button type="button" class="feed-switch-button" data-feed-mode="following" aria-pressed="false">Following</button>
+        </div>
+        <p class="feed-mode-status" id="feed-mode-status" role="status" aria-live="polite"></p>
         <div class="feed" id="home-feed"></div>
       </section>
       <section class="page" id="page-discover">
@@ -492,7 +497,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-follows-v1"></script>
+  <script src="./app.js?v=20261214-following-feed-v1"></script>
 
 <script>
 (function(){
