@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111a27">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261213-founder-access-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261213-takeover-recovery-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -341,6 +341,7 @@
           <div class="lock-room-heading"><div><p class="eyebrow">FOUNDER ONLY · TWO-STEP AUTH REQUIRED</p><h2>🔐 TikNation Founder Lock Room</h2><p class="settings-group-copy">Verification, account enforcement, badge control, and account recovery triage. Every administrative action is recorded.</p></div><span class="lock-room-seal">✦</span></div>
           <div class="lock-room-toolbar"><span id="lock-room-status">Founder access is being checked…</span><button class="settings-action" id="lock-room-refresh" type="button">Refresh room ↻</button></div>
           <div class="lock-room-panel"><h3>Find an account</h3><form id="lock-account-search"><label for="lock-account-query">Username or display name</label><input id="lock-account-query" minlength="3" maxlength="80" placeholder="Search TikNation accounts" required><button class="settings-action" type="submit">Search accounts ↗</button></form><div id="lock-account-results" aria-live="polite"><p class="blocked-empty">Search for an account to manage its status or badge.</p></div></div>
+          <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Account takeover requests · No sign-in required</h3><p>Private requests submitted from the sign-in screen. Review evidence carefully; marking a case verified does not change login credentials or restore access.</p></div><button class="settings-action" id="lock-recovery-cases-refresh" type="button">Refresh ↻</button></div><div id="lock-recovery-cases-list" aria-live="polite"><p class="blocked-empty">Loading account takeover requests…</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Verified recovery approvals</h3><p>Review the existing secure recovery workflow. Approval requires independently verified ownership and a confirmed recovery channel.</p></div><button class="settings-action" id="lock-verified-recovery-refresh" type="button">Refresh ↻</button></div><div id="lock-verified-recovery-list" aria-live="polite"><p class="blocked-empty">Loading account recovery applications…</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Administrative audit history</h3><p>Recent badge, account, and recovery decisions.</p></div><button class="settings-action" id="lock-audit-refresh" type="button">Refresh history ↻</button></div><div id="lock-audit-list" aria-live="polite"><p class="blocked-empty">Loading administrative history…</p></div></div>
           <p class="lock-room-warning">Important: this room can record and triage recovery cases, but it cannot yet change a user's Supabase login email/password or revoke all sessions. Those takeover-recovery actions require a separately secured server-side Auth Admin service and verified identity checks. Never ask for or accept passwords or one-time codes.</p>
@@ -366,7 +367,20 @@
       <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
       <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in ↗</button>
       <p class="auth-switch-line"><span id="auth-switch-copy">New to TikNation?</span> <button type="button" class="text-button" id="auth-switch">Create an account</button></p>
+      <p class="auth-switch-line"><button type="button" class="text-button" id="auth-takeover-recovery">Account taken over? Request recovery without signing in</button></p>
       <p class="auth-message" id="auth-message" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="takeover-recovery-dialog" aria-labelledby="takeover-recovery-title">
+    <form id="takeover-recovery-form" class="account-form">
+      <div class="dialog-head"><div><p class="eyebrow">ACCOUNT ACCESS HELP</p><h2 id="takeover-recovery-title">Account taken over?</h2></div><button type="button" class="close-button" id="takeover-recovery-close" aria-label="Close">✕</button></div>
+      <p class="auth-intro">If someone changed your TikNation email or password and you cannot sign in, submit a private request here. This starts a review; it does not automatically restore access.</p>
+      <label for="takeover-recovery-username">TikNation username</label><input id="takeover-recovery-username" maxlength="24" autocomplete="username" required placeholder="@yourusername">
+      <label for="takeover-recovery-email">Safe contact email</label><input id="takeover-recovery-email" type="email" maxlength="254" autocomplete="email" required placeholder="An email address you can access">
+      <label for="takeover-recovery-details">What happened?</label><textarea id="takeover-recovery-details" rows="4" minlength="20" maxlength="3000" required placeholder="Explain what changed and what information can help verify that the account belongs to you. Never include passwords or sign-in codes."></textarea>
+      <div class="takeover-recovery-honeypot" aria-hidden="true"><label for="takeover-recovery-website">Leave this field blank</label><input id="takeover-recovery-website" tabindex="-1" autocomplete="off"></div>
+      <button class="primary-button auth-submit" id="takeover-recovery-submit" type="submit">Submit private recovery request ↗</button>
+      <p class="auth-message" id="takeover-recovery-status" role="status" aria-live="polite"></p>
     </form>
   </dialog>
   <dialog id="profile-dialog">
@@ -444,7 +458,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261213-founder-access-v2"></script>
+  <script src="./app.js?v=20261213-takeover-recovery-v1"></script>
 
 <script>
 (function(){
