@@ -737,8 +737,9 @@ $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem(
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
 $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEditor()});
 $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
-$("#settings-safety").addEventListener("click",()=>$("#safety-dialog").showModal());
+$("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
 $("#safety-close").addEventListener("click",()=>$("#safety-dialog").close());
+$("#my-report-status-refresh").addEventListener("click",loadMyReportStatus);
 $("#safety-dialog").addEventListener("click",event=>{if(event.target===$("#safety-dialog"))$("#safety-dialog").close()});
 const previousGo=go;
 go=function(page){previousGo(page);if(page==="settings")syncTikNationSettings()};
@@ -860,6 +861,32 @@ function openReportDialog(postId){
   $("#report-form").reset();$("#report-message").textContent="";$("#report-message").classList.remove("error");
   $("#report-dialog").showModal();
 }
+
+async function loadMyReportStatus(){
+  const host=$("#my-report-status-list"),status=$("#my-report-status-message");
+  if(!host||!status)return;
+  if(!currentUser||!supabaseClient){
+    host.innerHTML='<p class="subcopy">Sign in to privately view reports you have submitted.</p>';
+    status.textContent="";return;
+  }
+  host.innerHTML='<p class="subcopy">Loading your private report status…</p>';status.textContent="";
+  const result=await supabaseClient.rpc("tiknation_my_content_report_status",{p_limit:20});
+  if(result.error){
+    host.innerHTML='<p class="subcopy">Your report status is temporarily unavailable. Please try again.</p>';
+    status.textContent="";return;
+  }
+  const rows=result.data||[];
+  if(!rows.length){
+    host.innerHTML='<p class="subcopy">You have not submitted any reports yet.</p>';
+    return;
+  }
+  const labels={pending:"Received · awaiting review",reviewed:"Reviewed",dismissed:"Closed"};
+  host.innerHTML=rows.map(row=>{
+    const label=labels[row.status]||"Received";
+    const date=row.created_at?new Date(row.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Date unavailable";
+    return '<article class="my-report-row"><span class="my-report-status">'+escaped(label)+'</span><small>Submitted '+escaped(date)+'</small></article>';
+  }).join("");
+}
 async function loadBlockedAccounts(){
   const host=$("#blocked-accounts-list");if(!host)return;
   if(!currentUser||!supabaseClient){host.innerHTML='<p class="blocked-empty">Sign in to manage blocked accounts.</p>';return}
@@ -909,7 +936,7 @@ $("#report-form").addEventListener("submit",async event=>{
   try{
     const result=await supabaseClient.rpc("tiknation_submit_content_report",{p_target_type:"post",p_target_id:reportTargetPostId,p_reason:reason,p_details:details||null});
     if(result.error)throw result.error;
-    $("#report-dialog").close();toast("Thank you. Your private report was submitted for review.");
+    $("#report-dialog").close();toast("Thank you. Your private report was submitted for review.");loadMyReportStatus();
   }catch(error){message.textContent=error.message||"Your report could not be submitted.";message.classList.add("error")}
   finally{button.disabled=false;button.textContent="Submit private report ↗"}
 });
