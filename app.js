@@ -924,7 +924,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   const {data,error}=await supabaseClient.rpc("tiknation_founder_list_recovery_cases");
   if(error){recoveryCases.innerHTML="<p class='blocked-empty'>No-login recovery requests could not be loaded.</p>";return}
   if(!data?.length){recoveryCases.innerHTML="<p class='lock-empty'>No account takeover requests are waiting for review.</p>";return}
-  recoveryCases.innerHTML=data.map(c=>`<article class="lock-case" data-recovery-case-id="${esc(c.id)}"><div><b>@${esc(c.claimed_username)}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Safe contact email supplied:</b> ${esc(c.contact_email)}</p><p>${esc(c.details)}</p>${c.reviewer_note?"<p class='lock-note'>Previous review note: "+esc(c.reviewer_note)+"</p>":""}<label>Review status</label><select data-recovery-case-status><option value="" disabled ${["investigating","verified","rejected","resolved"].includes(c.status)?"":"selected"}>Choose a review decision</option>${["investigating","verified","rejected","resolved"].map(s=>"<option value='"+s+"' "+(c.status===s?"selected":"")+">"+s.replaceAll("_"," ")+"</option>").join("")}</select><label>Private review note (at least 12 characters)</label><textarea data-recovery-case-note maxlength="2000" placeholder="Record what you checked. Never record passwords or one-time codes."></textarea><div class="lock-actions"><button type="button" data-recovery-case-save>Save review decision</button></div></article>`).join("");
+  recoveryCases.innerHTML=data.map(c=>`<article class="lock-case" data-recovery-case-id="${esc(c.id)}"><div><b>@${esc(c.claimed_username)}</b><small>${esc(c.status)} · ${esc(new Date(c.created_at).toLocaleString())}</small></div><p><b>Safe contact email supplied:</b> ${esc(c.contact_email)}</p><p>${esc(c.details)}</p>${c.reviewer_note?"<p class='lock-note'>Previous review note: "+esc(c.reviewer_note)+"</p>":""}<label>Review status</label><select data-recovery-case-status><option value="" disabled ${["investigating","verified","rejected","resolved"].includes(c.status)?"":"selected"}>Choose a review decision</option>${["investigating","verified","rejected","resolved"].map(s=>"<option value='"+s+"' "+(c.status===s?"selected":"")+">"+s.replaceAll("_"," ")+"</option>").join("")}</select><label>Private review note (at least 12 characters; 40 to verify)</label><textarea data-recovery-case-note maxlength="2000" placeholder="Record independent ownership and safe-contact checks. Never record passwords or one-time codes."></textarea><div class="lock-actions"><button type="button" data-recovery-case-save>Save review decision</button></div>${c.status==="verified"?`<div class="takeover-restore-panel"><h4>Verified account restoration</h4><p>This will change the account email to the safe contact address above, replace the existing password, temporarily protect the profile, and send a password-reset link.</p><label class="lock-confirm-label"><input type="checkbox" data-takeover-owner> I independently verified this person is the original account owner.</label><label class="lock-confirm-label"><input type="checkbox" data-takeover-channel> I independently confirmed they control the safe contact email shown above.</label><label>Verification evidence (at least 40 characters)</label><textarea data-takeover-evidence maxlength="1200" placeholder="Repeat the independent checks completed before approving restoration.">${esc(c.reviewer_note||"")}</textarea><div class="lock-actions"><button type="button" data-recovery-case-restore>Restore account &amp; send reset email</button></div></div>`:""}${c.status==="resolved"?"<p class='lock-note'>Restoration has been initiated. The account owner must complete the password-reset email to regain access.</p>":""}</article>`).join("");
  }
  async function loadAudit(){
   if(!await checkFounder())return;
@@ -1033,6 +1033,25 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   const {error}=await supabaseClient.rpc("tiknation_founder_update_recovery_case",{p_case_id:card.dataset.recoveryCaseId,p_status:statusValue,p_note:note});
   busy=false;button.disabled=false;
   if(error)toast(error.message||"Recovery review could not be saved.");else{toast("Account recovery review saved.");await Promise.all([loadRecoveryCases(),loadAudit()])}
+ });
+ recoveryCases?.addEventListener("click",async e=>{
+  const button=e.target.closest("[data-recovery-case-restore]");if(!button||busy||!await checkFounder())return;
+  const card=button.closest("[data-recovery-case-id]");
+  const owner=card.querySelector("[data-takeover-owner]")?.checked===true;
+  const channel=card.querySelector("[data-takeover-channel]")?.checked===true;
+  const evidence=card.querySelector("[data-takeover-evidence]")?.value.trim()||"";
+  if(!owner||!channel){toast("Confirm both independent ownership and safe-email checks before restoring.");return}
+  if(evidence.length<40){toast("Enter at least 40 characters describing the independent verification.");return}
+  if(!window.confirm("Restore this account? TikNation will replace its login email and password, temporarily protect the account, and send a reset link to "+card.querySelector("p b")?.parentElement?.nextSibling?.textContent?.trim()+". Continue only if both checks were completed independently."))return;
+  busy=true;button.disabled=true;button.textContent="Securing account…";
+  const {data,error}=await supabaseClient.functions.invoke("tiknation-account-control",{body:{
+   action:"restore_takeover",case_id:card.dataset.recoveryCaseId,ownership_verified:true,
+   contact_channel_confirmed:true,verification_evidence_note:evidence,confirmation:"RESTORE_ACCOUNT"
+  }});
+  busy=false;button.disabled=false;button.textContent="Restore account & send reset email";
+  if(error||data?.error){toast(data?.error||error?.message||"Account restoration could not be completed.");}
+  else toast(data?.message||"The recovery email was requested.");
+  await Promise.all([loadRecoveryCases(),loadAudit(),loadSecurityAudit()]);
  });
  $("#lock-recovery-cases-refresh")?.addEventListener("click",loadRecoveryCases);
  $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
