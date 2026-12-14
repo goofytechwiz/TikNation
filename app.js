@@ -45,22 +45,29 @@ function postCard(p,i){
 document.body.dataset.currentPage="home";
 function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
 
-function renderPublicCreatorProfile(profile,works){
+function renderPublicCreatorProfile(profile,works,verification){
  const name=profile?.display_name||profile?.username||"TikNation creator";
  $("#public-creator-name").textContent=name;
  $("#public-creator-username").textContent="@"+(profile?.username||"creator");
  $("#public-creator-bio").textContent=profile?.bio||"Sharing creations with the TikNation community.";
  applyCreatorAvatar($("#public-creator-avatar"),name,profile?.avatar_url||"");
- const videos=(works||[]).filter(item=>String(item.media_type||"").toLowerCase().includes("video")&&item.media_url);
- $("#public-creator-video-count").textContent=String(videos.length);
+ const badgeTarget=$("#public-creator-badges");if(badgeTarget){badgeTarget.innerHTML="";if(verification){const key=String(verification.category||"verified_identity").toLowerCase().replace(/[\\s-]+/g,"_");const badges={founder:["Founder","✦","founder"],verified_identity:["Verified Identity","🔷","identity"],verified:["Verified Identity","🔷","identity"],celebrity:["Celebrity","🌟","celebrity"],actor_actress:["Actor / Actress","🎭","actor"],public_figure:["Public Figure","⭐","public-figure"],featured_creator:["Featured Creator","🎨","creator"],creator:["Featured Creator","🎨","creator"],business:["Business","🏢","business"],official_organization:["Official Organization","🏛️","official"],community_partner:["Community Partner","🤝","partner"],musician_artist:["Musician / Artist","🎵","musician"],athlete:["Athlete / Sports Figure","🏅","athlete"],author_writer:["Author / Writer","📚","author"],journalist_media:["Journalist / Media","📰","journalist"],educator:["Educator","🎓","educator"],nonprofit_charity:["Nonprofit / Charity","💚","nonprofit"],public_service:["Public Service","🏛️","public-service"]};const badge=badges[key]||["Verified","🔷","identity"];const chip=document.createElement("span");chip.className="profile-verification-badge badge-"+badge[2];chip.textContent=badge[1]+" "+badge[0];chip.title="TikNation "+badge[0]+" badge";badgeTarget.appendChild(chip);}}
+ const items=(works||[]).filter(item=>item&&item.status==="published");
+ const videos=items.filter(item=>String(item.media_type||"").toLowerCase().includes("video")&&item.media_url);
+ $("#public-creator-video-count").textContent=String(items.length);
+ const followers=$("#public-creator-followers");if(followers)followers.dataset.total=followers.textContent;
  const grid=$("#public-creator-grid"),empty=$("#public-creator-empty");
- empty.classList.toggle("hidden",videos.length>0);
- grid.classList.toggle("hidden",videos.length===0);
- grid.innerHTML=videos.map(item=>{
-  let url="";try{const parsed=new URL(item.media_url,location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)url=parsed.href}catch{}
-  if(!url)return "";
-  return '<article class="public-creator-video"><video controls playsinline preload="metadata" src="'+escaped(url)+'"></video><div><strong>'+escaped(item.title||"Creator video")+'</strong><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently shared")+'</small></div></article>';
+ empty.classList.toggle("hidden",items.length>0);grid.classList.toggle("hidden",items.length===0);
+ grid.innerHTML=items.map(item=>{
+  let url="";try{const parsed=new URL(item.media_url||"",location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)url=parsed.href}catch{}
+  const type=String(item.media_type||"").toLowerCase(),title=escaped(item.title||(type.includes("video")?"Creator video":"Creator post"));
+  let visual='<div class="public-creator-art"><span>✦</span><b>'+escaped((name.trim()[0]||"T").toUpperCase())+'</b><small>TIKNATION CREATION</small></div>';
+  if(url&&type.includes("video"))visual='<video controls playsinline preload="metadata" src="'+escaped(url)+'"></video>';
+  else if(url&&type.includes("image"))visual='<img src="'+escaped(url)+'" alt="'+title+'" loading="lazy">';
+  const kind=type.includes("video")?"VIDEO":type.includes("image")?"IMAGE":"POST";
+  return '<article class="public-creator-video"><div class="public-creator-media">'+visual+'</div><div class="public-creator-work-copy"><span>'+kind+'</span><strong>'+title+'</strong><p>'+escaped(item.description||"")+'</p><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString(): "Recently shared")+'</small></div></article>';
  }).join("");
+ $("#public-creator-video-count").parentElement.lastChild.textContent=" CREATIONS";
 }
 function renderPublicCreatorFollowButton(){
  const button=$("#public-creator-follow");
@@ -112,13 +119,14 @@ async function openPublicCreatorProfile(userId,username){
  const requests=[
   supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",userId).maybeSingle(),
   supabaseClient.from("creator_posts").select("id,created_at,title,description,media_url,media_type,status").eq("user_id",userId).eq("status","published").order("created_at",{ascending:false}).limit(30),
-  supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",userId)
+  supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",userId),
+  supabaseClient.from("public_verified_creators").select("category,verification_type,presence").ilike("username",username||"").maybeSingle()
  ];
  if(currentUser&&currentUser.id!==userId)requests.push(supabaseClient.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle());
  const results=await Promise.all(requests);
- const [profileResult,worksResult,followerResult,followingResult]=results;
+ const [profileResult,worksResult,followerResult,verificationResult,followingResult]=results;
  if(worksResult.error){status.textContent="This creator’s videos could not be loaded. Please try again later.";return}
- renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[]);
+ renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[],verificationResult?.data||null);
  publicCreatorFollowerCount=followerResult.error?0:(followerResult.count??0);
  publicCreatorFollowing=!!followingResult?.data;
  renderPublicCreatorFollowButton();
