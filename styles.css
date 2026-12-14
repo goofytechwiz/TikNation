@@ -1303,3 +1303,9 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 #takeover-recovery-form .auth-intro{line-height:1.55}
 #takeover-recovery-form textarea{min-height:110px;resize:vertical}
 #auth-takeover-recovery{font-size:11px}
+
+
+/* Public account recovery entry point in the global header. */
+.account-help-link{border:1px solid rgba(90,116,150,.28);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.82);color:#405779;font-size:10px;font-weight:850;white-space:nowrap}
+.account-help-link:focus-visible{outline:3px solid #7e9be9;outline-offset:3px}
+@media(max-width:380px){.top-actions{gap:6px}.account-help-link{padding:9px 8px;font-size:9px}}
