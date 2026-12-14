@@ -1039,6 +1039,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
  $("#lock-security-audit-refresh")?.addEventListener("click",loadSecurityAudit);
  $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
+ $("#account-recovery-open")?.addEventListener("click",()=>$("#takeover-recovery-dialog")?.showModal());
  $("#auth-takeover-recovery")?.addEventListener("click",()=>{
   $("#auth-dialog")?.close();
   $("#takeover-recovery-dialog")?.showModal();
