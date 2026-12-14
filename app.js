@@ -450,9 +450,9 @@ $("#video-file").addEventListener("change",e=>{
  const player=$("#video-preview-player"),empty=$("#video-preview-empty"),meta=$("#video-preview-meta");
  resetVideoPreview();
  if(!file){if(message)message.textContent="";return}
- if(label){label.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";label.classList.add("has-file")}
  const problem=validateVideoFile(file);
  if(problem){if(message)message.textContent=problem;e.target.value="";return}
+ if(label){label.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";label.classList.add("has-file")}
  if(message)message.textContent="Preparing your private preview…";
  videoPreviewUrl=URL.createObjectURL(file);
  if(player){
