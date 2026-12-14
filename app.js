@@ -897,6 +897,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   const {data,error}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
   founder=founderMfaVerifiedThisVisit&&!error&&data?.currentLevel==="aal2"&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com";
   room.classList.toggle("hidden",!founder);
+  room.hidden=!founder;
   status.textContent=founder?"Founder access verified · fresh two-step check complete for this visit.":"Founder Lock Room is locked. Sign in as the founder and complete a fresh authenticator check.";
   return founder;
  }
@@ -1081,6 +1082,8 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(await checkFounder())await Promise.all([loadAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);
  }
  initializeLockRoom();
+ window.addEventListener("pagehide",()=>{founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;});
+ window.addEventListener("pageshow",event=>{if(event.persisted){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;checkFounder();}});
  supabaseClient?.auth?.onAuthStateChange((event,session)=>{
   currentUser=session?.user||null;
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;}
