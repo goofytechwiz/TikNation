@@ -217,8 +217,9 @@ function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=shor
 function renderCommunities(){
  const list=$("#community-list");
  if(!list)return;
- if(!communityGroups.length){list.innerHTML='<p class="subcopy">No public communities are available right now. Please check back soon.</p>';return}
- list.innerHTML=communityGroups.map(group=>{
+ const visibleGroups=communityGroups.filter(group=>group.visibility==="public"||communityMemberships.has(group.id));
+ if(!visibleGroups.length){list.innerHTML='<p class="subcopy">No public communities are available right now. Please check back soon.</p>';return}
+ list.innerHTML=visibleGroups.map(group=>{
   const style=communityStyles[group.category]||communityStyles.general;
   const joined=communityMemberships.has(group.id);
   const privateGroup=group.visibility!=="public";
