@@ -424,7 +424,9 @@ $("#new-video").addEventListener("click",()=>{
 $("#video-file").addEventListener("change",e=>{
  const file=e.target.files?.[0],label=$("#video-file-name");
  if(label)label.textContent=file?file.name+" · "+(file.size/1048576).toFixed(1)+" MB":"No video selected";
+ if(file&&label)label.classList.add("has-file");else label?.classList.remove("has-file");
 });
+$("#video-caption").addEventListener("input",e=>{const count=$("#video-caption-count");if(count)count.textContent=e.target.value.length+" / 500"});
 $("#video-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const file=$("#video-file").files?.[0],caption=$("#video-caption").value.trim();
@@ -452,7 +454,7 @@ $("#video-form").addEventListener("submit",async e=>{
   if(result.error)throw result.error;
   posts.unshift(mapRemotePost(result.data));renderPosts();
   creatorWorks.unshift(result.data);creatorPublishedTotal+=1;renderCreatorPortfolio();
-  $("#video-dialog").close();$("#video-form").reset();$("#video-file-name").textContent="No video selected";message.textContent="";
+  $("#video-dialog").close();$("#video-form").reset();$("#video-file-name").textContent="No video selected";$("#video-file-name").classList.remove("has-file");$("#video-caption-count").textContent="0 / 500";message.textContent="";
   go("home");toast("Your video is live on TikNation!");
  }catch(error){
   if(uploadedPath){try{await supabaseClient.storage.from("creator-published-media").remove([uploadedPath])}catch(cleanupError){console.warn("Uploaded video cleanup failed:",cleanupError?.message||cleanupError)}}
@@ -464,8 +466,8 @@ $("#video-form").addEventListener("submit",async e=>{
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
 $("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
 $("#edit-profile").addEventListener("click",openProfileEditor);
-$("#post-text").addEventListener("input",e=>$("#char-count").textContent=e.target.value.length+" / 500");
-$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";go("home");toast("Your post is live on TikNation!")});
+$("#post-text").addEventListener("input",e=>{const value=e.target.value;$("#char-count").textContent=value.length+" / 500";const preview=$("#post-preview-copy");if(preview)preview.textContent=value.trim()||"Your words will appear here as you write…";$("#post-preview")?.classList.toggle("has-content",Boolean(value.trim()))});
+$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";$("#post-preview-copy").textContent="Your words will appear here as you write…";$("#post-preview").classList.remove("has-content");go("home");toast("Your post is live on TikNation!")});
 $("#community-list").addEventListener("click",async e=>{
  const b=e.target.closest("[data-community-action]");if(!b||b.disabled)return;
  if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to join and save your communities.");return}
