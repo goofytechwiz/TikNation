@@ -646,6 +646,7 @@ let tikNationInstallPrompt = null;
   const banner = document.querySelector("#app-update-status");
   const updateButton = document.querySelector("#app-update-button");
   let refreshing = false;
+  const hadControllerAtStart = Boolean(navigator.serviceWorker.controller);
   let waitingWorker = null;
   const showUpdate = worker => {
     if (!banner || !updateButton || !worker) return;
@@ -659,7 +660,7 @@ let tikNationInstallPrompt = null;
     waitingWorker.postMessage({ type: "SKIP_WAITING" });
   });
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (refreshing) return;
+    if (!hadControllerAtStart || refreshing) return;
     refreshing = true;
     window.location.reload();
   });
