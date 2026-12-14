@@ -78,7 +78,8 @@ async function openPublicCreatorProfile(userId,username){
  renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[]);
  status.textContent=profileResult.error?"Creator details are limited, but published videos are shown below.":"";
 }
-\nfunction renderCreatorAchievements(){
+
+function renderCreatorAchievements(){
   const grid=$("#achievement-grid"),progress=$("#achievement-progress");
   if(!grid||!progress)return;
   if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
