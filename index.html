@@ -354,7 +354,7 @@
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Verified recovery approvals</h3><p>Review the existing secure recovery workflow. Approval requires independently verified ownership and a confirmed recovery channel.</p></div><button class="settings-action" id="lock-verified-recovery-refresh" type="button">Refresh ↻</button></div><div id="lock-verified-recovery-list" aria-live="polite"><p class="blocked-empty">Loading account recovery applications…</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>🛡️ Founder Security Activity</h3><p>Server-recorded founder access checks, rejected recent-MFA checks, and completed account-control actions.</p></div><button class="settings-action" id="lock-security-audit-refresh" type="button">Refresh security ↻</button></div><div id="lock-security-audit-list" aria-live="polite"><p class="blocked-empty">Loading security activity…</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Administrative audit history</h3><p>Recent badge, account, and recovery decisions.</p></div><button class="settings-action" id="lock-audit-refresh" type="button">Refresh history ↻</button></div><div id="lock-audit-list" aria-live="polite"><p class="blocked-empty">Loading administrative history…</p></div></div>
-          <p class="lock-room-warning">Important: this room can record and triage recovery cases, but it cannot yet change a user's Supabase login email/password or revoke all sessions. Those takeover-recovery actions require a separately secured server-side Auth Admin service and verified identity checks. Never ask for or accept passwords or one-time codes.</p>
+          <p class="lock-room-warning">Important: account restoration is available only after you independently verify ownership and control of the safe contact email. TikNation changes the login email, replaces the old password, temporarily protects the account, and sends a password-reset email. The owner must complete that reset to regain access and revoke refresh sessions. Previously issued access tokens can remain valid until they expire. Never ask for or accept passwords or one-time codes.</p>
         </section>
         <div class="settings-footnote">✦ FAITH • TRUST • PIXIE DUST ✦</div>
       </section>
@@ -468,7 +468,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-home-recovery-v3"></script>
+  <script src="./app.js?v=20261214-takeover-restore-v1"></script>
 
 <script>
 (function(){
