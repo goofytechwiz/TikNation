@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b4960">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-creator-profile-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261214-discover-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -95,8 +95,22 @@
         <div class="feed" id="home-feed"></div>
       </section>
       <section class="page" id="page-discover">
-        <div class="page-intro"><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next <span>favorite.</span></h1><p class="subcopy">Fresh ideas, new voices, and creators worth knowing.</p></div>
-        <div class="category-row"><button class="chip selected">Trending</button><button class="chip">Art & design</button><button class="chip">Gaming</button><button class="chip">Music</button><button class="chip">Comedy</button></div>
+        <div class="page-intro discover-intro"><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next <span>favorite.</span></h1><p class="subcopy">A little inspiration is waiting around every corner. Explore creations, meet new voices, and find your people.</p></div>
+        <div class="discover-explore-panel">
+          <label class="discover-search" for="discover-query"><span aria-hidden="true">⌕</span><input id="discover-query" type="search" placeholder="Search creators, creations, or ideas…" autocomplete="off"><kbd>EXPLORE</kbd></label>
+          <div class="discover-controls"><div class="discover-control-copy"><span class="eyebrow">PICK A PATH</span><strong>Explore creative worlds</strong></div><div class="discover-sort" role="group" aria-label="Sort creations"><button type="button" class="is-active" data-discover-sort="popular" aria-pressed="true">Popular</button><button type="button" data-discover-sort="newest" aria-pressed="false">Newest</button></div></div>
+          <div class="category-row discover-categories" role="group" aria-label="Filter by category">
+            <button type="button" class="chip selected" data-discover-category="all" aria-pressed="true">✨ For you</button>
+            <button type="button" class="chip" data-discover-category="art" aria-pressed="false">🎨 Art & design</button>
+            <button type="button" class="chip" data-discover-category="gaming" aria-pressed="false">🎮 Gaming</button>
+            <button type="button" class="chip" data-discover-category="music" aria-pressed="false">🎵 Music</button>
+            <button type="button" class="chip" data-discover-category="comedy" aria-pressed="false">😄 Comedy</button>
+            <button type="button" class="chip" data-discover-category="film" aria-pressed="false">🎬 Film & video</button>
+            <button type="button" class="chip" data-discover-category="learning" aria-pressed="false">📚 Learning</button>
+            <button type="button" class="chip" data-discover-category="lifestyle" aria-pressed="false">🌿 Lifestyle</button>
+          </div>
+        </div>
+        <div class="discover-results-head"><div><span class="eyebrow">THE NATION'S CREATIONS</span><p id="discover-results-copy" role="status" aria-live="polite">Gathering inspiration for you…</p></div><span class="discover-sparkle" aria-hidden="true">✦</span></div>
         <div class="feed" id="discover-feed"></div>
       </section>
       <section class="page" id="page-live">
@@ -505,7 +519,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-creator-profile-v1"></script>
+  <script src="./app.js?v=20261214-discover-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
