@@ -1,4 +1,4 @@
-const CACHE = "tiknation-shell-v82";
+const CACHE = "tiknation-shell-v83";
 const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
 
 self.addEventListener("install", event => {
