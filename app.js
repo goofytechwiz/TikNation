@@ -1441,7 +1441,9 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  window.addEventListener("pagehide",()=>{founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;});
  window.addEventListener("pageshow",event=>{if(event.persisted){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;checkFounder();}});
  supabaseClient?.auth?.onAuthStateChange((event,session)=>{
-  currentUser=session?.user||null;
+  // Ignore empty non-sign-out events so they cannot erase a valid login.
+  if(session?.user) currentUser=session.user;
+  else if(event==="SIGNED_OUT") currentUser=null;
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;}
   checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
  });
