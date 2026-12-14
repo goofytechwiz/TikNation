@@ -333,8 +333,14 @@ function initializeSupabase() {
     });
     window.__TIKNATION_SUPABASE_CLIENT = supabaseClient;
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      currentUser = session?.user || null;
-      if (!currentUser) currentProfile = null;
+      // Ignore an empty non-sign-out event if a newer sign-in has already
+      // populated currentUser. Only an explicit SIGNED_OUT clears the UI.
+      if (session?.user) {
+        currentUser = session.user;
+      } else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        currentProfile = null;
+      }
       updateAccountUI();
       if (event === "PASSWORD_RECOVERY") {
         const dialog = $("#password-reset-dialog");
