@@ -185,11 +185,23 @@ function renderCreatorAchievements(){
     return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon'>"+escaped(d.icon||"✦")+"</span><div><strong>"+escaped(d.title)+"</strong><small>"+escaped(d.description)+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+(!isEarned?"<div class='achievement-mini-track'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
   }).join("")||"<p class='subcopy'>New milestones are on the way.</p>";
 }
+const MAX_PINNED_CREATIONS=3;
+function pinnedCreationStorageKey(){return currentUser?.id?"tiknation:pinned-creations:"+currentUser.id:"";}
+function getPinnedCreationIds(){try{const key=pinnedCreationStorageKey(),ids=key?JSON.parse(localStorage.getItem(key)||"[]"):[];return Array.isArray(ids)?ids.filter(id=>typeof id==="string").slice(0,MAX_PINNED_CREATIONS):[]}catch{return []}}
+function togglePinnedCreation(id){
+ if(!currentUser||!id)return;const key=pinnedCreationStorageKey();if(!key)return;
+ const ids=getPinnedCreationIds(),index=ids.indexOf(id);
+ if(index>=0)ids.splice(index,1);else if(ids.length>=MAX_PINNED_CREATIONS){toast("You can pin up to three favorite creations.");return}else ids.unshift(id);
+ try{localStorage.setItem(key,JSON.stringify(ids));renderCreatorPortfolio();toast(index>=0?"Favorite unpinned.":"Added to your pinned favorites!")}catch{toast("TikNation could not save favorites on this device.")}
+}
+document.addEventListener("click",event=>{const button=event.target.closest("[data-pin-creation]");if(!button)return;event.preventDefault();event.stopPropagation();togglePinnedCreation(button.dataset.pinCreation)});
 function renderCreatorPortfolio(){
   const grid=$("#portfolio-grid"),empty=$("#portfolio-empty"),count=$("#portfolio-count");
   renderCreatorAchievements();
   if(!grid||!empty)return;
   const own=creatorWorks.filter(item=>item&&item.status!=="draft");
+  const pinnedIds=getPinnedCreationIds();
+  own.sort((a,b)=>Number(pinnedIds.includes(b.id))-Number(pinnedIds.includes(a.id))||new Date(b.created_at||0)-new Date(a.created_at||0));
   if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
   const published=$("#creator-dashboard-published"),recent=$("#creator-dashboard-recent"),mix=$("#creator-dashboard-mix"),latest=$("#creator-dashboard-latest");
   const followers=$("#creator-dashboard-followers"),likes=$("#creator-dashboard-likes"),views=$("#creator-dashboard-views");
@@ -209,7 +221,7 @@ function renderCreatorPortfolio(){
 
   const spotlight=$("#featured-creation");
   if(spotlight){
-    const item=own[0];
+    const item=own.find(work=>pinnedIds.includes(work.id))||own[0];
     if(item&&!creatorPortfolioError){
       const title=escaped(item.title||"Untitled creation");
       const caption=escaped(item.description||item.title||"A new creation from this creator.");
@@ -220,7 +232,8 @@ function renderCreatorPortfolio(){
       if(media&&type.includes("video"))visual='<video class="featured-creation-media" controls playsinline preload="metadata" src="'+escaped(media)+'"></video>';
       else if(media&&type.includes("image"))visual='<img class="featured-creation-media" src="'+escaped(media)+'" alt="'+title+'" loading="lazy">';
       const kind=type.includes("video")?"VIDEO":type.includes("image")?"IMAGE":"POST";
-      spotlight.innerHTML='<div class="featured-creation-visual">'+visual+'</div><div class="featured-creation-copy"><span class="featured-creation-kicker">✦ AUTO-FEATURED · LATEST PUBLISHED WORK</span><span class="featured-creation-type">'+kind+'</span><h4>'+title+'</h4><p>'+caption+'</p><small>Your newest published creation is highlighted here automatically.</small></div>';
+      const isPinned=pinnedIds.includes(item.id);
+      spotlight.innerHTML='<div class="featured-creation-visual">'+visual+'</div><div class="featured-creation-copy"><span class="featured-creation-kicker">✦ '+(isPinned?"PINNED FAVORITE":"AUTO-FEATURED · LATEST PUBLISHED WORK")+'</span><span class="featured-creation-type">'+kind+'</span><h4>'+title+'</h4><p>'+caption+'</p><small>'+(isPinned?"One of your profile favorites.":"Your newest published creation is highlighted here automatically.")+'</small><button type="button" class="creation-pin-button '+(isPinned?"is-pinned":"")+'" data-pin-creation="'+escaped(item.id)+'" aria-pressed="'+(isPinned?"true":"false")+'">'+(isPinned?"★ Unpin favorite":"☆ Pin to favorites")+'</button></div>';
       spotlight.classList.remove("hidden");
     }else{spotlight.innerHTML="";spotlight.classList.add("hidden");}
   }
@@ -233,7 +246,8 @@ function renderCreatorPortfolio(){
     if(media&&video)visual="<video class=\"portfolio-media\" controls playsinline preload=\"metadata\" src=\""+escaped(media)+"\"></video>";
     else if(media)visual="<img class=\"portfolio-media\" src=\""+escaped(media)+"\" alt=\""+title+"\" loading=\"lazy\">";
     const date=item.created_at?new Date(item.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Recently shared";
-    return "<article class=\"portfolio-work-card\"><div class=\"portfolio-work-visual\">"+visual+"</div><div class=\"portfolio-work-copy\"><span class=\"portfolio-work-type\">"+(video?"VIDEO":media?"IMAGE":"POST")+"</span><h4>"+title+"</h4><p>"+caption+"</p><small>"+escaped(date)+"</small></div></article>";
+    const isPinned=pinnedIds.includes(item.id);
+    return "<article class=\\\"portfolio-work-card "+(isPinned?"is-pinned-work":"")+"\\\"><div class=\\\"portfolio-work-visual\\\">"+visual+"</div><div class=\\\"portfolio-work-copy\\\"><span class=\\\"portfolio-work-type\\\">"+(video?"VIDEO":media?"IMAGE":"POST")+"</span><h4>"+title+"</h4><p>"+caption+"</p><small>"+escaped(date)+"</small><button type=\\\"button\\\" class=\\\"creation-pin-button "+(isPinned?"is-pinned":"")+"\\\" data-pin-creation=\\\""+escaped(item.id)+"\\\" aria-pressed=\\\""+(isPinned?"true":"false")+"\\\">"+(isPinned?"★ Unpin favorite":"☆ Pin to favorites")+"</button></div></article>";
   }).join("");
 }
 async function loadCreatorPortfolio(){
