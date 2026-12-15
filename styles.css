@@ -1965,3 +1965,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 /* Keep the magic gentle for people who prefer a quieter screen. */
 @media(prefers-reduced-motion:reduce){body:before{display:none}.hero-card:after,.hero-star,.hero-planet,.live-ring:after{animation:none!important}.post-card:hover,.live-card:hover{transform:none}}
 @media(max-width:600px){.topbar{padding-left:14px;padding-right:14px}.top-actions{gap:7px}.brand{font-size:20px}.magic-toggle{font-size:10px;padding:8px 10px}.hero-art{min-height:245px}.hero-card{min-height:unset}.section-heading:after{display:none}}
+
+
+/* TikNation Enchanted Universe — give the existing world card a richer identity */
+.home-holo-card{isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:30px;background:radial-gradient(ellipse at 82% 42%,rgba(116,227,224,.35),transparent 38%),linear-gradient(120deg,#fff1e9 0%,#f4eaff 48%,#e5fffa 100%);box-shadow:0 18px 44px rgba(107,102,176,.16)}
+.home-holo-card:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#ffc96c 0 1px,transparent 2px);background-size:47px 53px,79px 83px;background-position:9px 13px,28px 31px}
+.home-holo-copy h2 span{background:linear-gradient(100deg,#ff648e,#a17cf4 52%,#25bfae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-holo-cta{display:inline-flex;align-items:center;gap:9px;margin-top:12px;padding:12px 16px;border-radius:999px;background:linear-gradient(105deg,#ff6e9c,#ffb85e 45%,#9a7df1 78%,#3bcdbd);color:#fff!important;font-size:11px;font-weight:900;text-decoration:none;box-shadow:0 8px 20px rgba(174,108,180,.23);transition:transform .2s,box-shadow .2s}
+.home-holo-cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(174,108,180,.3)}
+.holo-nation-art{isolation:isolate}
+.holo-nation-art:before{content:"";position:absolute;width:76%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 10deg,rgba(255,111,165,.28),rgba(255,208,111,.3),rgba(61,211,194,.3),rgba(155,130,255,.3),rgba(255,111,165,.28));filter:blur(18px);animation:universe-turn 22s linear infinite}
+@keyframes universe-turn{to{transform:rotate(360deg)}}
+.nation-world{filter:drop-shadow(0 15px 28px rgba(111,94,176,.22))}
+.nation-logo{border:1px solid rgba(255,255,255,.9);background:linear-gradient(140deg,rgba(255,255,255,.94),rgba(255,241,250,.83));box-shadow:0 12px 32px rgba(115,91,173,.2),inset 0 1px white}
+.nation-logo b{background:linear-gradient(145deg,#ff668e,#ffb84d 45%,#35cdbb 72%,#9a79f5);color:white;box-shadow:0 6px 16px rgba(180,111,171,.25)}
+.nation-node{border:1px solid rgba(255,255,255,.9);background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(245,239,255,.88));box-shadow:0 8px 20px rgba(91,91,157,.17);transition:transform .25s,box-shadow .25s}
+.nation-node:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 13px 26px rgba(91,91,157,.23)}
+.nation-node i{background:linear-gradient(135deg,#ff719d,#ffbd65 48%,#9a83f5 78%,#43cdbb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nation-node small{color:#56638b;font-weight:900;letter-spacing:1px}
+.nation-orbit{border-color:rgba(139,124,211,.35);box-shadow:0 0 20px rgba(161,139,255,.12)}
+.nation-platform{background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.8),rgba(255,255,255,.05));box-shadow:0 12px 30px rgba(95,166,179,.15)}
+.nation-spark{color:#ffb84d;text-shadow:0 0 14px rgba(255,196,104,.9);animation:magic-float 3.8s ease-in-out infinite}
+.nation-caption{color:#7b73a7;font-weight:900;letter-spacing:2px}
+.create-studio-banner{overflow:hidden;border:1px solid rgba(255,255,255,.95);background:radial-gradient(circle at 78% 38%,rgba(255,255,255,.65),transparent 26%),linear-gradient(115deg,#ffe9e8,#f0e7ff 55%,#ddfff5);box-shadow:0 15px 38px rgba(125,105,190,.14)}
+.create-studio-copy h2 span{background:linear-gradient(100deg,#ff668e,#ffac58,#9479ed,#31bfae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.studio-crystal{color:#fff8c8;text-shadow:0 0 14px #fff,0 0 34px #ffbd64;filter:drop-shadow(0 8px 20px rgba(255,161,104,.6))}
+.studio-orbit{border-color:rgba(255,255,255,.85);box-shadow:0 0 0 8px rgba(255,255,255,.13),0 0 28px rgba(159,132,238,.22)}
+.community-signal{border:1px solid rgba(255,255,255,.95);background:linear-gradient(115deg,#fff0e6,#f4eaff 54%,#e0fff6);box-shadow:0 13px 32px rgba(125,105,190,.12)}
+.community-signal h2 span{background:linear-gradient(100deg,#ff668e,#987cf2,#28bcae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.community-signal-mark{background:linear-gradient(135deg,#ff709b,#ffc16c 45%,#9b83f4 75%,#43d2c0);color:#fff;box-shadow:0 8px 22px rgba(177,115,180,.25)}
+.creator-tip,.creator-tip.create-tip-refresh{background:linear-gradient(110deg,#fff0e7,#f2eaff 55%,#e4fff5);border:1px solid rgba(255,255,255,.95);box-shadow:0 10px 24px rgba(125,105,190,.1)}
+.profile-banner{background:radial-gradient(circle at 18% 25%,#ffffffc9 0 3px,transparent 4px),radial-gradient(circle at 78% 60%,#fff8c7 0 4px,transparent 5px),linear-gradient(110deg,#ff9ebd,#b39af9 52%,#63dfce);background-size:28px 28px,43px 43px,auto}
+.bottom-nav{background:rgba(255,255,255,.9);box-shadow:0 -8px 28px rgba(117,113,190,.08);border-top:1px solid rgba(255,255,255,.95)}
+@media(max-width:620px){.home-holo-card{border-radius:24px}.home-holo-copy{padding:22px}.holo-nation-art{min-height:270px}.create-studio-banner{border-radius:23px}.community-signal{border-radius:22px}}
+@media(prefers-reduced-motion:reduce){.holo-nation-art:before,.nation-spark{animation:none!important}.home-holo-cta,.nation-node{transition:none!important}}
