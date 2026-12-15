@@ -70,8 +70,8 @@ assert.ok(html.includes('id="safety-volunteer-refresh"') && app.includes('addEve
 assert.ok(!app.includes("review workflow is not live yet"), "Application receipt must not claim the connected founder review workflow is unavailable");
 const safetyWorkflows = await readFile(new URL("supabase/migrations/20261215010000_add_safety_volunteer_age_and_asset_release_workflows.sql", root), "utf8");
 assert.match(safetyWorkflows, /enable row level security/gi, "Age and release tables must enforce RLS");
-assert.match(safetyWorkflows, /moderator_private\\.assert_tiknation_founder\\(\\)/, "Age and release review RPCs must require founder authorization");
-assert.match(safetyWorkflows, /revoke all on function public\\.tiknation_founder_review_safety_media_release/, "Asset release review RPC must not be public");
+assert.match(safetyWorkflows, /moderator_private\.assert_tiknation_founder\(\)/, "Age and release review RPCs must require founder authorization");
+assert.match(safetyWorkflows, /revoke all on function public\.tiknation_founder_review_safety_media_release/, "Asset release review RPC must not be public");
 assert.ok(html.includes('id="safety-age-verification-form"') && html.includes('id="safety-media-release-form"'), "Safety Center must expose age verification and asset-specific release request forms");
 assert.ok(app.includes('tiknation_founder_review_safety_age_verification') && app.includes('tiknation_founder_review_safety_media_release'), "Founder Lock Room must review age and asset release requests");
 const mediaChannelMigration = await readFile(new URL("supabase/migrations/20261215010500_constrain_safety_media_release_channels.sql", root), "utf8");
