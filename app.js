@@ -1253,6 +1253,8 @@ async function loadSafetyVolunteerStatus(){
     status.textContent="Application received · "+(row.status==="approved"?"Approved for further review":"Awaiting review")+". No media has been authorised for use.";
     form.dataset.applicationId=row.id;submit.disabled=true;withdraw.classList.remove("hidden");
     form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
+    if(row.status==="approved")await loadSafetyVolunteerNextSteps(row);
+    else {$("#safety-age-verification-card")?.classList.add("hidden");$("#safety-media-release-card")?.classList.add("hidden");}
     return;
   }
   delete form.dataset.applicationId;
@@ -1277,6 +1279,7 @@ async function loadSafetyVolunteerNextSteps(application){
     ageForm.dataset.applicationId=application.id;ageForm.querySelector("button").disabled=false;return;
   }
   ageForm.dataset.applicationId=application.id;ageForm.querySelector("button").disabled=true;
+  $("#safety-media-release-form").dataset.applicationId=application.id;
   if(age.data.status==="verified"){
     ageStatus.textContent="Age independently verified. You may now request an individual media release. Project participation still requires separate approval.";
     releaseCard.classList.remove("hidden");await loadSafetyMediaReleaseHistory(application.id);
@@ -2091,7 +2094,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  }
  $("#founder-mfa-setup")?.addEventListener("click",startFounderMfa);
  $("#founder-access-open")?.addEventListener("click",async()=>{
-  if(await checkFounder()){accessStatus.textContent="Founder access confirmed.";room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(await checkFounder()){accessStatus.textContent="Founder access confirmed.";room.scrollIntoView({behavior:"smooth",block:"start"});await Promise.all([loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue()]);}
   else if(currentUser&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com"){accessStatus.textContent="Two-step verification is required. Use the authenticator setup button above.";await startFounderMfa();}
   else accessStatus.textContent="Sign in using TikNationStudio@gmail.com to continue.";
  });
