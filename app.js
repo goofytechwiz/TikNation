@@ -1302,8 +1302,16 @@ async function loadSafetyMediaReleaseHistory(applicationId){
   if(error){status.textContent="Your release request history is unavailable.";return}
   if(!data?.length){status.textContent="No asset-specific release requests yet.";list.innerHTML="";return}
   status.textContent=data.length+" individual release request(s). None may be used unless a separate signed release has been reviewed.";
-  list.innerHTML=data.map(r=>'<article class="lock-case"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status)+' · '+esc(r.media_type)+' · '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</small><p>'+esc(r.purpose.replaceAll("_"," "))+' · '+esc(r.audience.replaceAll("_"," "))+'</p></article>').join("");
+  list.innerHTML=data.map(r=>'<article class="lock-case"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status)+' · '+esc(r.media_type)+' · '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</small><p>'+esc(r.purpose.replaceAll("_"," "))+' · '+esc(r.audience.replaceAll("_"," "))+'</p>'+(r.status==="pending"?'<button type="button" class="outline-button" data-release-withdraw="'+esc(r.id)+'">Withdraw request</button>':"")+'</article>').join("");
 }
+$("#safety-media-release-history")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-release-withdraw]");if(!button||!currentUser)return;
+  if(!window.confirm("Withdraw this pending asset-specific release request?"))return;
+  button.disabled=true;
+  const {data,error}=await supabaseClient.from("safety_media_release_requests").update({status:"withdrawn"}).eq("id",button.dataset.releaseWithdraw).eq("user_id",currentUser.id).eq("status","pending").select("id").maybeSingle();
+  if(error||!data){button.disabled=false;toast("The release request could not be withdrawn.");return}
+  toast("Release request withdrawn.");const appId=$("#safety-media-release-form").dataset.applicationId;await loadSafetyMediaReleaseHistory(appId);
+});
 $("#safety-media-release-form")?.addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,status=$("#safety-media-release-status"),button=$("#safety-release-submit");
   if(!currentUser||!form.dataset.applicationId){status.textContent="Complete independent age verification before requesting a release.";return}
@@ -2109,14 +2117,14 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   founderMfaVerifiedThisVisit=true;
   window.TikNationFounderFreshMfaVerified=true;
   const allowed=await checkFounder();
-  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
  });
  async function initializeLockRoom(){
   if(!supabaseClient){room.classList.add("hidden");return}
   const {data}=await supabaseClient.auth.getSession();
   if(data?.session)currentUser=data.session.user;
-  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()]);
+  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue()]);
  }
  initializeLockRoom();
  window.addEventListener("pagehide",()=>{founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;});
