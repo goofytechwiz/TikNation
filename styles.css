@@ -2021,3 +2021,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .discover-reset{margin-top:7px;padding:10px 14px;border:0;border-radius:12px;background:linear-gradient(100deg,#ff91b0,#aa91ed,#65d6c5);color:#fff;font:inherit;font-weight:850;cursor:pointer}
 @media(max-width:700px){.discover-world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.discover-world-tile{min-height:91px;padding:11px 12px}.discover-worlds-heading{margin-top:19px}}
 @media(prefers-reduced-motion:reduce){.discover-world-tile{transition:none!important}}
+
+
+/* Creator Passport — a brighter, more personal profile welcome */
+.profile-banner{min-height:164px;height:auto;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,34px);isolation:isolate}
+.profile-banner-copy{position:relative;z-index:2;display:grid;gap:8px;max-width:72%}
+.profile-banner-copy>span{width:max-content;max-width:100%;padding:6px 10px;border:1px solid #d9ff4588;border-radius:999px;background:#101b2acc;color:#eaff9c;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.profile-banner-copy strong{color:#fff;font:700 clamp(19px,3.5vw,27px)/1.12 'Space Grotesk',sans-serif;text-shadow:0 2px 18px #07111c99}
+.profile-banner-copy small{color:#b8f4ed;font-size:9px;font-weight:900;letter-spacing:2px}
+.profile-banner-orbit{position:relative;flex:0 0 118px;width:118px;height:118px;border:1px solid #baf9ed88;border-radius:50%;box-shadow:0 0 0 12px #52d9ee12,0 0 0 27px #a98bff12,0 0 36px #52d9ee33}
+.profile-banner-orbit:before,.profile-banner-orbit:after{content:"";position:absolute;inset:14px;border:1px solid #d9ff4588;border-radius:50%;transform:rotate(35deg) scaleX(.55)}
+.profile-banner-orbit:after{transform:rotate(-35deg) scaleX(.55);border-color:#ffb7c888}
+.profile-banner-orbit i,.profile-banner-orbit b,.profile-banner-orbit em{position:absolute;font-style:normal;color:#eaff9c;text-shadow:0 0 14px #d9ff45;font-size:18px}
+.profile-banner-orbit i{top:5px;left:49px}.profile-banner-orbit b{right:4px;top:47px;font-size:24px}.profile-banner-orbit em{bottom:4px;left:23px;color:#aef8ed}
+.profile-head{margin-top:-29px}
+@media(max-width:520px){.profile-banner{min-height:146px;padding:17px 15px}.profile-banner-copy{max-width:68%}.profile-banner-copy>span{font-size:8px;letter-spacing:1px}.profile-banner-orbit{flex-basis:88px;width:88px;height:88px;transform:scale(.88);transform-origin:center}.profile-banner-orbit i{left:34px}.profile-banner-orbit b{right:0;top:34px}.profile-banner-orbit em{left:12px}}
+@media(prefers-reduced-motion:reduce){.profile-banner-orbit{animation:none!important}}
