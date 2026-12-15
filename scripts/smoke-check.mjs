@@ -83,7 +83,7 @@ assert.ok(app.includes('data-release-action="revoke"') && app.includes('revocati
 assert.ok(!html.includes('type="file" id="safety'), "Safety volunteer flow must not accept identity documents or media uploads");
 const ageCancellationMigration = await readFile(new URL("supabase/migrations/20261215013500_cancel_age_checks_when_volunteer_application_closes.sql", root), "utf8");
 assert.match(ageCancellationMigration, /status = 'cancelled'/i, "Closing a volunteer application must cancel pending age checks");
-assert.match(ageCancellationMigration, /status in \('withdrawn', 'rejected'\)/i, "Age-check cancellation must cover both withdrawn and rejected applications");
+assert.match(ageCancellationMigration, /status in \\('withdrawn'\\s*,\\s*'rejected'\\)/i, "Age-check cancellation must cover both withdrawn and rejected applications");
 assert.ok(app.includes('age.data.status==="cancelled"') && app.includes('row?.status==="rejected"'), "Volunteer status UI must explain cancelled age checks and rejected applications");
 
 
