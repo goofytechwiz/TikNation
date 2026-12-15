@@ -66,6 +66,8 @@ assert.match(volunteerMigration, /status = 'withdrawn'/i, "Volunteers must be ab
 assert.ok(html.includes('id="safety-volunteer-form"') && html.includes('id="safety-volunteer-media-consent"'), "Safety Center must expose the volunteer form and separate media consent");
 assert.ok(app.includes('safety_media_volunteer_applications') && app.includes('media_consent:mediaConsent'), "Volunteer consent choices must be saved to the private application table");
 assert.ok(app.includes('loadSafetyVolunteerStatus()'), "Safety Center must load the signed-in user's volunteer application status");
+assert.ok(html.includes('id="safety-volunteer-refresh"') && app.includes('addEventListener("click",loadSafetyVolunteerStatus)'), "Volunteers must be able to refresh their private application status");
+assert.ok(!app.includes("review workflow is not live yet"), "Application receipt must not claim the connected founder review workflow is unavailable");
 
 
 const safetyVolunteerReviewMigration = await readFile(new URL("supabase/migrations/20261215001500_add_founder_review_for_safety_volunteers.sql", root), "utf8");
