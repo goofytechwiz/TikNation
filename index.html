@@ -7,7 +7,7 @@
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./tiknation-icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261215-enchanted-universe-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261215-daily-spark-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -50,6 +50,16 @@
             <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
             <span class="hero-star">✦</span><span class="hero-note">MAKE NOISE.<br>MAKE THINGS.<br>MAKE YOUR MARK.</span>
             <span class="hero-planet">✦</span>
+          </div>
+        </section>
+        <section class="daily-spark-card" aria-labelledby="daily-spark-title">
+          <div class="daily-spark-art" aria-hidden="true"><span class="daily-spark-orbit"></span><span class="daily-spark-crystal">✦</span><span class="daily-spark-star spark-one">✧</span><span class="daily-spark-star spark-two">✦</span><span class="daily-spark-star spark-three">✧</span></div>
+          <div class="daily-spark-copy">
+            <div class="daily-spark-kicker"><span>✧ TODAY'S CREATIVE SPARK</span><span class="daily-spark-pill" id="daily-spark-category">ART & DESIGN</span></div>
+            <h2 id="daily-spark-title">Make something ordinary feel magical.</h2>
+            <p id="daily-spark-description">Turn a small everyday moment into a creation that makes someone smile.</p>
+            <div class="daily-spark-actions"><button type="button" class="daily-spark-use" id="daily-spark-use">✦ Use this spark</button><button type="button" class="daily-spark-refresh" id="daily-spark-refresh">↻ Surprise me</button></div>
+            <p class="daily-spark-note" id="daily-spark-status" role="status" aria-live="polite">A little idea can become something wonderful.</p>
           </div>
         </section>
         <section class="home-recovery-card" aria-label="Account recovery help">
@@ -987,5 +997,42 @@
       <div class="comment-form-footer"><small>Up to 1,000 characters.</small><button type="submit" class="primary-button" id="comment-submit">Post comment</button></div>
     </form>
   </dialog>
+<script>
+(function(){
+  var prompts=[
+    {category:"ART & DESIGN",value:"art",title:"Give an everyday object a magical makeover.",description:"Choose something ordinary nearby and redesign it as if it belongs in a fantasy world."},
+    {category:"GAMING",value:"gaming",title:"Invent a world with one impossible rule.",description:"Imagine a game world where gravity, time, or sound works differently. What would players discover?"},
+    {category:"MUSIC",value:"music",title:"Create the soundtrack to a perfect moment.",description:"Pick a feeling—wonder, courage, nostalgia, or mischief—and describe the sound that brings it to life."},
+    {category:"COMEDY",value:"comedy",title:"Turn a tiny inconvenience into an epic story.",description:"Give an everyday mishap a dramatic title, an unexpected twist, and a ridiculous ending."},
+    {category:"FILM & VIDEO",value:"film",title:"Tell a story without saying a single word.",description:"Plan a short visual scene using only expressions, movement, setting, and sound."},
+    {category:"LEARNING",value:"learning",title:"Explain something tricky like it is pure magic.",description:"Choose a skill or idea you know and make it easy, friendly, and fun for a beginner."},
+    {category:"LIFESTYLE",value:"lifestyle",title:"Show the little thing that makes your day brighter.",description:"Share a place, ritual, object, or moment that brings a bit of joy into your everyday life."},
+    {category:"GENERAL",value:"general",title:"Create a postcard from a place that does not exist.",description:"Give your imaginary destination a name, a feeling, and one detail visitors would never forget."},
+    {category:"ART & DESIGN",value:"art",title:"Design a creature inspired by the weather.",description:"Would a thunderstorm become a gentle giant, a tiny trickster, or something nobody has seen before?"},
+    {category:"FILM & VIDEO",value:"film",title:"Open your story with a mysterious sound.",description:"Imagine the first five seconds of a film. What do we hear, what do we see, and what question pulls us in?"}
+  ];
+  var title=document.getElementById("daily-spark-title"),description=document.getElementById("daily-spark-description"),category=document.getElementById("daily-spark-category"),status=document.getElementById("daily-spark-status"),refresh=document.getElementById("daily-spark-refresh"),use=document.getElementById("daily-spark-use");
+  if(!title||!description||!category||!refresh||!use)return;
+  var day=Math.floor(Date.now()/86400000),index=day%prompts.length;
+  function showPrompt(next,announcement){
+    index=(next+prompts.length)%prompts.length;
+    var item=prompts[index];title.textContent=item.title;description.textContent=item.description;category.textContent=item.category;
+    if(status)status.textContent=announcement||"A little idea can become something wonderful.";
+  }
+  showPrompt(index);
+  refresh.addEventListener("click",function(){var next=index;while(next===index)next=Math.floor(Math.random()*prompts.length);showPrompt(next,"Fresh spark unlocked. Make it your own! ✨");});
+  use.addEventListener("click",function(){
+    var item=prompts[index];
+    try{localStorage.setItem("tiknation-post-draft-v1",JSON.stringify({text:item.title+" "+item.description,category:item.value,updatedAt:Date.now()}));}
+    catch(error){if(status)status.textContent="Your spark is ready—open Create Studio to start your post.";return;}
+    var createTab=document.querySelector('[data-go="create"]');
+    if(createTab)createTab.click();
+    var composer=document.getElementById("new-post");
+    if(composer)composer.click();
+    if(status)status.textContent="Your spark is in the composer. Shape it into your own creation! ✨";
+  });
+})();
+</script>
+
 </body>
 </html>
