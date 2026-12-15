@@ -97,6 +97,10 @@ assert.ok(html.includes('data-quiz="trafficking"') && html.includes('data-quiz="
 assert.ok(html.includes("Gift card scams: gift cards are for gifts, not payments") && html.includes("FTC video · Report gift cards used in a scam"), "Scam lessons must cover gift-card scams and link to an official FTC video");
 assert.ok(html.includes("AI voice-cloning and family-emergency scams") && html.includes("verify the emergency through a number you already know"), "Scam lessons must teach safe verification of AI voice-clone emergencies");
 assert.ok(html.includes("Fake check and overpayment scams") && html.includes("Recovery scams"), "Scam lessons must cover additional common fraud patterns");
+assert.ok(html.includes('id="scam-reporting-title"') && html.includes("Report fraud to the Federal Trade Commission") && html.includes("FBI Internet Crime Complaint Center (IC3)"), "Safety Center must include a scam reporting directory");
+assert.ok(html.includes("NCMEC CyberTipline") && html.includes("National Human Trafficking Hotline") && html.includes("Pennsylvania consumer help"), "Reporting directory must include child-safety, trafficking, and Pennsylvania routes");
+assert.ok(html.includes("Elder_Fraud_Tri-fold.pdf") && html.includes("scams%20booklet.pdf"), "Safety Center must link to official printable scam-awareness PDFs");
+assert.ok(html.includes('data-quiz="reporting"'), "Safety Center must include a reporting knowledge check");
 assert.ok((html.match(/data-quiz-answer=/g) || []).length >= 33, "Safety Center must retain and expand interactive quiz questions");
 assert.ok(app.includes('closest("[data-quiz-answer]")') && app.includes("quiz-correct"), "Safety Center quiz answers must be interactive and provide feedback");
 
