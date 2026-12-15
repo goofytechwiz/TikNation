@@ -200,6 +200,7 @@ function renderCreatorPortfolio(){
   renderCreatorAchievements();
   if(!grid||!empty)return;
   const own=creatorWorks.filter(item=>item&&item.status!=="draft");
+  const latestWork=[...own].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
   const pinnedIds=getPinnedCreationIds();
   own.sort((a,b)=>Number(pinnedIds.includes(b.id))-Number(pinnedIds.includes(a.id))||new Date(b.created_at||0)-new Date(a.created_at||0));
   if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
@@ -217,7 +218,7 @@ function renderCreatorPortfolio(){
   if(published)published.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(creatorPublishedTotal)):"—";
   if(recent)recent.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(own.length)):"—";
   if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(creatorPortfolioError?"Unavailable":videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
-  if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":creatorPortfolioError|| (item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.");}
+  if(latest){const item=latestWork;latest.textContent=!currentUser?"Sign in to view your publishing activity.":creatorPortfolioError|| (item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.");}
 
   const spotlight=$("#featured-creation");
   if(spotlight){
@@ -1454,6 +1455,10 @@ function applyProfileTheme(theme, announce=false){
   const chosen=PROFILE_THEMES.includes(theme)?theme:"sunrise";
   const profile=$("#page-profile");
   if(profile)profile.dataset.profileTheme=chosen;
+  const worldCopy={sunrise:["✦ SUNRISE CREATOR WORLD","BRIGHT IDEAS · WARM BEGINNINGS"],ocean:["✦ OCEAN CREATOR WORLD","MAKE WAVES · SHARE YOUR WORLD"],orchid:["✦ ORCHID CREATOR WORLD","A LITTLE WONDER IN EVERYTHING"],meadow:["✦ MEADOW CREATOR WORLD","GROW IDEAS · SHARE A LITTLE JOY"]};
+  const bannerKicker=$("#profile-banner-kicker"),bannerTagline=$("#profile-banner-tagline");
+  if(bannerKicker)bannerKicker.textContent=worldCopy[chosen][0];
+  if(bannerTagline)bannerTagline.textContent=worldCopy[chosen][1];
   document.querySelectorAll("[data-profile-theme]").forEach(button=>{
     const active=button.dataset.profileTheme===chosen;
     button.classList.toggle("selected",active);
