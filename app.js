@@ -330,6 +330,16 @@ $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add
 $("#search-input").addEventListener("input",e=>{discoverQuery=e.target.value;$("#discover-query").value=discoverQuery;renderDiscoverFeed();go("discover")});
 $("#discover-query").addEventListener("input",e=>{discoverQuery=e.target.value;renderDiscoverFeed()});
 $(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$("#discover-surprise")?.addEventListener("click",()=>{
+ const choices=[...$(".discover-categories [data-discover-category]")];
+ const alternatives=choices.filter(item=>item.dataset.discoverCategory!==discoverCategory);
+ const next=alternatives[Math.floor(Math.random()*alternatives.length)];
+ if(!next)return;
+ discoverCategory=next.dataset.discoverCategory;
+ choices.forEach(item=>{const active=item===next;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});
+ renderDiscoverFeed();
+ next.focus({preventScroll:true});
+});
 $("[data-discover-sort]").forEach(button=>button.addEventListener("click",()=>{discoverSort=button.dataset.discoverSort;$("[data-discover-sort]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
 $("#discover-feed").addEventListener("click",event=>{if(event.target.closest("#discover-reset")){discoverCategory="all";discoverQuery="";$("#discover-query").value="";$(".discover-categories [data-discover-category]").forEach(item=>{const active=item.dataset.discoverCategory==="all";item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}});
 const POST_DRAFT_KEY="tiknation-post-draft-v1";
