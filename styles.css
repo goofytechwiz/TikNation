@@ -1889,3 +1889,8 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .safety-quiz-feedback.is-incorrect{background:#fff3e8;color:#85512f}
 .safety-card a[href^="tel:"]{color:#28668d;font-weight:800;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:600px){.safety-quiz{padding:11px}.safety-quiz-question{padding:10px}.safety-quiz-question button{font-size:10.5px}}
+
+/* Safety handbook entry point */
+.safety-handbook-promo{background:linear-gradient(135deg,#edfaff,#f8f5ff);border-color:#cfe5ef}
+.safety-handbook-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:5px 0 8px;padding:10px 16px;border-radius:999px;background:linear-gradient(110deg,#087f8c,#386bb5);color:#fff!important;font-size:12px;font-weight:800;text-decoration:none!important;box-shadow:0 6px 16px rgba(8,127,140,.18)}
+.safety-handbook-link:focus-visible{outline:3px solid #f0b95b;outline-offset:3px}
