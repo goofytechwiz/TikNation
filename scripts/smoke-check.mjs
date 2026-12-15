@@ -91,6 +91,11 @@ const safetyVolunteerReviewMigration = await readFile(new URL("supabase/migratio
 assert.match(safetyVolunteerReviewMigration, /moderator_private\.assert_tiknation_founder\(\)/, "Volunteer review RPCs must require founder authorization");
 assert.match(safetyVolunteerReviewMigration, /revoke all on function public\.tiknation_founder_list_safety_volunteer_applications\(\) from public, anon/i, "Volunteer review queue must not be public");
 assert.ok(html.includes('id="online-safety-learning-title"') && html.includes("NCMEC NetSmartz videos"), "Safety Center must include child-safety education and trusted video resources");
+assert.ok(html.includes('id="trafficking-learning-title"') && html.includes('National Human Trafficking Hotline') && html.includes('DHS Blue Campaign'), "Safety Center must teach trafficking awareness and link to trusted help and videos");
+assert.ok(html.includes('id="scam-learning-title"') && html.includes('FTC · scam-prevention videos') && html.includes('FBI · fraud and scam warning videos'), "Safety Center must cover common online scams with trusted video resources");
+assert.ok(html.includes('data-quiz="trafficking"') && html.includes('data-quiz="scams"') && html.includes('data-quiz="decoys"'), "Safety Center must include knowledge checks for all three learning paths");
+assert.ok(app.includes('closest("[data-quiz-answer]")') && app.includes("quiz-correct"), "Safety Center quiz answers must be interactive and provide feedback");
+
 assert.ok(html.includes('id="safety-volunteer-review-list"'), "Founder Lock Room must include the private volunteer review queue");
 assert.ok(app.includes('tiknation_founder_list_safety_volunteer_applications') && app.includes('tiknation_founder_review_safety_volunteer_application'), "Founder review UI must call the protected review RPCs");
 
