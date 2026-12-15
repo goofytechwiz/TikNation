@@ -76,7 +76,7 @@ assert.ok(html.includes('id="safety-age-verification-form"') && html.includes('i
 assert.ok(app.includes('tiknation_founder_review_safety_age_verification') && app.includes('tiknation_founder_review_safety_media_release'), "Founder Lock Room must review age and asset release requests");
 const mediaChannelMigration = await readFile(new URL("supabase/migrations/20261215010500_constrain_safety_media_release_channels.sql", root), "utf8");
 assert.match(mediaChannelMigration, /channels <@ array/i, "Media release placements must be restricted to approved channel choices");
-assert.ok(app.includes('data-release-withdraw') && app.includes('update({status:"withdrawn"})'), "Volunteers must be able to withdraw pending asset-specific release requests");
+assert.ok(app.includes('data-release-action') && app.includes('update({status:nextStatus})'), "Volunteers must be able to withdraw or request stop-use for their asset-specific releases");
 const releaseRevocationMigration = await readFile(new URL("supabase/migrations/20261215011000_add_media_release_revocation_workflow.sql", root), "utf8");
 assert.match(releaseRevocationMigration, /cascade_safety_volunteer_withdrawal/, "Withdrawing a volunteer application must cascade to pending media requests");
 assert.ok(app.includes('data-release-action="revoke"') && app.includes('revocation_requested'), "Volunteers must be able to request that future use of a recorded asset stop");
