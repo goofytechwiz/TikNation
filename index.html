@@ -383,6 +383,7 @@
         <section class="settings-group lock-room hidden" id="founder-lock-room">
           <div class="lock-room-heading"><div><p class="eyebrow">FOUNDER ONLY · TWO-STEP AUTH REQUIRED</p><h2>🔐 TikNation Founder Lock Room</h2><p class="settings-group-copy">Verification, account enforcement, badge control, and account recovery triage. Every administrative action is recorded.</p></div><span class="lock-room-seal">✦</span></div>
           <div class="lock-room-toolbar"><span id="lock-room-status">Founder access is being checked…</span><button class="settings-action" id="lock-room-refresh" type="button">Refresh room ↻</button></div>
+          <div class="lock-room-panel safety-volunteer-review-panel"><div class="lock-room-panel-head"><div><h3>🛡️ Safety volunteer applications</h3><p>Founder-only review. An approval means an application may proceed to a separate project-specific consent process; it does not authorise investigations or media use.</p></div><button class="settings-action" id="safety-volunteer-review-refresh" type="button">Refresh applications ↻</button></div><p id="safety-volunteer-review-summary" class="settings-save-status" role="status">Loading private applications…</p><div id="safety-volunteer-review-list" aria-live="polite"><p class="blocked-empty">Applications appear here after a volunteer submits.</p></div></div>
           <div class="lock-room-panel"><h3>Find an account</h3><form id="lock-account-search"><label for="lock-account-query">Username or display name</label><input id="lock-account-query" minlength="3" maxlength="80" placeholder="Search TikNation accounts" required><button class="settings-action" type="submit">Search accounts ↗</button></form><div id="lock-account-results" aria-live="polite"><p class="blocked-empty">Search for an account to manage its status or badge.</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Account takeover requests · No sign-in required</h3><p>Private requests submitted from the sign-in screen. Review evidence carefully; marking a case verified does not change login credentials or restore access.</p></div><button class="settings-action" id="lock-recovery-cases-refresh" type="button">Refresh ↻</button></div><div id="lock-recovery-cases-list" aria-live="polite"><p class="blocked-empty">Loading account takeover requests…</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Verified recovery approvals</h3><p>Review the existing secure recovery workflow. Approval requires independently verified ownership and a confirmed recovery channel.</p></div><button class="settings-action" id="lock-verified-recovery-refresh" type="button">Refresh ↻</button></div><div id="lock-verified-recovery-list" aria-live="polite"><p class="blocked-empty">Loading account recovery applications…</p></div></div>
@@ -470,6 +471,46 @@
     <div class="safety-content">
       <div class="dialog-head"><div><p class="eyebrow">TIKNATION · COMMUNITY CARE</p><h2 id="safety-title">Safety Center</h2></div><button type="button" class="close-button" id="safety-close" aria-label="Close Safety Center">✕</button></div>
       <p class="safety-intro">A creative community works best when people feel respected, safe, and in control.</p>
+      <section class="safety-card safety-education-card" aria-labelledby="online-safety-learning-title">
+        <p class="eyebrow">LEARN · RECOGNISE · REPORT</p>
+        <h3 id="online-safety-learning-title">🛡️ Understanding online child safety</h3>
+        <div class="safety-lesson">
+          <h4>What does “decoy” mean?</h4>
+          <p>In online-safety discussions, a <strong>decoy</strong> can mean an adult or authorised investigator who presents a controlled identity to see whether someone believed to be targeting children attempts harmful contact. This work can carry serious safety, privacy, and legal risks and belongs only with properly authorised professionals operating under formal procedures.</p>
+          <p><strong>TikNation is not a decoy sting service.</strong> We do not recruit people to pretend to be children, contact suspected offenders, arrange meetings, bait people, gather evidence through confrontation, or livestream accusations. Our volunteer program is for education, awareness media, and clearly fictional training scenarios only.</p>
+        </div>
+        <div class="safety-lesson">
+          <h4>What is child sexual exploitation or predation?</h4>
+          <p>It is abuse or attempted abuse in which someone seeks to sexually exploit a child. Online offenders may use fake identities, attention, flattery, gifts, promises, secrecy, or emotional pressure to build trust. <strong>Grooming</strong> is a process of building trust or influence to make exploitation easier. It can happen through social media, livestreams, games, and private messages.</p>
+          <p>Warning signs can include an adult pushing a child into private chats, asking for secrecy, moving conversations to another app, requesting sexual images, sending sexual content, offering gifts or money, threatening exposure, or trying to arrange an in-person meeting. One sign alone does not prove a crime; take concerns seriously and report them safely.</p>
+        </div>
+        <div class="safety-lesson safety-danger-lesson">
+          <h4>Why is it dangerous?</h4>
+          <ul>
+            <li>A child may be manipulated into sharing private information or images.</li>
+            <li>Threats or blackmail can cause fear, shame, isolation, and ongoing coercion.</li>
+            <li>Someone may try to identify a child's school, home, routine, or location—or arrange an unsafe meeting.</li>
+            <li>Publicly confronting or naming a suspected person can endanger children, expose private information, interfere with an investigation, and misidentify someone.</li>
+          </ul>
+        </div>
+        <div class="safety-lesson">
+          <h4>What should you do if you are worried?</h4>
+          <ol>
+            <li>Stay calm, listen, and reassure the child they are not to blame.</li>
+            <li>Do not reply as a decoy, threaten anyone, arrange a meeting, or investigate.</li>
+            <li>Keep relevant account names, URLs, dates, and messages where safe. Do not download, copy, or forward suspected child sexual abuse images or videos.</li>
+            <li>Report the account and content through the platform. Tell a trusted adult or safeguarding professional.</li>
+            <li>If a child is in immediate danger, contact emergency services. In the U.S., report suspected online child exploitation to the <a href="https://report.cybertip.org/" target="_blank" rel="noopener noreferrer">NCMEC CyberTipline</a>.</li>
+          </ol>
+        </div>
+        <div class="safety-video-resources">
+          <h4>Educational videos from trusted child-safety organisations</h4>
+          <p>These are external educational resources—not TikNation-produced videos. Choose age-appropriate material and watch with a trusted adult when appropriate.</p>
+          <a href="https://www.ncmec.org/netsmartz/videos" target="_blank" rel="noopener noreferrer">▶ NCMEC NetSmartz videos · online safety for children and teens</a>
+          <a href="https://www.ncmec.org/theissues/onlineenticement" target="_blank" rel="noopener noreferrer">▶ NCMEC · understanding online enticement and warning signs</a>
+          <a href="https://www.dhs.gov/know2protect" target="_blank" rel="noopener noreferrer">▶ U.S. Department of Homeland Security · Know2Protect</a>
+        </div>
+      </section>
       <section class="safety-card decoy-volunteer-card" aria-labelledby="decoy-volunteer-title">
         <p class="eyebrow">OPTIONAL · ADULT VOLUNTEERS ONLY</p>
         <h3 id="decoy-volunteer-title">✦ Decoy &amp; Safety Media Volunteers</h3>
