@@ -1930,3 +1930,38 @@ button:hover:not(:disabled),.quick-links button:hover,.create-option:hover{filte
 .hero-card:before,.welcome-row:after,.page-intro:after{content:"✦  ✧  ·  ✦";position:absolute;right:18px;top:13px;color:rgba(255,255,255,.65);font-size:17px;letter-spacing:12px;pointer-events:none;text-shadow:0 0 14px rgba(255,255,255,.7)}
 @media(max-width:620px){.welcome-row{padding:20px 18px}.hero-card{border-radius:25px}.quick-links{gap:8px}.quick-links button{padding:11px 9px;font-size:10px}.quick-links button span{margin-right:4px}.section-heading h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){button,a,.post-card,.live-person{transition:none!important}.hero-card:before,.welcome-row:after,.page-intro:after{display:none}}
+
+
+/* Rainbow Magic v2 — playful details and joyful tactile feedback */
+:root{--magic-pink:#ff6fa5;--magic-peach:#ffb66e;--magic-aqua:#43d8ce;--magic-blue:#78aaff;--magic-violet:#a18bff;--magic-gold:#ffd66f}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.34;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,196,106,.9) 0 1px,transparent 2px),radial-gradient(circle,rgba(159,139,255,.65) 0 1px,transparent 2px);background-size:83px 91px,127px 119px,173px 157px;background-position:12px 19px,47px 63px,91px 31px;mask-image:linear-gradient(to bottom,#000,transparent 82%)}
+.app-shell{position:relative;z-index:1}
+.topbar{box-shadow:0 7px 28px rgba(117,113,190,.08)}
+.brand{letter-spacing:-.6px}
+.brand-mark{position:relative}
+.brand-mark:after{content:"✦";position:absolute;right:-7px;top:-8px;color:#ffbd57;font:700 13px sans-serif;text-shadow:0 0 8px #ffcf70}
+.hero-card{isolation:isolate}
+.hero-card:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.2) 48%,transparent 72%);background-size:220% 100%;animation:magic-sheen 9s ease-in-out infinite}
+@keyframes magic-sheen{0%,55%{background-position:130% 0}85%,100%{background-position:-30% 0}}
+.hero-star,.hero-planet{filter:drop-shadow(0 0 12px rgba(255,255,255,.85));animation:magic-float 4.5s ease-in-out infinite}
+.hero-planet{animation-delay:-2s}
+@keyframes magic-float{0%,100%{translate:0 0;rotate:-4deg}50%{translate:0 -9px;rotate:7deg}}
+.section-heading{position:relative}
+.section-heading:after{content:"✧";color:#ffb84d;font-size:19px;margin-left:auto;opacity:.9}
+.section-heading .text-button{margin-left:0}
+.live-ring{position:relative}
+.live-ring:after{content:"";position:absolute;inset:-4px;border:1px solid rgba(255,177,96,.55);border-radius:50%;animation:ring-glow 2.8s ease-out infinite}
+@keyframes ring-glow{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.18);opacity:0}}
+.create-option{position:relative;overflow:hidden}
+.create-option:after{content:"✧";position:absolute;right:54px;top:13px;color:#f1a4c4;font-size:16px;opacity:.7;transition:transform .25s,opacity .25s}
+.create-option:hover:after{transform:rotate(35deg) scale(1.35);opacity:1}
+.community-item:nth-child(4n+1) .community-icon{background:linear-gradient(135deg,#ffe0e9,#fff0bf)}
+.community-item:nth-child(4n+2) .community-icon{background:linear-gradient(135deg,#d8fff2,#dce9ff)}
+.community-item:nth-child(4n+3) .community-icon{background:linear-gradient(135deg,#eee3ff,#ffdfee)}
+.community-item:nth-child(4n) .community-icon{background:linear-gradient(135deg,#fff0d5,#ffe0e9)}
+.post-card:hover,.live-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(109,103,169,.19)}
+.quick-links button:active,.create-option:active,.nav-item:active{transform:scale(.975)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:#8c72ed;box-shadow:0 0 0 5px rgba(140,114,237,.15)}
+/* Keep the magic gentle for people who prefer a quieter screen. */
+@media(prefers-reduced-motion:reduce){body:before{display:none}.hero-card:after,.hero-star,.hero-planet,.live-ring:after{animation:none!important}.post-card:hover,.live-card:hover{transform:none}}
+@media(max-width:600px){.topbar{padding-left:14px;padding-right:14px}.top-actions{gap:7px}.brand{font-size:20px}.magic-toggle{font-size:10px;padding:8px 10px}.hero-art{min-height:245px}.hero-card{min-height:unset}.section-heading:after{display:none}}
