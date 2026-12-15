@@ -94,6 +94,10 @@ assert.ok(html.includes('id="online-safety-learning-title"') && html.includes("N
 assert.ok(html.includes('id="trafficking-learning-title"') && html.includes('National Human Trafficking Hotline') && html.includes('DHS Blue Campaign'), "Safety Center must teach trafficking awareness and link to trusted help and videos");
 assert.ok(html.includes('id="scam-learning-title"') && html.includes('FTC · scam-prevention videos') && html.includes('FBI · fraud and scam warning videos'), "Safety Center must cover common online scams with trusted video resources");
 assert.ok(html.includes('data-quiz="trafficking"') && html.includes('data-quiz="scams"') && html.includes('data-quiz="decoys"'), "Safety Center must include knowledge checks for all three learning paths");
+assert.ok(html.includes("Gift card scams: gift cards are for gifts, not payments") && html.includes("FTC video · Report gift cards used in a scam"), "Scam lessons must cover gift-card scams and link to an official FTC video");
+assert.ok(html.includes("AI voice-cloning and family-emergency scams") && html.includes("verify the emergency through a number you already know"), "Scam lessons must teach safe verification of AI voice-clone emergencies");
+assert.ok(html.includes("Fake check and overpayment scams") && html.includes("Recovery scams"), "Scam lessons must cover additional common fraud patterns");
+assert.ok((html.match(/data-quiz-answer=/g) || []).length >= 33, "Safety Center must retain and expand interactive quiz questions");
 assert.ok(app.includes('closest("[data-quiz-answer]")') && app.includes("quiz-correct"), "Safety Center quiz answers must be interactive and provide feedback");
 
 assert.ok(html.includes('id="safety-volunteer-review-list"'), "Founder Lock Room must include the private volunteer review queue");
