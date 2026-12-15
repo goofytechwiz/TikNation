@@ -74,6 +74,9 @@ assert.match(safetyWorkflows, /moderator_private\\.assert_tiknation_founder\\(\\
 assert.match(safetyWorkflows, /revoke all on function public\\.tiknation_founder_review_safety_media_release/, "Asset release review RPC must not be public");
 assert.ok(html.includes('id="safety-age-verification-form"') && html.includes('id="safety-media-release-form"'), "Safety Center must expose age verification and asset-specific release request forms");
 assert.ok(app.includes('tiknation_founder_review_safety_age_verification') && app.includes('tiknation_founder_review_safety_media_release'), "Founder Lock Room must review age and asset release requests");
+const mediaChannelMigration = await readFile(new URL("supabase/migrations/20261215010500_constrain_safety_media_release_channels.sql", root), "utf8");
+assert.match(mediaChannelMigration, /channels <@ array/i, "Media release placements must be restricted to approved channel choices");
+assert.ok(app.includes('data-release-withdraw') && app.includes('update({status:"withdrawn"})'), "Volunteers must be able to withdraw pending asset-specific release requests");
 assert.ok(!html.includes('type="file" id="safety'), "Safety volunteer flow must not accept identity documents or media uploads");
 
 
