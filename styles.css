@@ -1894,3 +1894,39 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .safety-handbook-promo{background:linear-gradient(135deg,#edfaff,#f8f5ff);border-color:#cfe5ef}
 .safety-handbook-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:5px 0 8px;padding:10px 16px;border-radius:999px;background:linear-gradient(110deg,#087f8c,#386bb5);color:#fff!important;font-size:12px;font-weight:800;text-decoration:none!important;box-shadow:0 6px 16px rgba(8,127,140,.18)}
 .safety-handbook-link:focus-visible{outline:3px solid #f0b95b;outline-offset:3px}
+
+
+/* TikNation Rainbow Magic refresh — richer color, joyful motion, clearer playful surfaces */
+:root{--ink:#25345c;--muted:#687a9c;--coral:#ff668e;--orange:#ffb84d;--lilac:#9a79f5;--mint:#35cdbb;--line:#e3e8ff;--paper:#fff}
+body{background:radial-gradient(ellipse at 5% 8%,rgba(255,194,220,.7),transparent 29%),radial-gradient(ellipse at 92% 10%,rgba(135,235,226,.68),transparent 30%),radial-gradient(ellipse at 78% 78%,rgba(255,222,143,.44),transparent 28%),radial-gradient(ellipse at 18% 88%,rgba(180,170,255,.38),transparent 32%),linear-gradient(135deg,#fff8f0 0%,#f5f4ff 48%,#edfffa 100%)}
+.magic-atmosphere{background:radial-gradient(ellipse at 12% 18%,rgba(255,132,183,.34),transparent 34%),radial-gradient(ellipse at 85% 12%,rgba(80,220,210,.4),transparent 34%),radial-gradient(ellipse at 70% 82%,rgba(255,205,96,.32),transparent 36%),linear-gradient(135deg,#e9fbff,#f4edff 53%,#fff0f6)}
+.magic-moon{background:radial-gradient(circle at 35% 30%,#fff 0 5%,#fff8bd 18%,#ffd2e4 42%,rgba(255,225,179,.12) 70%,transparent 72%);filter:drop-shadow(0 0 38px rgba(255,180,98,.75));opacity:.82}
+.magic-mote{background:#fff7c9;box-shadow:0 0 9px 3px rgba(255,193,86,.72),0 0 20px rgba(230,125,207,.55)}
+.app-shell{background:rgba(255,255,255,.76);box-shadow:0 0 90px rgba(75,117,176,.15),0 0 1px rgba(255,255,255,.95) inset}
+.topbar{background:rgba(255,255,255,.86);border-bottom:1px solid rgba(255,255,255,.98)}
+.brand-mark{background:linear-gradient(145deg,#ff668e 0%,#ffb84d 34%,#43cdbd 65%,#9a79f5 100%);box-shadow:0 0 0 4px rgba(255,255,255,.82),0 8px 24px rgba(143,111,217,.3)}
+.magic-toggle{background:linear-gradient(110deg,#fff0b9,#ffe0ec 45%,#e4e0ff 75%,#d9fff3);border-color:#fff;color:#74528f;box-shadow:0 5px 18px rgba(154,121,245,.18)}
+.welcome-row,.page-intro{background:linear-gradient(115deg,#fff0e2 0%,#ffe5f0 34%,#eee6ff 68%,#ddfff5 100%);box-shadow:0 15px 38px rgba(125,105,190,.14),inset 0 1px rgba(255,255,255,.95)}
+.welcome-row h1 span,.page-intro h1 span{background:linear-gradient(100deg,#ff648b,#ff9b55 30%,#9a79f5 65%,#27bcae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-card{background:linear-gradient(115deg,#ff668e 0%,#ffad62 30%,#a27bf1 66%,#35cdbb 100%);box-shadow:0 22px 55px rgba(143,105,201,.28),0 0 34px rgba(100,221,211,.2)}
+.hero-card .pill{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.38);color:white}
+.primary-button,.nav-create{background:linear-gradient(120deg,#ff648b,#ffad56 48%,#9a79f5 100%);box-shadow:0 9px 22px rgba(210,100,151,.3)}
+.quick-links button,.post-card,.live-card,.create-option{border-color:rgba(255,255,255,.96);box-shadow:0 9px 25px rgba(109,103,169,.12)}
+.quick-links button{background:linear-gradient(135deg,#fff 0%,#fff5f8 48%,#f2fffb 100%)}
+.quick-links button span{background:linear-gradient(135deg,#ffe0a8,#ffdce9 45%,#e6ddff 75%,#d9fff2)}
+.post-card{background:linear-gradient(155deg,#fff,#fff6fb 55%,#effff9)}
+.post-art.art-a{background:radial-gradient(circle at 24% 24%,#fff9c7 0 5%,transparent 25%),linear-gradient(135deg,#ff9eb9,#ff7195 48%,#ffc66f)}
+.post-art.art-b{background:radial-gradient(circle at 72% 22%,#ffffffc9 0 5%,transparent 24%),linear-gradient(135deg,#66ddcf,#7cafff 55%,#b58df7)}
+.post-art.art-c{background:radial-gradient(circle at 25% 24%,#fff8c2 0 5%,transparent 23%),linear-gradient(135deg,#ffe18b,#ff987f 55%,#df9ce0)}
+.post-art.art-d{background:radial-gradient(circle at 72% 22%,#ffffffc9 0 5%,transparent 22%),linear-gradient(135deg,#9ce7a9,#49d4c4 55%,#9b91f5)}
+.section-heading h2,.create-section-heading h2{color:#28365e}
+.text-button{color:#dc5e91}
+.chip.selected{background:linear-gradient(110deg,#ff668e,#ffad56 42%,#9a79f5 78%,#35cdbb);box-shadow:0 6px 17px rgba(154,121,245,.22)}
+.nav-item.active{color:#8553bd;background:linear-gradient(135deg,#ffe4ec,#fff0c9 38%,#eee5ff 70%,#ddfff4)}
+.nav-create{background:linear-gradient(140deg,#ff668e,#ffb84d 48%,#9a79f5 78%,#35cdbb);box-shadow:0 9px 23px rgba(172,104,181,.35),inset 0 2px 4px #ffffffb8}
+button,a,.post-card,.live-person{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+button:hover:not(:disabled),.quick-links button:hover,.create-option:hover{filter:saturate(1.13);transform:translateY(-2px)}
+.hero-card,.welcome-row,.page-intro,.home-holo-card,.create-studio-banner{position:relative}
+.hero-card:before,.welcome-row:after,.page-intro:after{content:"✦  ✧  ·  ✦";position:absolute;right:18px;top:13px;color:rgba(255,255,255,.65);font-size:17px;letter-spacing:12px;pointer-events:none;text-shadow:0 0 14px rgba(255,255,255,.7)}
+@media(max-width:620px){.welcome-row{padding:20px 18px}.hero-card{border-radius:25px}.quick-links{gap:8px}.quick-links button{padding:11px 9px;font-size:10px}.quick-links button span{margin-right:4px}.section-heading h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){button,a,.post-card,.live-person{transition:none!important}.hero-card:before,.welcome-row:after,.page-intro:after{display:none}}
