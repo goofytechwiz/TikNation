@@ -1,7 +1,8 @@
-const CACHE = "tiknation-shell-v103";
+const CACHE = "tiknation-shell-v104";
 const CORE = [
   "./",
   "./index.html",
+  "./safety-handbook.html",
   "./styles.css",
   "./app.js",
   "./supabase-config.js",
