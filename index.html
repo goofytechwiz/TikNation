@@ -113,7 +113,7 @@
         <div class="discover-explore-panel">
           <label class="discover-search" for="discover-query"><span aria-hidden="true">⌕</span><input id="discover-query" type="search" placeholder="Search creators, creations, or ideas…" autocomplete="off"><kbd>EXPLORE</kbd></label>
           <div class="discover-controls"><div class="discover-control-copy"><span class="eyebrow">PICK A PATH</span><strong>Explore creative worlds</strong></div><div class="discover-sort" role="group" aria-label="Sort creations"><button type="button" class="is-active" data-discover-sort="popular" aria-pressed="true">Popular</button><button type="button" data-discover-sort="newest" aria-pressed="false">Newest</button></div></div>
-          <div class="discover-worlds-heading"><div><span class="eyebrow">CHOOSE YOUR ADVENTURE</span><strong>Little worlds. Big inspiration.</strong></div><span aria-hidden="true">✧ ✦ ✧</span></div>
+          <div class="discover-worlds-heading"><div><span class="eyebrow">CHOOSE YOUR ADVENTURE</span><strong>Little worlds. Big inspiration.</strong><small>Pick a world or let curiosity choose for you.</small></div><button type="button" class="discover-surprise" id="discover-surprise">✧ Surprise me</button></div>
           <div class="discover-world-grid discover-categories" role="group" aria-label="Explore creative categories">
             <button type="button" class="discover-world-tile world-for-you selected" data-discover-category="all" aria-pressed="true"><span class="world-tile-icon">✨</span><span class="world-tile-name">For you</span><small>A little of everything</small></button>
             <button type="button" class="discover-world-tile world-art" data-discover-category="art" aria-pressed="false"><span class="world-tile-icon">🎨</span><span class="world-tile-name">Art & design</span><small>Color your imagination</small></button>
@@ -124,6 +124,7 @@
             <button type="button" class="discover-world-tile world-learning" data-discover-category="learning" aria-pressed="false"><span class="world-tile-icon">📚</span><span class="world-tile-name">Learning</span><small>Curiosity lives here</small></button>
             <button type="button" class="discover-world-tile world-lifestyle" data-discover-category="lifestyle" aria-pressed="false"><span class="world-tile-icon">🌿</span><span class="world-tile-name">Lifestyle</span><small>Little joys, shared</small></button>
           </div>
+          <div class="discover-create-nudge"><span class="discover-nudge-icon" aria-hidden="true">✦</span><div><strong>Found a little inspiration?</strong><small>Bring your next idea to life in Creator Studio.</small></div><button type="button" data-go="create">Create something ↗</button></div>
         </div>
         <div class="discover-results-head"><div><span class="eyebrow">TREASURES FROM THE NATION</span><p id="discover-results-copy" role="status" aria-live="polite">Gathering inspiration for you…</p></div><span class="discover-sparkle" aria-hidden="true">✦</span></div>
         <div class="feed" id="discover-feed"></div>
