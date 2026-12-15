@@ -1258,7 +1258,7 @@ async function loadSafetyVolunteerStatus(){
     return;
   }
   delete form.dataset.applicationId;
-  status.textContent=row?.status==="withdrawn"?"Your previous application was withdrawn. Pending age checks are cancelled. Any previously recorded media release is queued for a stop-use review; this does not automatically remove material already published. You may submit a new application if you wish.":"No application yet. You can apply privately below.";
+  status.textContent=row?.status==="withdrawn"?"Your previous application was withdrawn. Pending age checks are cancelled. Any previously recorded media release is queued for a stop-use review; this does not automatically remove material already published. You may submit a new application if you wish.":row?.status==="rejected"?"Your previous application was not approved. You may contact TikNation support if you believe this was an error.":"No application yet. You can apply privately below.";
   submit.disabled=false;
   form.querySelectorAll("input,select").forEach(el=>el.disabled=false);
   withdraw.classList.add("hidden");
@@ -1284,7 +1284,7 @@ async function loadSafetyVolunteerNextSteps(application){
     ageStatus.textContent="Age independently verified. You may now request an individual media release. Project participation still requires separate approval.";
     releaseCard.classList.remove("hidden");await loadSafetyMediaReleaseHistory(application.id);
   }else{
-    ageStatus.textContent=age.data.status==="pending"?"Age verification request received. Waiting for private review.":"Age verification was not approved. Contact TikNation support for next steps.";
+    ageStatus.textContent=age.data.status==="pending"?"Age verification request received. Waiting for private review.":age.data.status==="cancelled"?"This age-verification request was cancelled because its volunteer application is no longer active. Submit a new volunteer application if you wish to be considered again.":"Age verification was not approved. Contact TikNation support for next steps.";
   }
 }
 $("#safety-age-verification-form")?.addEventListener("submit",async event=>{
