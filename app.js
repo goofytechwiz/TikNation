@@ -1258,7 +1258,7 @@ async function loadSafetyVolunteerStatus(){
     return;
   }
   delete form.dataset.applicationId;
-  status.textContent=row?.status==="withdrawn"?"Your previous application was withdrawn. You may submit a new one if you wish.":"No application yet. You can apply privately below.";
+  status.textContent=row?.status==="withdrawn"?"Your previous application was withdrawn. Pending age checks are cancelled. Any previously recorded media release is queued for a stop-use review; this does not automatically remove material already published. You may submit a new application if you wish.":"No application yet. You can apply privately below.";
   submit.disabled=false;
   form.querySelectorAll("input,select").forEach(el=>el.disabled=false);
   withdraw.classList.add("hidden");
@@ -1354,7 +1354,7 @@ $("#safety-volunteer-form").addEventListener("submit",async event=>{
 $("#safety-volunteer-withdraw").addEventListener("click",async()=>{
   const form=$("#safety-volunteer-form"),id=form.dataset.applicationId,status=$("#safety-volunteer-status"),button=$("#safety-volunteer-withdraw");
   if(!currentUser||!id)return;
-  if(!window.confirm("Withdraw your volunteer application? This stops it from being considered."))return;
+  if(!window.confirm("Withdraw your volunteer application? This stops it from being considered, cancels any pending age check, and sends any previously recorded media release for a stop-use review. It does not automatically remove material already published."))return;
   button.disabled=true;status.textContent="Withdrawing your application…";
   const result=await supabaseClient.from("safety_media_volunteer_applications").update({status:"withdrawn",withdrawn_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id).select("id").maybeSingle();
   button.disabled=false;
