@@ -1302,15 +1302,16 @@ async function loadSafetyMediaReleaseHistory(applicationId){
   if(error){status.textContent="Your release request history is unavailable.";return}
   if(!data?.length){status.textContent="No asset-specific release requests yet.";list.innerHTML="";return}
   status.textContent=data.length+" individual release request(s). None may be used unless a separate signed release has been reviewed.";
-  list.innerHTML=data.map(r=>'<article class="lock-case"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status)+' · '+esc(r.media_type)+' · '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</small><p>'+esc(r.purpose.replaceAll("_"," "))+' · '+esc(r.audience.replaceAll("_"," "))+'</p>'+(r.status==="pending"?'<button type="button" class="outline-button" data-release-withdraw="'+esc(r.id)+'">Withdraw request</button>':"")+'</article>').join("");
+  list.innerHTML=data.map(r=>'<article class="lock-case"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status.replaceAll("_"," "))+' · '+esc(r.media_type)+' · '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</small><p>'+esc(r.purpose.replaceAll("_"," "))+' · '+esc(r.audience.replaceAll("_"," "))+'</p>'+(r.status==="pending"?'<button type="button" class="outline-button" data-release-action="withdraw" data-release-id="'+esc(r.id)+'">Withdraw request</button>':r.status==="release_recorded"?'<button type="button" class="outline-button" data-release-action="revoke" data-release-id="'+esc(r.id)+'">Request stop-use</button>':r.status==="revocation_requested"?"<small>Stop-use request awaiting private review.</small>":r.status==="revoked"?"<small>Future use marked stopped.</small>":"")+'</article>').join("");
 }
 $("#safety-media-release-history")?.addEventListener("click",async event=>{
-  const button=event.target.closest("[data-release-withdraw]");if(!button||!currentUser)return;
-  if(!window.confirm("Withdraw this pending asset-specific release request?"))return;
+  const button=event.target.closest("[data-release-action]");if(!button||!currentUser)return;
+  const revoke=button.dataset.releaseAction==="revoke",oldStatus=revoke?"release_recorded":"pending",nextStatus=revoke?"revocation_requested":"withdrawn";
+  if(!window.confirm(revoke?"Request that TikNation stop future use of this released asset?":"Withdraw this pending asset-specific release request?"))return;
   button.disabled=true;
-  const {data,error}=await supabaseClient.from("safety_media_release_requests").update({status:"withdrawn"}).eq("id",button.dataset.releaseWithdraw).eq("user_id",currentUser.id).eq("status","pending").select("id").maybeSingle();
-  if(error||!data){button.disabled=false;toast("The release request could not be withdrawn.");return}
-  toast("Release request withdrawn.");const appId=$("#safety-media-release-form").dataset.applicationId;await loadSafetyMediaReleaseHistory(appId);
+  const {data,error}=await supabaseClient.from("safety_media_release_requests").update({status:nextStatus}).eq("id",button.dataset.releaseId).eq("user_id",currentUser.id).eq("status",oldStatus).select("id").maybeSingle();
+  if(error||!data){button.disabled=false;toast("The release request could not be updated.");return}
+  toast(revoke?"Stop-use request submitted.":"Release request withdrawn.");const appId=$("#safety-media-release-form").dataset.applicationId;await loadSafetyMediaReleaseHistory(appId);
 });
 $("#safety-media-release-form")?.addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,status=$("#safety-media-release-status"),button=$("#safety-release-submit");
@@ -1854,7 +1855,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   const rows=Array.isArray(data)?data:[];
   summary.textContent=rows.length+" pending asset-specific release request(s).";
   if(!rows.length){list.innerHTML="<p class='lock-empty'>No pending release requests.</p>";return}
-  list.innerHTML=rows.map(r=>'<article class="lock-case" data-release-request-id="'+esc(r.id)+'"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status)+' · '+esc(r.media_type)+' · '+esc(new Date(r.requested_at).toLocaleString())+'</small><p>Account ID: '+esc(r.user_id)+' · Application: '+esc(r.application_id.slice(0,8))+'</p><p>'+esc(r.asset_description)+'</p><p><b>Purpose:</b> '+esc(r.purpose)+' · <b>Audience:</b> '+esc(r.audience)+'</p><p><b>Placements:</b> '+esc((r.channels||[]).join(", "))+' · <b>Requested period:</b> '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</p><label>Private note (minimum 20 characters)</label><textarea maxlength="2000" data-release-note placeholder="For recording, include the exact phrase: signed release reviewed. Confirm it matches this asset and scope."></textarea><div class="lock-actions"><button type="button" data-release-decision="release_recorded">Record signed release reviewed</button><button type="button" data-release-decision="rejected">Decline request</button></div></article>').join("");
+  list.innerHTML=rows.map(r=>'<article class="lock-case" data-release-request-id="'+esc(r.id)+'"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status.replaceAll("_"," "))+' · '+esc(r.media_type)+' · '+esc(new Date(r.requested_at).toLocaleString())+'</small><p>Account ID: '+esc(r.user_id)+' · Application: '+esc(r.application_id.slice(0,8))+'</p><p>'+esc(r.asset_description)+'</p><p><b>Purpose:</b> '+esc(r.purpose)+' · <b>Audience:</b> '+esc(r.audience)+'</p><p><b>Placements:</b> '+esc((r.channels||[]).join(", "))+' · <b>Requested period:</b> '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</p><label>Private note (minimum 20 characters)</label><textarea maxlength="2000" data-release-note placeholder="'+(r.status==="revocation_requested"?"For revocation, include: future use stopped.":"For recording, include: signed release reviewed. Confirm it matches this asset and scope.")+'"></textarea><div class="lock-actions">'+(r.status==="revocation_requested"?'<button type="button" data-release-decision="revoked">Confirm future use stopped</button>':'<button type="button" data-release-decision="release_recorded">Record signed release reviewed</button><button type="button" data-release-decision="rejected">Decline request</button>')+'</div></article>').join("");
  }
  $("#safety-release-review-refresh")?.addEventListener("click",loadSafetyMediaReleaseQueue);
  $("#safety-release-review-list")?.addEventListener("click",async event=>{
@@ -1862,7 +1863,8 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   const card=button.closest("[data-release-request-id]"),note=card.querySelector("[data-release-note]").value.trim();
   if(note.length<20){toast("Add a private review note of at least 20 characters.");return}
   if(button.dataset.releaseDecision==="release_recorded"&&!note.toLowerCase().includes("signed release reviewed")){toast("Confirm that the signed release was reviewed.");return}
-  if(!window.confirm(button.dataset.releaseDecision==="release_recorded"?"Confirm a separate signed release was reviewed for this exact asset and scope?":"Decline this asset-specific release request?"))return;
+  if(button.dataset.releaseDecision==="revoked"&&!note.toLowerCase().includes("future use stopped")){toast("Confirm that future use has stopped.");return}
+  if(!window.confirm(button.dataset.releaseDecision==="release_recorded"?"Confirm a separate signed release was reviewed for this exact asset and scope?":button.dataset.releaseDecision==="revoked"?"Confirm that future use of this asset has stopped?":"Decline this asset-specific release request?"))return;
   busy=true;button.disabled=true;
   const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_media_release",{p_request_id:card.dataset.releaseRequestId,p_status:button.dataset.releaseDecision,p_reviewer_note:note});
   busy=false;if(error||data!==true){toast(error?.message||"Release request was not updated.");button.disabled=false;return}
