@@ -1239,6 +1239,55 @@ $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEd
 $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
 $("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
 $("#safety-close").addEventListener("click",()=>$("#safety-dialog").close());
+
+async function loadSafetyVolunteerStatus(){
+  const status=$("#safety-volunteer-status"),form=$("#safety-volunteer-form"),submit=$("#safety-volunteer-submit"),withdraw=$("#safety-volunteer-withdraw");
+  if(!status||!form)return;
+  if(!currentUser||!supabaseClient){status.textContent="Sign in to submit a private volunteer application.";form.querySelectorAll("input,select,button").forEach(el=>{el.disabled=true});return}
+  form.querySelectorAll("input,select,button").forEach(el=>{el.disabled=false});
+  status.textContent="Checking your private application…";withdraw.classList.add("hidden");
+  const result=await supabaseClient.from("safety_media_volunteer_applications").select("id,status,created_at,media_consent,media_types").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(result.error){status.textContent="Your application status is unavailable. Please try again later.";submit.disabled=true;return}
+  const row=result.data;
+  if(row&&["pending","approved"].includes(row.status)){
+    status.textContent="Application received · "+(row.status==="approved"?"Approved for further review":"Awaiting review")+". No media has been authorised for use.";
+    form.dataset.applicationId=row.id;submit.disabled=true;withdraw.classList.remove("hidden");
+    form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
+    return;
+  }
+  delete form.dataset.applicationId;
+  status.textContent=row?.status==="withdrawn"?"Your previous application was withdrawn. You may submit a new one if you wish.":"No application yet. You can apply privately below.";
+  submit.disabled=false;
+  form.querySelectorAll("input,select").forEach(el=>el.disabled=false);
+  withdraw.classList.add("hidden");
+}
+$("#safety-volunteer-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,status=$("#safety-volunteer-status"),submit=$("#safety-volunteer-submit");
+  if(!currentUser||!supabaseClient){openAuthDialog();setAuthMode("signin");status.textContent="Sign in before applying.";return}
+  const adult=$("#safety-volunteer-adult").checked,participation=$("#safety-volunteer-participation").checked,mediaConsent=$("#safety-volunteer-media-consent").checked;
+  const mediaTypes=[...form.querySelectorAll('input[name="safety-media-type"]:checked')].map(el=>el.value);
+  if(!adult||!participation){status.textContent="Confirm both adult status and voluntary participation to continue.";return}
+  if(mediaConsent&&!mediaTypes.length){status.textContent="Choose photo, video, or both before recording optional media-consent intent.";return}
+  if(!mediaConsent&&mediaTypes.length){status.textContent="To record selected media types, confirm the separate-release statement—or clear the media selections.";return}
+  submit.disabled=true;submit.textContent="Submitting privately…";status.textContent="Saving your consent choices…";
+  const result=await supabaseClient.from("safety_media_volunteer_applications").insert({user_id:currentUser.id,adult_attestation:true,participation_consent:true,media_consent:mediaConsent,media_types:mediaConsent?mediaTypes:[],media_purpose:$("#safety-volunteer-purpose").value,consent_version:"2026-12-14-v1",consented_at:new Date().toISOString()}).select("id,status").single();
+  if(result.error){status.textContent=result.error.code==="23505"?"You already have an active application. Refresh its status below.":(result.error.message||"Your application could not be saved. Please try again.");submit.disabled=false;submit.textContent="Submit private volunteer application ↗";return}
+  status.textContent="Your private application was received. This is an expression of interest only; no activity or media use is authorised. The reviewer workflow is not live yet.";
+  form.dataset.applicationId=result.data.id;submit.textContent="Application received";$("#safety-volunteer-withdraw").classList.remove("hidden");
+  form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
+});
+$("#safety-volunteer-withdraw").addEventListener("click",async()=>{
+  const form=$("#safety-volunteer-form"),id=form.dataset.applicationId,status=$("#safety-volunteer-status"),button=$("#safety-volunteer-withdraw");
+  if(!currentUser||!id)return;
+  if(!window.confirm("Withdraw your volunteer application? This stops it from being considered."))return;
+  button.disabled=true;status.textContent="Withdrawing your application…";
+  const result=await supabaseClient.from("safety_media_volunteer_applications").update({status:"withdrawn",withdrawn_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id).select("id").maybeSingle();
+  button.disabled=false;
+  if(result.error||!result.data){status.textContent="We couldn't confirm withdrawal. Please refresh and try again.";return}
+  form.reset();delete form.dataset.applicationId;await loadSafetyVolunteerStatus();
+});
+
 $("#my-report-status-refresh").addEventListener("click",loadMyReportStatus);
 $("#safety-dialog").addEventListener("click",event=>{if(event.target===$("#safety-dialog"))$("#safety-dialog").close()});
 const previousGo=go;
