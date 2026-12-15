@@ -1260,6 +1260,68 @@ async function loadSafetyVolunteerStatus(){
   submit.disabled=false;
   form.querySelectorAll("input,select").forEach(el=>el.disabled=false);
   withdraw.classList.add("hidden");
+  await loadSafetyVolunteerNextSteps(row);
+}
+async function loadSafetyVolunteerNextSteps(application){
+  const ageCard=$("#safety-age-verification-card"),releaseCard=$("#safety-media-release-card");
+  const ageStatus=$("#safety-age-verification-status"),releaseStatus=$("#safety-media-release-status");
+  if(!ageCard||!releaseCard)return;
+  ageCard.classList.add("hidden");releaseCard.classList.add("hidden");
+  if(!currentUser||!application||application.status!=="approved")return;
+  ageCard.classList.remove("hidden");
+  const age=await supabaseClient.from("safety_volunteer_age_verifications").select("id,status,requested_at,verification_method").eq("application_id",application.id).maybeSingle();
+  const ageForm=$("#safety-age-verification-form");
+  if(age.error){ageStatus.textContent="Age verification status is unavailable. Refresh and try again.";ageForm.querySelector("button").disabled=true;return}
+  if(!age.data){
+    ageStatus.textContent="Your application is approved for the next stage. Independent age verification is still required.";
+    ageForm.dataset.applicationId=application.id;ageForm.querySelector("button").disabled=false;return;
+  }
+  ageForm.dataset.applicationId=application.id;ageForm.querySelector("button").disabled=true;
+  if(age.data.status==="verified"){
+    ageStatus.textContent="Age independently verified. You may now request an individual media release. Project participation still requires separate approval.";
+    releaseCard.classList.remove("hidden");await loadSafetyMediaReleaseHistory(application.id);
+  }else{
+    ageStatus.textContent=age.data.status==="pending"?"Age verification request received. Waiting for private review.":"Age verification was not approved. Contact TikNation support for next steps.";
+  }
+}
+$("#safety-age-verification-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,status=$("#safety-age-verification-status"),button=form.querySelector("button");
+  if(!currentUser||!form.dataset.applicationId)return;
+  button.disabled=true;status.textContent="Submitting your private age-verification request…";
+  const {error}=await supabaseClient.from("safety_volunteer_age_verifications").insert({application_id:form.dataset.applicationId,user_id:currentUser.id});
+  if(error){status.textContent=error.code==="23505"?"An age-verification request already exists. Refresh your status.":"Your request could not be submitted. Please try again.";button.disabled=false;return}
+  status.textContent="Request received. A founder reviewer will arrange an independent check. Do not send identity documents through TikNation.";
+});
+async function loadSafetyMediaReleaseHistory(applicationId){
+  const list=$("#safety-media-release-history"),status=$("#safety-media-release-status");
+  if(!list||!currentUser)return;
+  const {data,error}=await supabaseClient.from("safety_media_release_requests").select("id,asset_label,media_type,purpose,audience,channels,requested_start_date,requested_end_date,status,requested_at").eq("application_id",applicationId).order("requested_at",{ascending:false}).limit(20);
+  if(error){status.textContent="Your release request history is unavailable.";return}
+  if(!data?.length){status.textContent="No asset-specific release requests yet.";list.innerHTML="";return}
+  status.textContent=data.length+" individual release request(s). None may be used unless a separate signed release has been reviewed.";
+  list.innerHTML=data.map(r=>'<article class="lock-case"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status)+' · '+esc(r.media_type)+' · '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</small><p>'+esc(r.purpose.replaceAll("_"," "))+' · '+esc(r.audience.replaceAll("_"," "))+'</p></article>').join("");
+}
+$("#safety-media-release-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,status=$("#safety-media-release-status"),button=$("#safety-release-submit");
+  if(!currentUser||!form.dataset.applicationId){status.textContent="Complete independent age verification before requesting a release.";return}
+  const channels=[...form.querySelectorAll('input[name="safety-release-channel"]:checked')].map(x=>x.value);
+  const start=$("#safety-release-start").value,end=$("#safety-release-end").value;
+  if(!channels.length){status.textContent="Choose at least one requested placement.";return}
+  if(!$("#safety-release-consent").checked){status.textContent="Confirm the separate-release request statement.";return}
+  if(!start||!end||end<start){status.textContent="Choose a valid requested usage date range.";return}
+  button.disabled=true;status.textContent="Submitting your individual release request…";
+  const {error}=await supabaseClient.from("safety_media_release_requests").insert({
+    application_id:form.dataset.applicationId,user_id:currentUser.id,
+    asset_label:$("#safety-release-asset-label").value.trim(),media_type:$("#safety-release-media-type").value,
+    asset_description:$("#safety-release-description").value.trim(),purpose:$("#safety-release-purpose").value,
+    audience:$("#safety-release-audience").value,channels,requested_start_date:start,requested_end_date:end,
+    consent_to_prepare_release:true,terms_version:"2026-12-15-v1"
+  });
+  if(error){status.textContent="The release request could not be saved. Check the details and try again.";button.disabled=false;return}
+  form.reset();form.dataset.applicationId=form.dataset.applicationId;
+  status.textContent="Request received. This is not permission to use the asset. A separate signed release must be completed and reviewed.";
+  await loadSafetyMediaReleaseHistory(form.dataset.applicationId);button.disabled=false;
+});
 }
 $("#safety-volunteer-refresh")?.addEventListener("click",loadSafetyVolunteerStatus);
 $("#safety-volunteer-form").addEventListener("submit",async event=>{
@@ -1753,6 +1815,49 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(error||data!==true){toast(error?.message||"The application was not updated.");button.disabled=false;return}
   toast("Volunteer application review saved.");await loadSafetyVolunteerReviewQueue();
  });
+ async function loadSafetyAgeVerificationQueue(){
+  if(!await checkFounder())return;
+  const list=$("#safety-age-review-list"),summary=$("#safety-age-review-summary");
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_safety_age_verifications");
+  if(error){summary.textContent="Age verification queue unavailable.";list.innerHTML="<p class='blocked-empty'>Could not load requests.</p>";return}
+  const rows=Array.isArray(data)?data:[];
+  summary.textContent=rows.length+" pending age-verification request(s).";
+  if(!rows.length){list.innerHTML="<p class='lock-empty'>No pending age checks.</p>";return}
+  list.innerHTML=rows.map(r=>'<article class="lock-case" data-age-verification-id="'+esc(r.id)+'"><b>Request '+esc(r.id.slice(0,8))+'</b><small>Application '+esc(r.application_id.slice(0,8))+' · '+esc(new Date(r.requested_at).toLocaleString())+'</small><p>Account ID: '+esc(r.user_id)+'</p><label>Verification method</label><select data-age-method><option value="in_person">In person</option><option value="trusted_third_party">Trusted third party</option><option value="independent_document_check">Independent document check (do not retain a copy)</option></select><label>Private review note (minimum 20 characters)</label><textarea maxlength="1200" data-age-note placeholder="Describe the independent process and outcome. Do not include date of birth or document numbers."></textarea><div class="lock-actions"><button type="button" data-age-decision="verified">Mark age verified</button><button type="button" data-age-decision="rejected">Decline</button></div></article>').join("");
+ }
+ $("#safety-age-review-refresh")?.addEventListener("click",loadSafetyAgeVerificationQueue);
+ $("#safety-age-review-list")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-age-decision]");if(!button||!founder||busy)return;
+  const card=button.closest("[data-age-verification-id]"),note=card.querySelector("[data-age-note]").value.trim(),method=card.querySelector("[data-age-method]").value;
+  if(note.length<20){toast("Add a private review note of at least 20 characters.");return}
+  if(!window.confirm("Record this independent age-verification decision? Do not store ID images or birth dates."))return;
+  busy=true;button.disabled=true;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_age_verification",{p_verification_id:card.dataset.ageVerificationId,p_status:button.dataset.ageDecision,p_method:method,p_reviewer_note:note});
+  busy=false;if(error||data!==true){toast(error?.message||"Age verification was not updated.");button.disabled=false;return}
+  toast("Age verification decision saved.");await loadSafetyAgeVerificationQueue();
+ });
+ async function loadSafetyMediaReleaseQueue(){
+  if(!await checkFounder())return;
+  const list=$("#safety-release-review-list"),summary=$("#safety-release-review-summary");
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_safety_media_release_requests");
+  if(error){summary.textContent="Media release queue unavailable.";list.innerHTML="<p class='blocked-empty'>Could not load requests.</p>";return}
+  const rows=Array.isArray(data)?data:[];
+  summary.textContent=rows.length+" pending asset-specific release request(s).";
+  if(!rows.length){list.innerHTML="<p class='lock-empty'>No pending release requests.</p>";return}
+  list.innerHTML=rows.map(r=>'<article class="lock-case" data-release-request-id="'+esc(r.id)+'"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status)+' · '+esc(r.media_type)+' · '+esc(new Date(r.requested_at).toLocaleString())+'</small><p>Account ID: '+esc(r.user_id)+' · Application: '+esc(r.application_id.slice(0,8))+'</p><p>'+esc(r.asset_description)+'</p><p><b>Purpose:</b> '+esc(r.purpose)+' · <b>Audience:</b> '+esc(r.audience)+'</p><p><b>Placements:</b> '+esc((r.channels||[]).join(", "))+' · <b>Requested period:</b> '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</p><label>Private note (minimum 20 characters)</label><textarea maxlength="2000" data-release-note placeholder="For recording, include the exact phrase: signed release reviewed. Confirm it matches this asset and scope."></textarea><div class="lock-actions"><button type="button" data-release-decision="release_recorded">Record signed release reviewed</button><button type="button" data-release-decision="rejected">Decline request</button></div></article>').join("");
+ }
+ $("#safety-release-review-refresh")?.addEventListener("click",loadSafetyMediaReleaseQueue);
+ $("#safety-release-review-list")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-release-decision]");if(!button||!founder||busy)return;
+  const card=button.closest("[data-release-request-id]"),note=card.querySelector("[data-release-note]").value.trim();
+  if(note.length<20){toast("Add a private review note of at least 20 characters.");return}
+  if(button.dataset.releaseDecision==="release_recorded"&&!note.toLowerCase().includes("signed release reviewed")){toast("Confirm that the signed release was reviewed.");return}
+  if(!window.confirm(button.dataset.releaseDecision==="release_recorded"?"Confirm a separate signed release was reviewed for this exact asset and scope?":"Decline this asset-specific release request?"))return;
+  busy=true;button.disabled=true;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_media_release",{p_request_id:card.dataset.releaseRequestId,p_status:button.dataset.releaseDecision,p_reviewer_note:note});
+  busy=false;if(error||data!==true){toast(error?.message||"Release request was not updated.");button.disabled=false;return}
+  toast("Asset-specific release record updated.");await loadSafetyMediaReleaseQueue();
+ });
  async function loadVerifiedRecoveryQueue(){
   if(!await checkFounder())return;
   const {data,error}=await supabaseClient.rpc("tiknation_founder_list_verified_recovery_queue");
@@ -1908,7 +2013,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   await Promise.all([loadRecoveryCases(),loadAudit(),loadSecurityAudit()]);
  });
  $("#lock-recovery-cases-refresh")?.addEventListener("click",loadRecoveryCases);
- $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])});
+ $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue()])});
  $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
  $("#lock-security-audit-refresh")?.addEventListener("click",loadSecurityAudit);
  $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
