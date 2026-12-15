@@ -565,7 +565,7 @@ $("#video-form").addEventListener("submit",async e=>{
  }
 });
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
-$("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
+$("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#edit-profile").addEventListener("click",openProfileEditor);
 $("#post-text").addEventListener("input",()=>{updatePostComposerPreview();savePostDraft()});$("#post-category").addEventListener("change",savePostDraft);
 $("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:$("#post-category").value||"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();clearPostDraft(false);$("#post-dialog").close();go("home");toast("Your post is live on TikNation!")});
@@ -1237,7 +1237,7 @@ $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem(
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
 $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEditor()});
 $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
-$("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
+$("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#safety-close").addEventListener("click",()=>$("#safety-dialog").close());
 
 async function loadSafetyVolunteerStatus(){
