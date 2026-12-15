@@ -100,7 +100,9 @@ function renderPublicCreatorProfile(profile,works,verification){
   if(url&&type.includes("video"))visual='<video controls playsinline preload="metadata" src="'+escaped(url)+'"></video>';
   else if(url&&type.includes("image"))visual='<img src="'+escaped(url)+'" alt="'+title+'" loading="lazy">';
   const kind=type.includes("video")?"VIDEO":type.includes("image")?"IMAGE":"POST";
-  return '<article class="public-creator-video"><div class="public-creator-media">'+visual+'</div><div class="public-creator-work-copy"><span>'+kind+'</span><strong>'+title+'</strong><p>'+escaped(item.description||"")+'</p><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString(): "Recently shared")+'</small></div></article>';
+  const kindIcon=kind==="VIDEO"?"▶":kind==="IMAGE"?"✿":"✦";
+  const cardClass=kind==="VIDEO"?"work-video":kind==="IMAGE"?"work-image":"work-post";
+  return '<article class="public-creator-video '+cardClass+'"><div class="public-creator-media">'+visual+'<span class="public-creator-kind">'+kindIcon+' '+kind+'</span></div><div class="public-creator-work-copy"><strong>'+title+'</strong><p>'+escaped(item.description||"")+'</p><small>✧ '+escaped(item.created_at?new Date(item.created_at).toLocaleDateString(): "Recently shared")+'</small></div></article>';
  }).join("");
  $("#public-creator-video-count").parentElement.lastChild.textContent=" CREATIONS";
 }
