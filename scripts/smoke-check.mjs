@@ -67,6 +67,14 @@ assert.ok(html.includes('id="safety-volunteer-form"') && html.includes('id="safe
 assert.ok(app.includes('safety_media_volunteer_applications') && app.includes('media_consent:mediaConsent'), "Volunteer consent choices must be saved to the private application table");
 assert.ok(app.includes('loadSafetyVolunteerStatus()'), "Safety Center must load the signed-in user's volunteer application status");
 
+
+const safetyVolunteerReviewMigration = await readFile(new URL("supabase/migrations/20261215001500_add_founder_review_for_safety_volunteers.sql", root), "utf8");
+assert.match(safetyVolunteerReviewMigration, /moderator_private\.assert_tiknation_founder\(\)/, "Volunteer review RPCs must require founder authorization");
+assert.match(safetyVolunteerReviewMigration, /revoke all on function public\.tiknation_founder_list_safety_volunteer_applications\(\) from public, anon/i, "Volunteer review queue must not be public");
+assert.ok(html.includes('id="online-safety-learning-title"') && html.includes("NCMEC NetSmartz videos"), "Safety Center must include child-safety education and trusted video resources");
+assert.ok(html.includes('id="safety-volunteer-review-list"'), "Founder Lock Room must include the private volunteer review queue");
+assert.ok(app.includes('tiknation_founder_list_safety_volunteer_applications') && app.includes('tiknation_founder_review_safety_volunteer_application'), "Founder review UI must call the protected review RPCs");
+
 const requiredIds = [
   "main-content",
   "connection-status",
