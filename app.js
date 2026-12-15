@@ -77,7 +77,21 @@ function renderPublicCreatorProfile(profile,works,verification){
  const videos=items.filter(item=>String(item.media_type||"").toLowerCase().includes("video")&&item.media_url);
  $("#public-creator-video-count").textContent=String(items.length);
  const followers=$("#public-creator-followers");if(followers)followers.dataset.total=followers.textContent;
- const grid=$("#public-creator-grid"),empty=$("#public-creator-empty");
+ const grid=$("#public-creator-grid"),empty=$("#public-creator-empty"),spotlight=$("#public-creator-featured");
+ if(spotlight){
+  const item=items[0];
+  if(item){
+   let mediaUrl="";try{const parsed=new URL(item.media_url||"",location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)mediaUrl=parsed.href}catch{}
+   const type=String(item.media_type||"").toLowerCase();
+   const title=escaped(item.title||(type.includes("video")?"Creator video":"Creator post"));
+   const description=escaped(item.description||"A little world of creativity, shared with the Nation.");
+   let visual='<div class="public-creator-featured-art" aria-hidden="true"><span>✦</span><b>'+escaped((name.trim()[0]||"T").toUpperCase())+'</b></div>';
+   if(mediaUrl&&type.includes("video"))visual='<video controls playsinline preload="metadata" src="'+escaped(mediaUrl)+'"></video>';
+   else if(mediaUrl&&type.includes("image"))visual='<img src="'+escaped(mediaUrl)+'" alt="'+title+'" loading="lazy">';
+   spotlight.innerHTML='<div class="public-creator-featured-media">'+visual+'</div><div class="public-creator-featured-copy"><span class="public-creator-featured-kicker">✦ FEATURED CREATION · LATEST WORK</span><strong>'+title+'</strong><p>'+description+'</p><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently shared")+'</small></div>';
+   spotlight.classList.remove("hidden");
+  }else{spotlight.innerHTML="";spotlight.classList.add("hidden");}
+ }
  empty.classList.toggle("hidden",items.length>0);grid.classList.toggle("hidden",items.length===0);
  grid.innerHTML=items.map(item=>{
   let url="";try{const parsed=new URL(item.media_url||"",location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)url=parsed.href}catch{}
@@ -131,6 +145,7 @@ async function openPublicCreatorProfile(userId,username){
  $("#public-creator-username").textContent="Loading creator profile…";
  $("#public-creator-bio").textContent="";
  $("#public-creator-grid").innerHTML="";
+ $("#public-creator-featured").innerHTML="";$("#public-creator-featured").classList.add("hidden");
  $("#public-creator-empty").classList.add("hidden");
  $("#public-creator-video-count").textContent="—";
  $("#public-creator-followers").textContent="—";
