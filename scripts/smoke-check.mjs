@@ -57,6 +57,16 @@ assert.ok(groupDiscussionMigration.includes("revoke all privileges on table publ
 
 
 
+
+const volunteerMigration = await readFile(new URL("supabase/migrations/20261214233000_create_safety_media_volunteer_applications.sql", root), "utf8");
+assert.match(volunteerMigration, /enable row level security/i, "Volunteer applications must enforce RLS");
+assert.match(volunteerMigration, /revoke all privileges on table public\.safety_media_volunteer_applications from anon, authenticated/i, "Volunteer application table must revoke broad client privileges");
+assert.match(volunteerMigration, /using \(\(select auth\.uid\(\)\) = user_id\)/i, "Volunteer application reads must be owner-only");
+assert.match(volunteerMigration, /status = 'withdrawn'/i, "Volunteers must be able to withdraw their own application");
+assert.ok(html.includes('id="safety-volunteer-form"') && html.includes('id="safety-volunteer-media-consent"'), "Safety Center must expose the volunteer form and separate media consent");
+assert.ok(app.includes('safety_media_volunteer_applications') && app.includes('media_consent:mediaConsent'), "Volunteer consent choices must be saved to the private application table");
+assert.ok(app.includes('loadSafetyVolunteerStatus()'), "Safety Center must load the signed-in user's volunteer application status");
+
 const requiredIds = [
   "main-content",
   "connection-status",
