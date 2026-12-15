@@ -81,6 +81,10 @@ const releaseRevocationMigration = await readFile(new URL("supabase/migrations/2
 assert.match(releaseRevocationMigration, /cascade_safety_volunteer_withdrawal/, "Withdrawing a volunteer application must cascade to pending media requests");
 assert.ok(app.includes('data-release-action="revoke"') && app.includes('revocation_requested'), "Volunteers must be able to request that future use of a recorded asset stop");
 assert.ok(!html.includes('type="file" id="safety'), "Safety volunteer flow must not accept identity documents or media uploads");
+const ageCancellationMigration = await readFile(new URL("supabase/migrations/20261215013500_cancel_age_checks_when_volunteer_application_closes.sql", import.meta.url), "utf8");
+assert.match(ageCancellationMigration, /status = 'cancelled'/i, "Closing a volunteer application must cancel pending age checks");
+assert.match(ageCancellationMigration, /status in \('withdrawn', 'rejected'\)/i, "Age-check cancellation must cover both withdrawn and rejected applications");
+assert.ok(app.includes('age.data.status==="cancelled"') && app.includes('row?.status==="rejected"'), "Volunteer status UI must explain cancelled age checks and rejected applications");
 
 
 const safetyVolunteerReviewMigration = await readFile(new URL("supabase/migrations/20261215001500_add_founder_review_for_safety_volunteers.sql", root), "utf8");
