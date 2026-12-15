@@ -1058,7 +1058,7 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .profile-customizer-heading h3{font:700 16px 'Space Grotesk';margin:3px 0 0}
 .profile-customizer-hint{font-size:8px;font-weight:900;letter-spacing:.8px;color:#89839b}
 .profile-customizer>p{font-size:11px;color:var(--muted);margin:8px 0 13px}
-.profile-theme-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.profile-theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .profile-theme-choice{display:grid;justify-items:center;gap:6px;padding:10px 5px;border:1px solid #ebe5f0;border-radius:13px;background:#fff;color:#5d5b70;font:700 10px 'DM Sans'}
 .profile-theme-choice.selected{border-color:#9d83e8;box-shadow:0 0 0 2px #9d83e822;background:#fcfaff}
 .theme-swatch{width:30px;height:30px;border-radius:50%;display:block;border:3px solid #fff;box-shadow:0 0 0 1px #dcd6e6}
@@ -1066,14 +1066,20 @@ body.reduce-motion .page.active,body.reduce-motion .home-holo-card.holo-nation-c
 .swatch-ocean{background:linear-gradient(135deg,#45c5cf,#688ce9)}
 .swatch-orchid{background:linear-gradient(135deg,#a77bea,#ed91c7)}
 .swatch-meadow{background:linear-gradient(135deg,#68c99a,#c3d86e)}
+.swatch-candy{background:linear-gradient(135deg,#ff78a9,#ffcf70 55%,#a98af6)}
+.swatch-starlight{background:linear-gradient(135deg,#5269c9,#9b83f2 55%,#53cbd5)}
 #page-profile[data-profile-theme="sunrise"] .profile-banner{background:linear-gradient(115deg,#ff9a9e,#fad0c4 48%,#fbc2eb)}
 #page-profile[data-profile-theme="ocean"] .profile-banner{background:linear-gradient(115deg,#43c6d5,#5b86e5 55%,#8b9df2)}
 #page-profile[data-profile-theme="orchid"] .profile-banner{background:linear-gradient(115deg,#a18cd1,#d7a5df 55%,#fbc2eb)}
 #page-profile[data-profile-theme="meadow"] .profile-banner{background:linear-gradient(115deg,#56ab91,#a8d5a2 55%,#dce8a8)}
+#page-profile[data-profile-theme="candy"] .profile-banner{background:linear-gradient(115deg,#ff79a8,#ffc56f 52%,#a98af6)}
+#page-profile[data-profile-theme="starlight"] .profile-banner{background:radial-gradient(circle at 78% 28%,#ffffff77 0 2px,transparent 3px),linear-gradient(115deg,#4058b8,#806fd4 55%,#42bfc5)}
 #page-profile[data-profile-theme="sunrise"] .avatar-large{background:linear-gradient(135deg,#ff8a9b,#ffc77b)}
 #page-profile[data-profile-theme="ocean"] .avatar-large{background:linear-gradient(135deg,#45c5cf,#688ce9)}
 #page-profile[data-profile-theme="orchid"] .avatar-large{background:linear-gradient(135deg,#a77bea,#ed91c7)}
 #page-profile[data-profile-theme="meadow"] .avatar-large{background:linear-gradient(135deg,#68c99a,#c3d86e)}
+#page-profile[data-profile-theme="candy"] .avatar-large{background:linear-gradient(135deg,#ff78a9,#ffcf70 55%,#a98af6)}
+#page-profile[data-profile-theme="starlight"] .avatar-large{background:linear-gradient(135deg,#5269c9,#9b83f2 55%,#53cbd5)}
 @media(max-width:390px){.profile-theme-options{gap:5px}.profile-theme-choice{font-size:9px;padding:9px 2px}}
 
 
