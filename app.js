@@ -192,6 +192,23 @@ function renderCreatorPortfolio(){
   if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(creatorPortfolioError?"Unavailable":videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
   if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":creatorPortfolioError|| (item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.");}
 
+  const spotlight=$("#featured-creation");
+  if(spotlight){
+    const item=own[0];
+    if(item&&!creatorPortfolioError){
+      const title=escaped(item.title||"Untitled creation");
+      const caption=escaped(item.description||item.title||"A new creation from this creator.");
+      const type=String(item.media_type||"").toLowerCase();
+      let media="";
+      try{const u=new URL(item.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)media=u.href}catch{}
+      let visual='<div class="featured-creation-art" aria-hidden="true"><span>✦</span><b>'+escaped((currentProfile?.display_name||currentProfile?.username||"T")[0].toUpperCase())+'</b><small>MADE IN TIKNATION</small></div>';
+      if(media&&type.includes("video"))visual='<video class="featured-creation-media" controls playsinline preload="metadata" src="'+escaped(media)+'"></video>';
+      else if(media&&type.includes("image"))visual='<img class="featured-creation-media" src="'+escaped(media)+'" alt="'+title+'" loading="lazy">';
+      const kind=type.includes("video")?"VIDEO":type.includes("image")?"IMAGE":"POST";
+      spotlight.innerHTML='<div class="featured-creation-visual">'+visual+'</div><div class="featured-creation-copy"><span class="featured-creation-kicker">✦ AUTO-FEATURED · LATEST PUBLISHED WORK</span><span class="featured-creation-type">'+kind+'</span><h4>'+title+'</h4><p>'+caption+'</p><small>Your newest published creation is highlighted here automatically.</small></div>';
+      spotlight.classList.remove("hidden");
+    }else{spotlight.innerHTML="";spotlight.classList.add("hidden");}
+  }
   empty.classList.toggle("hidden",own.length>0||Boolean(creatorPortfolioError));grid.classList.toggle("hidden",own.length===0);
   grid.innerHTML=own.map(item=>{
     const title=escaped(item.title||"Untitled creation"),caption=escaped(item.description||item.title||"Shared a new creation.");
