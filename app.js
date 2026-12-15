@@ -1239,6 +1239,22 @@ $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEd
 $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
 $("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#safety-close").addEventListener("click",()=>$("#safety-dialog").close());
+$("#safety-dialog").addEventListener("click",event=>{
+  const choice=event.target.closest("[data-quiz-answer]");
+  if(!choice)return;
+  const question=choice.closest(".safety-quiz-question");
+  if(!question)return;
+  const correct=choice.dataset.quizAnswer===question.dataset.correct;
+  const feedback=question.querySelector(".safety-quiz-feedback");
+  question.querySelectorAll("[data-quiz-answer]").forEach(button=>{
+    button.disabled=true;
+    button.classList.toggle("quiz-correct",button.dataset.quizAnswer===question.dataset.correct);
+    button.classList.toggle("quiz-incorrect",button===choice&&!correct);
+  });
+  feedback.textContent=(correct?"✓ Correct. ":"Not quite. ")+question.dataset.explanation;
+  feedback.classList.toggle("is-correct",correct);
+  feedback.classList.toggle("is-incorrect",!correct);
+});
 
 async function loadSafetyVolunteerStatus(){
   const status=$("#safety-volunteer-status"),form=$("#safety-volunteer-form"),submit=$("#safety-volunteer-submit"),withdraw=$("#safety-volunteer-withdraw");
