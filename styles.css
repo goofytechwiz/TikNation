@@ -1829,3 +1829,22 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .app-update-status button:disabled{opacity:.65;cursor:wait}
 @media(max-width:520px){.app-update-status{margin:0 0 10px;padding:9px 11px;font-size:10px}.app-update-status button{padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.app-update-status button{transition:none}}
+
+/* Decoy & safety media volunteer application */
+.decoy-volunteer-card{background:linear-gradient(145deg,#fff,#fff7fb 55%,#f0fffa);border:1px solid #e9e0f0}
+.decoy-volunteer-card h3{font:700 19px 'Space Grotesk';margin:0 0 9px}
+.decoy-volunteer-card>p:not(.eyebrow){font-size:12px;line-height:1.65;color:#66677d}
+.decoy-boundaries{padding:14px 15px;border-radius:14px;background:#fff3e8;border:1px solid #ffe2c6;margin:14px 0}
+.decoy-boundaries strong,.decoy-media-choice>strong{font-size:12px;color:#6a4d45}
+.decoy-boundaries ul{padding-left:19px;margin:8px 0 0;color:#695e65;font-size:11px;line-height:1.65}
+.safety-volunteer-status{padding:11px 13px;border-radius:12px;background:#edf9f5;color:#397566;font-size:11px;line-height:1.55}
+.safety-volunteer-form{display:grid;gap:12px;margin-top:12px}
+.safety-consent-row{display:flex;align-items:flex-start;gap:10px;font-size:11px;line-height:1.55;color:#55566d}
+.safety-consent-row input{flex:0 0 auto;margin-top:2px;accent-color:#d76b91;width:17px;height:17px}
+.decoy-media-choice{padding:13px;border:1px solid #ece4f1;border-radius:14px;background:#fff}
+.decoy-media-choice>p{font-size:10px;color:#77758d;margin:5px 0 10px}
+.decoy-media-choice .safety-consent-row{margin:9px 0}
+#safety-volunteer-purpose{width:100%;border:1px solid #e9e0f0;border-radius:11px;padding:11px;background:#fff;color:#4f5066;font:11px 'DM Sans'}
+.safety-volunteer-form .primary-button{width:100%}
+.safety-volunteer-form .outline-button{justify-self:start}
+@media(max-width:600px){.decoy-volunteer-card{padding:15px}.decoy-boundaries{padding:12px}.safety-volunteer-form .primary-button{font-size:11px}}
