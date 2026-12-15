@@ -1261,6 +1261,7 @@ async function loadSafetyVolunteerStatus(){
   form.querySelectorAll("input,select").forEach(el=>el.disabled=false);
   withdraw.classList.add("hidden");
 }
+$("#safety-volunteer-refresh")?.addEventListener("click",loadSafetyVolunteerStatus);
 $("#safety-volunteer-form").addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.currentTarget,status=$("#safety-volunteer-status"),submit=$("#safety-volunteer-submit");
@@ -1273,7 +1274,7 @@ $("#safety-volunteer-form").addEventListener("submit",async event=>{
   submit.disabled=true;submit.textContent="Submitting privately…";status.textContent="Saving your consent choices…";
   const result=await supabaseClient.from("safety_media_volunteer_applications").insert({user_id:currentUser.id,adult_attestation:true,participation_consent:true,media_consent:mediaConsent,media_types:mediaConsent?mediaTypes:[],media_purpose:$("#safety-volunteer-purpose").value,consent_version:"2026-12-14-v1",consented_at:new Date().toISOString()}).select("id,status").single();
   if(result.error){status.textContent=result.error.code==="23505"?"You already have an active application. Refresh its status below.":(result.error.message||"Your application could not be saved. Please try again.");submit.disabled=false;submit.textContent="Submit private volunteer application ↗";return}
-  status.textContent="Your private application was received. This is an expression of interest only; no activity or media use is authorised. The reviewer workflow is not live yet.";
+  status.textContent="Your private application was received. It is now in the private founder review queue. This is an expression of interest only; no activity or media use is authorised.";
   form.dataset.applicationId=result.data.id;submit.textContent="Application received";$("#safety-volunteer-withdraw").classList.remove("hidden");
   form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
 });
