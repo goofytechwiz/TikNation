@@ -1863,3 +1863,5 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .safety-volunteer-review-case textarea{width:100%;min-height:72px;margin:8px 0;padding:10px;border:1px solid #e2dce9;border-radius:10px;font:11px 'DM Sans'}
 .safety-volunteer-review-case .lock-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){.safety-lesson{padding:11px}.safety-video-resources{padding:12px}}
+
+.safety-volunteer-refresh{margin:-3px 0 10px;font-size:10px}
