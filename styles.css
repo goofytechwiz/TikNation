@@ -1872,3 +1872,20 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .safety-release-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #safety-media-release-history{display:grid;gap:8px;margin-top:12px}
 @media(max-width:420px){.safety-release-dates{grid-template-columns:1fr}}
+
+
+/* Safety learning paths and accessible knowledge checks */
+.safety-quiz{display:grid;gap:12px;margin-top:14px;padding:14px;border:1px solid #e4eaf0;border-radius:15px;background:linear-gradient(145deg,#f8f5ff,#f0fffa)}
+.safety-quiz>h4{font:700 14px 'Space Grotesk';margin:0;color:#314d65}
+.safety-quiz-question{display:grid;gap:8px;padding:12px;border-radius:12px;background:#fff;border:1px solid #e8e6f0}
+.safety-quiz-question>p:first-child{font-size:12px;font-weight:800;color:#343451;margin:0 0 3px}
+.safety-quiz-question button{width:100%;padding:10px 11px;border:1px solid #e8e3ef;border-radius:10px;background:#fff;text-align:left;color:#5d6076;font-size:11px;line-height:1.45}
+.safety-quiz-question button:disabled{cursor:default;opacity:1}
+.safety-quiz-question button.quiz-correct{border-color:#4bbd9c;background:#e9fbf4;color:#176b53;font-weight:800}
+.safety-quiz-question button.quiz-incorrect{border-color:#e88b91;background:#fff0f0;color:#9a4148}
+.safety-quiz-feedback{display:none;margin:3px 0 0!important;padding:9px 10px;border-radius:9px;font-size:11px!important;line-height:1.5!important}
+.safety-quiz-feedback.is-correct,.safety-quiz-feedback.is-incorrect{display:block}
+.safety-quiz-feedback.is-correct{background:#e9fbf4;color:#176b53}
+.safety-quiz-feedback.is-incorrect{background:#fff3e8;color:#85512f}
+.safety-card a[href^="tel:"]{color:#28668d;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:600px){.safety-quiz{padding:11px}.safety-quiz-question{padding:10px}.safety-quiz-question button{font-size:10.5px}}
