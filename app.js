@@ -1450,12 +1450,12 @@ document.querySelectorAll("[data-profile-tab]").forEach(button => {
 
 
 /* Creator profile appearance: a device-local visual preference. */
-const PROFILE_THEMES = ["sunrise","ocean","orchid","meadow"];
+const PROFILE_THEMES = ["sunrise","ocean","orchid","meadow","candy","starlight"];
 function applyProfileTheme(theme, announce=false){
   const chosen=PROFILE_THEMES.includes(theme)?theme:"sunrise";
   const profile=$("#page-profile");
   if(profile)profile.dataset.profileTheme=chosen;
-  const worldCopy={sunrise:["✦ SUNRISE CREATOR WORLD","BRIGHT IDEAS · WARM BEGINNINGS"],ocean:["✦ OCEAN CREATOR WORLD","MAKE WAVES · SHARE YOUR WORLD"],orchid:["✦ ORCHID CREATOR WORLD","A LITTLE WONDER IN EVERYTHING"],meadow:["✦ MEADOW CREATOR WORLD","GROW IDEAS · SHARE A LITTLE JOY"]};
+  const worldCopy={sunrise:["✦ SUNRISE CREATOR WORLD","BRIGHT IDEAS · WARM BEGINNINGS"],ocean:["✦ OCEAN CREATOR WORLD","MAKE WAVES · SHARE YOUR WORLD"],orchid:["✦ ORCHID CREATOR WORLD","A LITTLE WONDER IN EVERYTHING"],meadow:["✦ MEADOW CREATOR WORLD","GROW IDEAS · SHARE A LITTLE JOY"],candy:["✦ CANDY CREATOR WORLD","COLOR OUTSIDE THE LINES · STAY SWEET"],starlight:["✦ STARLIGHT CREATOR WORLD","DREAM BIG · SHINE YOUR OWN WAY"]};
   const bannerKicker=$("#profile-banner-kicker"),bannerTagline=$("#profile-banner-tagline");
   if(bannerKicker)bannerKicker.textContent=worldCopy[chosen][0];
   if(bannerTagline)bannerTagline.textContent=worldCopy[chosen][1];
