@@ -1719,6 +1719,39 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   status.textContent=founder?"Founder access verified · fresh two-step check complete for this visit.":"Founder Lock Room is locked. Sign in as the founder and complete a fresh authenticator check.";
   return founder;
  }
+ async function loadSafetyVolunteerReviewQueue(){
+  if(!await checkFounder())return;
+  const list=$("#safety-volunteer-review-list"),summary=$("#safety-volunteer-review-summary");
+  if(!list||!summary)return;
+  summary.textContent="Loading private volunteer applications…";
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_safety_volunteer_applications");
+  if(error){summary.textContent="The private application queue could not be loaded.";list.innerHTML='<p class="blocked-empty">Founder review is unavailable. Check the secure connection and try again.</p>';return}
+  const rows=Array.isArray(data)?data:[];
+  summary.textContent=rows.filter(r=>r.status==="pending").length+" awaiting review · "+rows.length+" total applications";
+  if(!rows.length){list.innerHTML='<p class="lock-empty">No volunteer applications yet.</p>';return}
+  list.innerHTML=rows.map(r=>`<article class="lock-case safety-volunteer-review-case" data-volunteer-application-id="${esc(r.id)}">
+    <div><b>Application ${esc(r.id.slice(0,8))}</b><small>${esc(r.status)} · ${esc(new Date(r.created_at).toLocaleString())}</small></div>
+    <p><b>Account ID:</b> ${esc(r.user_id)}</p>
+    <p><b>Adult self-attestation:</b> ${r.adult_attestation?"Yes":"No"} · <b>Participation consent:</b> ${r.participation_consent?"Yes":"No"}</p>
+    <p><b>Optional media interest:</b> ${r.media_consent?esc((r.media_types||[]).join(", ")||"Not specified"):"Not requested"} · <b>Purpose:</b> ${esc(r.media_purpose)}</p>
+    <p><b>Consent version:</b> ${esc(r.consent_version)}</p>
+    ${r.reviewer_note?`<p class="lock-note">Previous note: ${esc(r.reviewer_note)}</p>`:""}
+    ${r.status==="pending"?`<label>Private review note (minimum 12 characters)</label><textarea maxlength="2000" data-volunteer-review-note placeholder="Record the review decision and any follow-up required."></textarea><div class="lock-actions"><button type="button" data-volunteer-review="approved">Approve for next-stage review</button><button type="button" data-volunteer-review="rejected">Decline application</button></div>`:""}
+  </article>`).join("");
+ }
+ $("#safety-volunteer-review-refresh")?.addEventListener("click",loadSafetyVolunteerReviewQueue);
+ $("#safety-volunteer-review-list")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-volunteer-review]");
+  if(!button||!founder||busy)return;
+  const card=button.closest("[data-volunteer-application-id]"),note=card?.querySelector("[data-volunteer-review-note]")?.value.trim()||"";
+  if(note.length<12){toast("Add a private review note of at least 12 characters.");return}
+  if(!window.confirm(button.dataset.volunteerReview==="approved"?"Approve this application for a separate next-stage review? This does not authorise media use or operational activity.":"Decline this volunteer application?"))return;
+  busy=true;button.disabled=true;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_volunteer_application",{p_application_id:card.dataset.volunteerApplicationId,p_status:button.dataset.volunteerReview,p_reviewer_note:note});
+  busy=false;
+  if(error||data!==true){toast(error?.message||"The application was not updated.");button.disabled=false;return}
+  toast("Volunteer application review saved.");await loadSafetyVolunteerReviewQueue();
+ });
  async function loadVerifiedRecoveryQueue(){
   if(!await checkFounder())return;
   const {data,error}=await supabaseClient.rpc("tiknation_founder_list_verified_recovery_queue");
@@ -1874,7 +1907,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   await Promise.all([loadRecoveryCases(),loadAudit(),loadSecurityAudit()]);
  });
  $("#lock-recovery-cases-refresh")?.addEventListener("click",loadRecoveryCases);
- $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
+ $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])});
  $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
  $("#lock-security-audit-refresh")?.addEventListener("click",loadSecurityAudit);
  $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
@@ -1909,7 +1942,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   button.disabled=false;out.textContent=error?(data?.error||error.message||"Request could not be submitted."):(data?.message||"Your private recovery request has been received. Do not send anyone your password or sign-in codes.");
   if(!error)e.target.reset();
  });
- window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])}};
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])}};
 
  let founderFactorId="",founderChallengeId="";
  const accessStatus=$("#founder-access-status"),mfaPanel=$("#founder-mfa-panel"),mfaMessage=$("#founder-mfa-message");
@@ -1967,14 +2000,14 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   founderMfaVerifiedThisVisit=true;
   window.TikNationFounderFreshMfaVerified=true;
   const allowed=await checkFounder();
-  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
  });
  async function initializeLockRoom(){
   if(!supabaseClient){room.classList.add("hidden");return}
   const {data}=await supabaseClient.auth.getSession();
   if(data?.session)currentUser=data.session.user;
-  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);
+  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()]);
  }
  initializeLockRoom();
  window.addEventListener("pagehide",()=>{founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;});
@@ -1984,6 +2017,6 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(session?.user) currentUser=session.user;
   else if(event==="SIGNED_OUT") currentUser=null;
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;}
-  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
+  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])});
  });
 })();
