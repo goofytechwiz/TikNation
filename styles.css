@@ -1848,3 +1848,18 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 .safety-volunteer-form .primary-button{width:100%}
 .safety-volunteer-form .outline-button{justify-self:start}
 @media(max-width:600px){.decoy-volunteer-card{padding:15px}.decoy-boundaries{padding:12px}.safety-volunteer-form .primary-button{font-size:11px}}
+
+/* Child-safety education and volunteer reviewer desk */
+.safety-education-card{background:linear-gradient(145deg,#f4fbff,#fff 52%,#f8f4ff);border:1px solid #dceaf3}
+.safety-education-card h3{font:700 19px 'Space Grotesk';margin:0 0 12px}
+.safety-lesson{padding:13px 14px;margin:10px 0;border:1px solid #e4eaf0;border-radius:14px;background:rgba(255,255,255,.88)}
+.safety-lesson h4,.safety-video-resources h4{font:700 13px 'Space Grotesk';margin:0 0 7px;color:#314d65}
+.safety-lesson p,.safety-lesson li,.safety-video-resources p{font-size:11px;line-height:1.65;color:#5e6878}
+.safety-lesson ul,.safety-lesson ol{padding-left:19px;margin:7px 0}
+.safety-danger-lesson{background:#fff8f1;border-color:#f2dfcf}
+.safety-video-resources{display:grid;gap:9px;padding:14px;border-radius:14px;background:#eaf5ff}
+.safety-video-resources a{font-size:11px;font-weight:750;color:#28668d;text-decoration:underline;text-underline-offset:3px}
+.safety-volunteer-review-panel .lock-case{margin-top:12px}
+.safety-volunteer-review-case textarea{width:100%;min-height:72px;margin:8px 0;padding:10px;border:1px solid #e2dce9;border-radius:10px;font:11px 'DM Sans'}
+.safety-volunteer-review-case .lock-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.safety-lesson{padding:11px}.safety-video-resources{padding:12px}}
