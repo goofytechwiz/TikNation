@@ -1865,3 +1865,10 @@ dialog button:not(.primary-button):not(.auth-button){border-color:rgba(117,161,1
 @media(max-width:600px){.safety-lesson{padding:11px}.safety-video-resources{padding:12px}}
 
 .safety-volunteer-refresh{margin:-3px 0 10px;font-size:10px}
+
+.safety-workflow-card{border:1px solid rgba(39,160,185,.25);background:linear-gradient(145deg,rgba(233,250,255,.95),rgba(255,255,255,.94))}
+.safety-release-channels{border:1px solid rgba(22,116,145,.2);border-radius:14px;padding:10px 12px;margin:8px 0}
+.safety-release-channels legend{font-weight:800;font-size:12px;padding:0 5px}
+.safety-release-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#safety-media-release-history{display:grid;gap:8px;margin-top:12px}
+@media(max-width:420px){.safety-release-dates{grid-template-columns:1fr}}
