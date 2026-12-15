@@ -2109,3 +2109,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .public-creator-work-copy>small{margin-top:2px;font-size:9px}
 @media(max-width:480px){.public-creator-grid{gap:10px}.public-creator-video{border-radius:14px}.public-creator-kind{top:7px;left:7px;padding:5px 7px;font-size:7px}.public-creator-work-copy{padding:10px}.public-creator-work-copy>strong{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.public-creator-video{transition:none}.public-creator-video:hover{transform:none}}
+
+
+/* Discover — immersive creative-world experience */
+.discover-intro{position:relative;padding:clamp(18px,3vw,28px);margin:0 0 15px;overflow:hidden;border:1px solid #e2e8fa;border-radius:25px;background:radial-gradient(circle at 86% 20%,#ffffffc9 0 4%,transparent 5%),radial-gradient(circle at 78% 75%,#ffffff99 0 2%,transparent 3%),linear-gradient(118deg,#e1fff5 0%,#e5efff 48%,#fff0f6 100%);box-shadow:0 12px 30px #7185b011}
+.discover-intro:after{content:"✧";position:absolute;right:8%;top:8%;color:#fff;font-size:clamp(44px,7vw,78px);text-shadow:0 4px 24px #9d8be766;pointer-events:none}
+.discover-intro h1,.discover-intro .subcopy,.discover-intro .eyebrow{position:relative;z-index:1}
+.discover-intro h1{color:#344e70}
+.discover-intro h1 span{color:#6b9eaa}
+.discover-intro .subcopy{max-width:560px;color:#627b91}
+.discover-worlds-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.discover-worlds-heading>div{display:grid;gap:4px}
+.discover-worlds-heading>div>small{color:#8794a8;font-size:10px;line-height:1.4}
+.discover-surprise{flex:none;border:1px solid #e4dafa;border-radius:999px;padding:9px 13px;background:linear-gradient(110deg,#fff5d9,#ffe8f2 52%,#e9e5ff);color:#77649e;font-size:10px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px #9b84c414;transition:transform .18s ease,box-shadow .18s ease}
+.discover-surprise:hover{transform:translateY(-2px);box-shadow:0 7px 16px #9b84c426}
+.discover-world-grid{gap:12px}
+.discover-world-tile{min-height:116px;padding:15px;border-radius:20px;background:radial-gradient(circle at 88% 16%,#ffffffb8 0 3%,transparent 4%),linear-gradient(145deg,#fff 0%,var(--world-wash,#f2edff) 100%);box-shadow:0 8px 20px #6976a012}
+.discover-world-tile:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(125deg,#ffffff55,transparent 48%);pointer-events:none}
+.discover-world-tile:after{right:13px;top:11px;font-size:17px;opacity:.8}
+.discover-world-tile:hover .world-tile-icon{transform:rotate(-7deg) scale(1.08)}
+.world-tile-icon{position:relative;z-index:1;transition:transform .18s ease}
+.world-tile-name,.discover-world-tile small{position:relative;z-index:1}
+.discover-world-tile[aria-pressed="true"]{transform:translateY(-2px);background:linear-gradient(145deg,#fff 0%,var(--world-wash) 72%,#fff 100%)}
+.discover-create-nudge{display:flex;align-items:center;gap:11px;margin-top:16px;padding:12px 13px;border:1px solid #e6e2f4;border-radius:17px;background:linear-gradient(105deg,#fff8e8,#fff0f6 52%,#edfbf8)}
+.discover-nudge-icon{display:grid;place-items:center;flex:none;width:35px;height:35px;border-radius:12px;background:#fff;color:#b18acb;font-size:19px;box-shadow:0 3px 10px #9378a31a}
+.discover-create-nudge>div{display:grid;gap:3px;min-width:0;flex:1}
+.discover-create-nudge strong{color:#465879;font-size:11px;font-weight:900}
+.discover-create-nudge small{color:#8390a4;font-size:9px;line-height:1.4}
+.discover-create-nudge button{flex:none;border:0;border-radius:999px;padding:9px 12px;background:linear-gradient(105deg,#d9f5e9,#e6e8ff);color:#4d7181;font-size:9px;font-weight:900;cursor:pointer}
+@media(max-width:520px){.discover-intro{padding:17px;border-radius:20px}.discover-worlds-heading{align-items:flex-end}.discover-worlds-heading>div>small{max-width:220px}.discover-surprise{padding:8px 10px;font-size:9px}.discover-world-grid{gap:9px}.discover-world-tile{min-height:98px;padding:12px}.discover-create-nudge{gap:8px;padding:10px}.discover-create-nudge button{padding:9px 10px;font-size:8px}}
+@media(prefers-reduced-motion:reduce){.discover-surprise,.discover-world-tile,.world-tile-icon{transition:none!important}.discover-surprise:hover,.discover-world-tile:hover{transform:none}}
