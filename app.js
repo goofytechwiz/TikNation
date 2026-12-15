@@ -1333,7 +1333,6 @@ $("#safety-media-release-form")?.addEventListener("submit",async event=>{
   status.textContent="Request received. This is not permission to use the asset. A separate signed release must be completed and reviewed.";
   await loadSafetyMediaReleaseHistory(form.dataset.applicationId);button.disabled=false;
 });
-}
 $("#safety-volunteer-refresh")?.addEventListener("click",loadSafetyVolunteerStatus);
 $("#safety-volunteer-form").addEventListener("submit",async event=>{
   event.preventDefault();
