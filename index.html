@@ -954,7 +954,63 @@
 /* Keep the sign-in dialog from navigating/reloading if the app handler is late. */
 (function(){var f=document.getElementById("auth-form");if(!f)return;f.addEventListener("submit",function(e){e.preventDefault();},{capture:true});})();
 </script>
-  <script src="./app.js?v=20261216-auth-rebuild-v1"></script>
+  <script src="./app.js?v=20261216-auth-submit-fallback-v2"></script>
+<script>
+/* Independent sign-in fallback: used only if app.js failed before binding auth. */
+(function () {
+  const form = document.getElementById("auth-form");
+  if (!form || form.dataset.tiknationSubmitBound === "true") return;
+  form.dataset.tiknationSubmitBound = "fallback";
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    const button = document.getElementById("auth-submit");
+    const message = document.getElementById("auth-message");
+    const signup = !document.getElementById("signup-fields").classList.contains("hidden");
+    const label = signup ? "Create account ↗" : "Sign in ↗";
+    if (button.disabled) return;
+    button.disabled = true;
+    button.textContent = "Connecting…";
+    message.textContent = "Connecting securely to TikNation…";
+    message.classList.remove("error");
+    try {
+      if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        throw new Error("TikNation's account library did not load. Please refresh and try again.");
+      }
+      const client = window.supabase.createClient(
+        window.TIKNATION_SUPABASE_URL,
+        window.TIKNATION_SUPABASE_PUBLISHABLE_KEY,
+        { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "sb-mekzfezaefcimxncklfj-auth-token" } }
+      );
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      button.textContent = "Please wait…";
+      if (signup) {
+        const username = document.getElementById("auth-username").value.trim();
+        const display_name = document.getElementById("auth-display-name").value.trim() || username;
+        if (!/^[A-Za-z0-9_.]{3,24}$/.test(username)) throw new Error("Choose a username with 3–24 letters, numbers, dots, or underscores.");
+        const result = await client.auth.signUp({ email, password, options: { data: { username, display_name } } });
+        if (result.error) throw result.error;
+        if (!result.data.session) {
+          message.textContent = "Check your email for the confirmation link. After confirming, come back and sign in.";
+          return;
+        }
+      } else {
+        const result = await client.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+      }
+      message.textContent = "Signed in! Loading your TikNation account…";
+      document.getElementById("auth-dialog").close();
+      window.location.reload();
+    } catch (error) {
+      message.textContent = error && error.message ? error.message : "We couldn't complete sign-in. Please try again.";
+      message.classList.add("error");
+    } finally {
+      button.disabled = false;
+      button.textContent = label;
+    }
+  }, true);
+})();
+</script>
 <script>
 /* Fallback only when the main app could not register its account button. */
 (function () {
