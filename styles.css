@@ -2163,7 +2163,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 #discover-feed .post-meta-trail time{font-weight:700;color:#8c91a3}
 #discover-feed .post-body>p{margin:13px 0 15px;color:#53627b;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 #discover-feed .post-actions{gap:8px}
-#discover-feed .post-action-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:35px;padding:7px 10px;border:1px solid #eceaf4;border-radius:999px;background:linear-gradient(110deg,#fff,#f8f6ff);color:#69738c;font:800 10px inherit;cursor:pointer}
+#discover-feed .post-action-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:35px;padding:7px 10px;border:1px solid #eceaf4;border-radius:999px;background:linear-gradient(110deg,#fff,#f8f6ff);color:#69738c;font:inherit;font-size:10px;font-weight:800;cursor:pointer}
 #discover-feed .post-action-button:hover{border-color:#d9d1f0;background:#f8f4ff}
 #discover-feed .post-like-button[aria-pressed="true"]{color:#dc6389;background:#fff0f5;border-color:#f5d6e3}
 @media(max-width:520px){#discover-feed .post-body{padding:12px 13px 14px}#discover-feed .post-media-stage .post-media,#discover-feed .post-media-stage .post-art{height:clamp(165px,57vw,245px)}#discover-feed .post-card-meta{align-items:flex-start}#discover-feed .post-meta-trail{justify-content:flex-start;margin-left:43px}#discover-feed .post-actions{gap:5px}#discover-feed .post-action-button{padding:7px 8px;font-size:9px}}
