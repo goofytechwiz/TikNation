@@ -7,7 +7,7 @@
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./tiknation-icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261215-discover-feed-v2">
+  <link rel="stylesheet" href="./styles.css?v=20261216-safety-certificate-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -241,6 +241,26 @@
       <section class="page" id="page-safety-academy">
         <div class="page-intro safety-academy-intro"><p class="eyebrow">TIKNATION · LEARN TO STAY SAFE</p><h1>The Safety <span>Academy.</span></h1><p class="subcopy">Understand online threats, protect your accounts, and learn what to do when something feels wrong. No technical experience needed.</p><div class="academy-intro-tags"><span>🛡️ DEFEND YOURSELF</span><span>✦ LEARN AT YOUR PACE</span><span>🌈 BEGINNER FRIENDLY</span></div></div>
         <section class="academy-progress-card" aria-labelledby="academy-progress-title"><div class="academy-progress-top"><div><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2 id="academy-progress-title">Small steps. Stronger safety.</h2></div><span class="academy-progress-count" id="academy-progress-count">0 / 8 lessons</span></div><div class="academy-progress-track" role="progressbar" aria-label="Safety lessons completed" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="academy-progress-bar"><i id="academy-progress-fill"></i></div><p id="academy-progress-note">Your lesson progress is saved only in this browser on this device.</p></section>
+        <section class="academy-certificate-panel" id="academy-certificate" aria-labelledby="academy-certificate-title">
+          <div class="academy-certificate-lock" id="academy-certificate-lock">
+            <span class="academy-certificate-icon" aria-hidden="true">🏅</span>
+            <div><span class="eyebrow">YOUR LEARNING MILESTONE</span><h2 id="academy-certificate-title">Safety Academy Completion Award</h2><p>Complete all 8 lessons and score at least 4 out of 5 in the Cyber Safety Challenge to unlock your printable award.</p></div>
+            <div class="academy-certificate-checklist"><span id="academy-certificate-lessons">○ 0 / 8 lessons complete</span><span id="academy-certificate-challenge">○ Challenge pass: 4 / 5 needed</span></div>
+            <p class="academy-certificate-note">This is a personal learning completion award, not an accredited qualification. Progress and award eligibility are stored only in this browser on this device.</p>
+          </div>
+          <div class="academy-certificate-earned hidden" id="academy-certificate-earned">
+            <div class="academy-certificate-art" aria-hidden="true">✦ 🛡️ ✦</div>
+            <span class="academy-certificate-kicker">TIKNATION · SAFETY ACADEMY</span>
+            <h2>Certificate of Completion</h2>
+            <p class="academy-certificate-subtitle">This award recognizes the completion of the TikNation online safety learning path.</p>
+            <div class="academy-certificate-presented">PRESENTED TO</div>
+            <div class="academy-certificate-name-line" aria-label="Space to write your name"></div>
+            <p class="academy-certificate-recognition">For completing all eight safety lessons and passing the five-scenario Cyber Safety Challenge.</p>
+            <div class="academy-certificate-footer"><span>COMPLETED <strong id="academy-certificate-date">—</strong></span><span>LEARN · PAUSE · VERIFY</span></div>
+            <p class="academy-certificate-disclaimer">Personal learning award · Not an accredited or professional certification · Completion record stored on this device only.</p>
+            <button type="button" class="academy-certificate-print" id="academy-certificate-print">Print / Save as PDF ↗</button>
+          </div>
+        </section>
         <div class="academy-section-heading"><div><span class="eyebrow">01 · KNOW THE LANDSCAPE</span><h2>Different kinds of hackers</h2><p>“Hacker” describes a person’s technical skill—not automatically whether they are good or bad. Permission and intent matter.</p></div></div>
         <div class="academy-hacker-grid">
           <article class="academy-hacker-card academy-good"><span>🟢</span><div><h3>White-hat hackers</h3><p>Authorized security testers who help an owner find and fix weaknesses. They work within written permission and agreed boundaries.</p><button type="button" class="academy-complete-button" data-academy-lesson="hacker-types">Mark lesson complete ✓</button><small>THE DEFENDERS · AUTHORIZED</small></div></article>
@@ -903,7 +923,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261216-cyber-challenge-v1"></script>
+  <script src="./app.js?v=20261216-safety-certificate-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
