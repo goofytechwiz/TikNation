@@ -501,7 +501,7 @@ $("#search-input").addEventListener("input",e=>{discoverQuery=e.target.value;$("
 $("#discover-query").addEventListener("input",e=>{discoverQuery=e.target.value;renderDiscoverFeed()});
 $$(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
 $("#discover-surprise")?.addEventListener("click",()=>{
- const choices=[...$(".discover-categories [data-discover-category]")];
+ const choices=[...$$$(".discover-categories [data-discover-category]")];
  const alternatives=choices.filter(item=>item.dataset.discoverCategory!==discoverCategory);
  const next=alternatives[Math.floor(Math.random()*alternatives.length)];
  if(!next)return;
