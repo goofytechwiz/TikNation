@@ -1330,18 +1330,28 @@ $("#auth-switch").addEventListener("click", () => setAuthMode(authMode === "sign
 $("#auth-form").addEventListener("submit", async event => {
   event.__tiknationAuthHandled = true;
   event.preventDefault();
-  if (!supabaseClient) {
-    $("#auth-message").textContent = "Connecting to the account service…";
-    await accountSdkReady;
-  }
-  if (!supabaseClient) {
-    $("#auth-message").textContent = accountSdkFailure || "TikNation could not initialize its account service. Please refresh and try again.";
-    return;
-  }
-  const email = $("#auth-email").value.trim();
-  const password = $("#auth-password").value;
-  const button = $("#auth-submit"); button.disabled = true; button.textContent = "Please wait…";
+  const button = $("#auth-submit");
+  const message = $("#auth-message");
+  const submitLabel = authMode === "signup" ? "Create account ↗" : "Sign in ↗";
+  if (button.disabled) return;
+  button.disabled = true;
+  button.textContent = "Connecting…";
+  message.textContent = "Connecting securely to TikNation…";
+  message.classList.remove("error");
   try {
+    if (!supabaseClient) {
+      const ready = await Promise.race([
+        accountSdkReady,
+        new Promise(resolve => setTimeout(() => resolve(false), 15000))
+      ]);
+      if (!ready || !supabaseClient) {
+        throw new Error(accountSdkFailure || "The account service is taking too long to respond. Please refresh and try again.");
+      }
+    }
+    const email = $("#auth-email").value.trim();
+    const password = $("#auth-password").value;
+    button.textContent = "Please wait…";
+    message.textContent = authMode === "signup" ? "Creating your account…" : "Signing you in…";
     if (authMode === "signup") {
       const username = $("#auth-username").value.trim();
       const display_name = $("#auth-display-name").value.trim() || username;
@@ -1349,24 +1359,33 @@ $("#auth-form").addEventListener("submit", async event => {
       const result = await supabaseClient.auth.signUp({ email, password, options:{ data:{ username, display_name } } });
       if (result.error) throw result.error;
       if (result.data.session && result.data.user) {
-        currentUser = result.data.user; const profile = await loadOrCreateProfile(result.data.user, username); if(!profile){$("#auth-dialog").close();return;} updateAccountUI();
-        $("#auth-dialog").close(); toast("Welcome to TikNation!");
+        currentUser = result.data.user;
+        const profile = await loadOrCreateProfile(result.data.user, username);
+        if (!profile) throw new Error("Your account was created, but your creator profile could not load. Please try signing in again.");
+        updateAccountUI();
+        $("#auth-dialog").close();
+        toast("Welcome to TikNation!");
       } else {
-        $("#auth-message").textContent = "Check your email for the confirmation link. After confirming, come back and sign in.";
+        message.textContent = "Check your email for the confirmation link. After confirming, come back and sign in.";
       }
     } else {
       const result = await supabaseClient.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
-      currentUser = result.data.user; const profile = await loadOrCreateProfile(result.data.user); if(!profile){$("#auth-dialog").close();return;} updateAccountUI();
-      $("#auth-dialog").close(); toast("You're signed in. Welcome back!");
+      currentUser = result.data.user;
+      const profile = await loadOrCreateProfile(result.data.user);
+      if (!profile) throw new Error("You're authenticated, but your creator profile could not load. Please try again.");
+      updateAccountUI();
+      $("#auth-dialog").close();
+      toast("You're signed in. Welcome back!");
     }
     await loadRemotePosts();
     await loadCreatorPortfolio();
   } catch (error) {
-    $("#auth-message").textContent = error.message || "We couldn't complete that request.";
-    $("#auth-message").classList.add("error");
+    message.textContent = error?.message || "We couldn't complete that request. Please try again.";
+    message.classList.add("error");
   } finally {
-    button.disabled = false; button.textContent = authMode === "signup" ? "Create account ↗" : "Sign in ↗";
+    button.disabled = false;
+    button.textContent = submitLabel;
   }
 });
 $("#profile-close").addEventListener("click", () => $("#profile-dialog").close());
