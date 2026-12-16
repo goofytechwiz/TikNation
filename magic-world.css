@@ -321,3 +321,44 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
 #page-settings .settings-select{background:linear-gradient(110deg,#fff,#f1ebff)!important;border:1px solid #dcd2f3!important;color:#303a5b!important}
 #page-settings .settings-save-status{color:#198a7d!important}
 @media(max-width:700px){#page-discover .discover-intro,#page-create .create-intro{padding:17px!important}#page-create .create-option,#page-community .community-signal,#page-live .live-safety-watch{border-radius:19px!important}#page-profile .profile-head{gap:12px!important}}
+
+
+/* SPECIAL DESTINATIONS + ACCESSIBILITY FINISH */
+#page-settings .founder-access-entry{background:linear-gradient(125deg,#252c55 0%,#51418b 52%,#a34f91 100%)!important;border:1px solid #c9b7ff!important;color:#fff!important;box-shadow:0 16px 34px #45346e38!important}
+#page-settings .founder-access-entry .eyebrow,#page-settings .founder-access-entry h2,#page-settings .founder-access-entry .settings-group-copy,#page-settings .founder-access-entry .settings-save-status{color:#fff!important}
+#page-settings .founder-access-entry .settings-action{background:linear-gradient(110deg,#ff78ad,#a68aff,#43cdbb)!important;color:#fff!important}
+#page-settings .founder-mfa-panel{background:#ffffff18!important;border:1px solid #ffffff45!important;border-radius:18px!important;padding:16px!important}
+#page-settings .founder-mfa-panel p,#page-settings .founder-mfa-panel label{color:#fff!important}
+#page-settings .verification-center{background:linear-gradient(135deg,#fff0f6,#fff1cc 40%,#e7e0ff 72%,#d7f7ed)!important;border:1px solid #fff!important}
+#page-settings .verification-heading,#page-settings .verification-review-heading{color:#303a5b!important}
+#page-settings .verification-star{background:linear-gradient(140deg,#ffca68,#f36ca7,#8a6be3)!important;color:#fff!important;box-shadow:0 8px 18px #8057a533!important}
+#page-settings .verification-type-card{background:linear-gradient(145deg,#fff,#fff0f6 55%,#f0faff)!important;border:1px solid #fff!important;box-shadow:0 8px 20px #73558f20!important}
+#page-settings .verification-type-card:nth-child(4n+2){background:linear-gradient(145deg,#d9f7ee,#e1e3ff)!important}
+#page-settings .verification-type-card:nth-child(4n+3){background:linear-gradient(145deg,#fff0c9,#ffdfeb)!important}
+#page-settings .verification-type-card:nth-child(4n){background:linear-gradient(145deg,#e3dcff,#f8e1f2)!important}
+#page-settings .verification-type-card strong,#page-settings .verification-type-card small{color:#303a5b!important}
+#page-settings .verification-academy-group,#page-settings .verification-review-group,#page-settings .lock-room{background:linear-gradient(135deg,#fff 0%,#f7f1ff 48%,#e9fbf6 100%)!important;border:1px solid #e4d8f7!important}
+#page-settings .verification-review-toolbar,#page-settings .lock-room-toolbar{background:linear-gradient(100deg,#ffe0eb,#e6e0ff,#d7f7ef)!important;border:1px solid #fff!important;border-radius:15px!important;padding:12px!important;color:#303a5b!important}
+#page-settings .academy-lesson{background:linear-gradient(135deg,#fff,#fff2f7 52%,#f0faff)!important;border:1px solid #e5dcf5!important}
+#page-settings .academy-lesson summary{color:#4b3d79!important}
+#page-settings .lock-room-heading{background:linear-gradient(110deg,#262b55,#56458e 55%,#a34f91)!important;color:#fff!important;border-radius:20px!important;padding:18px!important}
+#page-settings .lock-room-heading .eyebrow,#page-settings .lock-room-heading h2,#page-settings .lock-room-heading p{color:#fff!important}
+#page-settings .lock-room-panel{background:linear-gradient(135deg,#fff,#f7f0ff 55%,#e9fbf6)!important;border:1px solid #e5daf6!important;border-radius:18px!important;padding:16px!important;margin-top:14px!important}
+#page-settings .lock-room-panel h3{color:#303a5b!important}
+.safety-card{background:linear-gradient(135deg,#fff 0%,#fff0f6 42%,#eafaff 100%)!important;border:1px solid #e7dcf8!important;border-radius:22px!important;box-shadow:0 12px 28px #70558f20!important;color:#303a5b!important}
+.safety-card:nth-of-type(even){background:linear-gradient(130deg,#dff8ef,#e5e4ff 58%,#ffe1ec)!important}
+.safety-card h2,.safety-card h3,.safety-card label{color:#303a5b!important}
+.safety-card p,.safety-card small,.safety-card .safety-note{color:#53617d!important}
+.safety-card .safety-note{background:#fff9e8!important;border-left:4px solid #f0b95e!important;border-radius:10px;padding:11px!important}
+.safety-card .safety-volunteer-status{background:#fff!important;border:1px solid #dcd3f2!important;border-radius:12px!important;padding:10px!important;color:#3e5570!important}
+#holovision-panel{background:radial-gradient(circle at 50% 18%,#453b82 0%,#1d2551 45%,#101a38 100%)!important}
+#holovision-panel .holo-shell{background:linear-gradient(145deg,#24275b,#493b83 52%,#164d64)!important;border:1px solid #a99aff88!important;box-shadow:0 25px 70px #17143e88!important}
+#holovision-panel .holo-stage{background:radial-gradient(circle at 50% 42%,#f9a6d4 0%,#9277ed 22%,#347fba 48%,#17264f 78%)!important}
+#holovision-panel .holo-world-node{border:1px solid #ffffff8a!important;box-shadow:0 0 24px #c4aaff66!important;color:#fff!important}
+#holovision-panel .world-create{background:linear-gradient(135deg,#f05f9b,#ffb66b)!important}
+#holovision-panel .world-live{background:linear-gradient(135deg,#20b9a8,#5278dc)!important}
+#holovision-panel .world-community{background:linear-gradient(135deg,#3fc5a2,#5795d8)!important}
+#holovision-panel .world-discover{background:linear-gradient(135deg,#8865df,#d46bb5)!important}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #7255d8!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:700px){.safety-card{padding:16px!important;border-radius:18px!important}#page-settings .founder-access-entry,#page-settings .lock-room-heading{border-radius:18px!important}#holovision-panel .holo-shell{border-radius:20px!important}}
