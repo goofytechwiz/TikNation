@@ -176,22 +176,39 @@ async function openPublicCreatorProfile(userId,username){
  status.textContent=profileResult.error?"Creator details are limited, but published videos are shown below.":(followerResult.error?"Follower count is temporarily unavailable.":"");
 }
 
+let achievementFilter="all";
 function renderCreatorAchievements(){
-  const grid=$("#achievement-grid"),progress=$("#achievement-progress");
-  if(!grid||!progress)return;
-  if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
-  const earned=new Set(creatorAchievementAwards.map(x=>x.achievement_code));
-  const defs=[...creatorAchievementDefinitions].sort((a,b)=>Number(a.threshold)-Number(b.threshold));
-  const next=defs.find(d=>!earned.has(d.code));
-  if(next){
-    const pct=Math.min(100,Math.round((creatorPublishedTotal/Math.max(1,Number(next.threshold)))*100));
-    progress.innerHTML="<strong>"+creatorPublishedTotal+" published</strong><span>Next: "+escaped(next.title)+" · "+Math.max(0,Number(next.threshold)-creatorPublishedTotal)+" to go</span><div class='achievement-track'><i style='width:"+pct+"%'></i></div>";
-  }else progress.innerHTML="<strong>All current milestones earned!</strong><span>Keep creating—more achievements can be added over time.</span><div class='achievement-track'><i style='width:100%'></i></div>";
-  grid.innerHTML=defs.map(d=>{
-    const isEarned=earned.has(d.code),threshold=Number(d.threshold)||0,pct=Math.min(100,Math.round(creatorPublishedTotal/Math.max(1,threshold)*100));
-    return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon'>"+escaped(d.icon||"✦")+"</span><div><strong>"+escaped(d.title)+"</strong><small>"+escaped(d.description)+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+(!isEarned?"<div class='achievement-mini-track'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
-  }).join("")||"<p class='subcopy'>New milestones are on the way.</p>";
+ const grid=$("#achievement-grid"),progress=$("#achievement-progress");
+ if(!grid||!progress)return;
+ const filters=document.querySelectorAll("[data-achievement-filter]");
+ filters.forEach(button=>{const active=button.dataset.achievementFilter===achievementFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+ if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
+ const earned=new Set(creatorAchievementAwards.map(item=>item.achievement_code));
+ const defs=[...creatorAchievementDefinitions].filter(item=>item&&typeof item.code==="string").sort((a,b)=>Number(a.threshold)-Number(b.threshold));
+ const earnedCount=defs.filter(item=>earned.has(item.code)).length;
+ const next=defs.find(item=>!earned.has(item.code));
+ const published=Math.max(0,Number(creatorPublishedTotal)||0);
+ if(next){
+  const threshold=Math.max(1,Number(next.threshold)||1),pct=Math.min(100,Math.round(published/threshold*100)),remaining=Math.max(0,threshold-published);
+  progress.innerHTML="<div class='achievement-progress-copy'><strong>"+earnedCount+" of "+defs.length+" milestones earned</strong><span>Next up: "+escaped(next.title)+" · "+remaining+" more "+(remaining===1?"creation":"creations")+"</span></div><div class='achievement-track' role='progressbar' aria-label='Progress toward "+escaped(next.title)+"' aria-valuemin='0' aria-valuemax='"+threshold+"' aria-valuenow='"+Math.min(published,threshold)+"'><i style='width:"+pct+"%'></i></div>";
+ }else if(defs.length){
+  progress.innerHTML="<div class='achievement-progress-copy'><strong>All "+defs.length+" current milestones earned!</strong><span>Your creativity has reached every available publishing milestone.</span></div><div class='achievement-track' role='progressbar' aria-label='All milestones earned' aria-valuemin='0' aria-valuemax='100' aria-valuenow='100'><i style='width:100%'></i></div>";
+ }else{
+  progress.innerHTML="<div class='achievement-progress-copy'><strong>Milestones are getting ready</strong><span>Achievement definitions are not available right now. Your publishing activity is still safe.</span></div>";
+ }
+ const visible=defs.filter(item=>achievementFilter==="all"||(achievementFilter==="earned"?earned.has(item.code):!earned.has(item.code)));
+ grid.innerHTML=visible.map(item=>{
+  const isEarned=earned.has(item.code),threshold=Math.max(1,Number(item.threshold)||1),pct=Math.min(100,Math.round(published/threshold*100));
+  const icon=escaped(item.icon||"✦"),title=escaped(item.title||"Creator milestone"),description=escaped(item.description||"Keep creating to reach this milestone.");
+  return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon' aria-hidden='true'>"+icon+"</span><div class='achievement-card-copy'><strong>"+title+"</strong><small>"+description+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+(!isEarned?"<div class='achievement-mini-track' role='progressbar' aria-label='Progress toward "+title+"' aria-valuemin='0' aria-valuemax='"+threshold+"' aria-valuenow='"+Math.min(published,threshold)+"'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
+ }).join("")||(achievementFilter==="earned"?"<p class='subcopy'>Your next achievement is waiting. Keep creating!</p>":"<p class='subcopy'>You've unlocked every milestone currently available. ✨</p>");
 }
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-achievement-filter]");
+ if(!button)return;
+ achievementFilter=["all","earned","locked"].includes(button.dataset.achievementFilter)?button.dataset.achievementFilter:"all";
+ renderCreatorAchievements();
+});
 const MAX_PINNED_CREATIONS=3;
 function pinnedCreationStorageKey(){return currentUser?.id?"tiknation:pinned-creations:"+currentUser.id:"";}
 function getPinnedCreationIds(){try{const key=pinnedCreationStorageKey(),ids=key?JSON.parse(localStorage.getItem(key)||"[]"):[];return Array.isArray(ids)?ids.filter(id=>typeof id==="string").slice(0,MAX_PINNED_CREATIONS):[]}catch{return []}}
