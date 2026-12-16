@@ -2139,3 +2139,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .discover-create-nudge button{flex:none;border:0;border-radius:999px;padding:9px 12px;background:linear-gradient(105deg,#d9f5e9,#e6e8ff);color:#4d7181;font-size:9px;font-weight:900;cursor:pointer}
 @media(max-width:520px){.discover-intro{padding:17px;border-radius:20px}.discover-worlds-heading{align-items:flex-end}.discover-worlds-heading>div>small{max-width:220px}.discover-surprise{padding:8px 10px;font-size:9px}.discover-world-grid{gap:9px}.discover-world-tile{min-height:98px;padding:12px}.discover-create-nudge{gap:8px;padding:10px}.discover-create-nudge button{padding:9px 10px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.discover-surprise,.discover-world-tile,.world-tile-icon{transition:none!important}.discover-surprise:hover,.discover-world-tile:hover{transform:none}}
+
+
+/* Discover feed — richer creation previews */
+#discover-feed .post-card{border:1px solid #e4e8f4;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#fffaff 65%,#f3fffc 100%);box-shadow:0 10px 26px rgba(91,104,151,.09);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+#discover-feed .post-card:hover{transform:translateY(-3px);border-color:#d8d6f2;box-shadow:0 16px 32px rgba(91,104,151,.14)}
+#discover-feed .post-media-stage{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#e1fff5,#e8efff 55%,#fff0f6)}
+#discover-feed .post-media-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,42,68,.13),transparent 24%,transparent 72%,rgba(30,42,68,.08))}
+#discover-feed .post-media-stage .post-media,#discover-feed .post-media-stage .post-art{width:100%;height:clamp(180px,31vw,330px);max-height:330px;object-fit:cover;border-radius:0}
+#discover-feed .post-media-stage video{display:block;background:#172238}
+#discover-feed .post-media-stage .post-art{display:grid;place-items:center;font-size:clamp(58px,9vw,88px)}
+#discover-feed .post-kind-badge{position:absolute;z-index:2;top:13px;left:13px;padding:7px 10px;border:1px solid #ffffffb8;border-radius:999px;background:#ffffffdf;color:#52647d;font-size:9px;font-weight:950;letter-spacing:.12em;box-shadow:0 4px 13px #34496318;backdrop-filter:blur(9px)}
+#discover-feed .post-card-video .post-kind-badge{color:#6d5aa9}
+#discover-feed .post-card-image .post-kind-badge{color:#327d70}
+#discover-feed .post-card-post .post-kind-badge{color:#a45e7d}
+#discover-feed .post-body{padding:15px 17px 16px}
+#discover-feed .post-card-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#discover-feed .post-author{min-width:0}
+#discover-feed .post-author-name{overflow-wrap:anywhere}
+#discover-feed .post-meta-trail{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#discover-feed .post-category-tag,#discover-feed .post-meta-trail time{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid #e8e7f3;border-radius:999px;background:#fff;color:#7a7894;font-size:9px;font-weight:850;letter-spacing:.03em}
+#discover-feed .post-category-tag{text-transform:capitalize;background:#f4f0ff;border-color:#e8defb;color:#7965a6}
+#discover-feed .post-meta-trail time{font-weight:700;color:#8c91a3}
+#discover-feed .post-body>p{margin:13px 0 15px;color:#53627b;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+#discover-feed .post-actions{gap:8px}
+#discover-feed .post-action-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:35px;padding:7px 10px;border:1px solid #eceaf4;border-radius:999px;background:linear-gradient(110deg,#fff,#f8f6ff);color:#69738c;font:800 10px inherit;cursor:pointer}
+#discover-feed .post-action-button:hover{border-color:#d9d1f0;background:#f8f4ff}
+#discover-feed .post-like-button[aria-pressed="true"]{color:#dc6389;background:#fff0f5;border-color:#f5d6e3}
+@media(max-width:520px){#discover-feed .post-body{padding:12px 13px 14px}#discover-feed .post-media-stage .post-media,#discover-feed .post-media-stage .post-art{height:clamp(165px,57vw,245px)}#discover-feed .post-card-meta{align-items:flex-start}#discover-feed .post-meta-trail{justify-content:flex-start;margin-left:43px}#discover-feed .post-actions{gap:5px}#discover-feed .post-action-button{padding:7px 8px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){#discover-feed .post-card{transition:none}#discover-feed .post-card:hover{transform:none}}
