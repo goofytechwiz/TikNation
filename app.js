@@ -571,7 +571,7 @@ function renderCreatorAdventure(){
  $("#adventure-daily-count").textContent=completed+" / 3 complete";
  ADVENTURE_DAILY.forEach(item=>{const card=root.querySelector('[data-adventure-quest="'+item.id+'"]');if(!card)return;const done=todayEvents.has(item.id);card.classList.toggle("is-complete",done);const button=card.querySelector("button");if(button){button.disabled=done;button.textContent=done?"Completed ✓":({discover:"Explore",idea:"Open Studio",post:"Create"}[item.id]);}});
  const goals=[["ideas",counts.idea,3],["posts",counts.post,2],["visits",counts.discover,5]];
- goals.forEach(([id,value,target])=>{const label=$("#adventure-week-"+id),bar=$("#adventure-week-"+id+"-bar");if(label)label.textContent+="" ,label.textContent=Math.min(value,target)+" / "+target;if(bar)bar.style.width=Math.min(100,value/target*100)+"%";});
+ goals.forEach(([id,value,target])=>{const label=$("#adventure-week-"+id),bar=$("#adventure-week-"+id+"-bar");if(label)label.textContent=Math.min(value,target)+" / "+target;if(bar)bar.style.width=Math.min(100,value/target*100)+"%";});
  const chest=$("#adventure-reward-claim"),title=$("#adventure-reward-title"),copy=$("#adventure-reward-copy");
  const claimKey="chest-"+today,claimed=state.claimed.includes(claimKey),unlocked=completed===3;
  if(title)title.textContent=claimed?"Surprise unlocked!":"The Spark Chest";
