@@ -424,7 +424,7 @@ function renderSafetyQuizQuestion(){
 function answerSafetyQuiz(index){
  if(safetyQuizAnswered)return;const item=safetyQuiz[safetyQuizIndex];if(!item||index<0||index>=item.a.length)return;
  safetyQuizAnswered=true;const correct=index===item.correct;if(correct)safetyQuizScore++;
- $("#academy-answers [data-academy-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
+ $$("#academy-answers [data-academy-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
  const feedback=$("#academy-feedback");feedback.textContent=(correct?"✓ Correct! ":"Not quite. ")+item.why;feedback.classList.add(correct?"feedback-correct":"feedback-wrong");
  const next=$("#academy-next");next.textContent=safetyQuizIndex===safetyQuiz.length-1?"See my results ↗":"Next question ↗";next.classList.remove("hidden");
 }
@@ -456,7 +456,7 @@ function renderSafetyChallenge(){
 function answerSafetyChallenge(index){
  if(challengeAnswered)return;const item=safetyChallenges[challengeIndex];if(!item||index<0||index>=item.answers.length)return;
  challengeAnswered=true;const correct=index===item.correct;if(correct)challengeScore++;
- $("#academy-challenge-answers [data-challenge-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
+ $$("#academy-challenge-answers [data-challenge-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
  $("#academy-red-flag-list").innerHTML=item.flags.map(flag=>"<li>"+escaped(flag)+"</li>").join("");$("#academy-red-flags").classList.remove("hidden");
  const feedback=$("#academy-challenge-feedback");feedback.textContent=(correct?"✓ Great catch! ":"Good learning moment. ")+item.explain;feedback.classList.add(correct?"feedback-correct":"feedback-wrong");
  const next=$("#academy-challenge-next");next.textContent=challengeIndex===safetyChallenges.length-1?"See challenge results ↗":"Next scenario ↗";next.classList.remove("hidden");
@@ -490,7 +490,7 @@ function initSafetyAcademy(){
 
 initSafetyAcademy();
 
-function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.addEventListener("click",event=>{const trigger=event.target.closest?.("[data-go]");if(!trigger)return;event.preventDefault();go(trigger.dataset.go)});
 $("#profile-open").addEventListener("click",()=>go("profile"));
@@ -499,7 +499,7 @@ $("#search-toggle").addEventListener("click",()=>{$("#search-panel").classList.t
 $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add("hidden"));
 $("#search-input").addEventListener("input",e=>{discoverQuery=e.target.value;$("#discover-query").value=discoverQuery;renderDiscoverFeed();go("discover")});
 $("#discover-query").addEventListener("input",e=>{discoverQuery=e.target.value;renderDiscoverFeed()});
-$(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$$(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
 $("#discover-surprise")?.addEventListener("click",()=>{
  const choices=[...$(".discover-categories [data-discover-category]")];
  const alternatives=choices.filter(item=>item.dataset.discoverCategory!==discoverCategory);
@@ -510,8 +510,8 @@ $("#discover-surprise")?.addEventListener("click",()=>{
  renderDiscoverFeed();
  next.focus({preventScroll:true});
 });
-$("[data-discover-sort]").forEach(button=>button.addEventListener("click",()=>{discoverSort=button.dataset.discoverSort;$("[data-discover-sort]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
-$("#discover-feed").addEventListener("click",event=>{if(event.target.closest("#discover-reset")){discoverCategory="all";discoverQuery="";$("#discover-query").value="";$(".discover-categories [data-discover-category]").forEach(item=>{const active=item.dataset.discoverCategory==="all";item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}});
+$$("[data-discover-sort]").forEach(button=>button.addEventListener("click",()=>{discoverSort=button.dataset.discoverSort;$$("[data-discover-sort]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$("#discover-feed").addEventListener("click",event=>{if(event.target.closest("#discover-reset")){discoverCategory="all";discoverQuery="";$("#discover-query").value="";$$(".discover-categories [data-discover-category]").forEach(item=>{const active=item.dataset.discoverCategory==="all";item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}});
 const POST_DRAFT_KEY="tiknation-post-draft-v1";
 function updatePostComposerPreview(){
  const value=$("#post-text").value;
@@ -781,7 +781,7 @@ $("#home-feed").addEventListener("click",async e=>{await handleFeedAction(e);con
 $("#discover-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
 $("#public-creator-follow").addEventListener("click",togglePublicCreatorFollow);
-$("[data-feed-mode]").forEach(button=>button.addEventListener("click",()=>setHomeFeedMode(button.dataset.feedMode)));
+$$("[data-feed-mode]").forEach(button=>button.addEventListener("click",()=>setHomeFeedMode(button.dataset.feedMode)));
 
 $("#new-video").addEventListener("click",()=>{
  if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
