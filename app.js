@@ -378,6 +378,31 @@ function renderSafetyAcademyProgress(){
  if(bar)bar.setAttribute("aria-valuenow",String(completed.length));
  if(fill)fill.style.width=(completed.length/academyLessons.length*100)+"%";
  if(note)note.textContent=completed.length===academyLessons.length?"You completed this learning path! Your progress is saved only in this browser.":"Your lesson progress is saved only in this browser on this device.";
+ renderSafetyCertificate();
+}
+const academyChallengeStorageKey="tiknation:safety-academy:challenge:v1";
+function getAcademyChallengeRecord(){
+ try{const value=JSON.parse(localStorage.getItem(academyChallengeStorageKey)||"null");return value&&value.passed===true&&Number(value.score)>=4?value:null}catch{return null}
+}
+function renderSafetyCertificate(){
+ const panel=$("#academy-certificate"),locked=$("#academy-certificate-lock"),earned=$("#academy-certificate-earned");
+ if(!panel||!locked||!earned)return;
+ const completed=getAcademyCompleted(),record=getAcademyChallengeRecord(),eligible=completed.length===academyLessons.length&&!!record;
+ const lessonStatus=$("#academy-certificate-lessons"),challengeStatus=$("#academy-certificate-challenge");
+ if(lessonStatus)lessonStatus.textContent=(completed.length===academyLessons.length?"✓ ":"○ ")+completed.length+" / "+academyLessons.length+" lessons complete";
+ if(challengeStatus)challengeStatus.textContent=(record?"✓ ":"○ ")+"Challenge pass: "+(record?record.score+" / 5":"4 / 5 needed");
+ locked.classList.toggle("hidden",eligible);earned.classList.toggle("hidden",!eligible);
+ if(eligible){
+  const date=$("#academy-certificate-date"),stamp=Number(record.completedAt);
+  if(date)date.textContent=Number.isFinite(stamp)&&stamp>0?new Date(stamp).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Date unavailable";
+ }
+}
+function saveAcademyChallengePass(score,total){
+ if(score<4||total!==5)return;
+ const existing=getAcademyChallengeRecord();
+ if(existing&&Number(existing.score)>=score)return;
+ try{localStorage.setItem(academyChallengeStorageKey,JSON.stringify({passed:true,score,total,completedAt:Date.now()}));}
+ catch{toast("Your challenge result could not be saved on this device.");}
 }
 function markAcademyLesson(id){if(!academyLessons.includes(id))return;const done=getAcademyCompleted();if(done.includes(id))return;try{localStorage.setItem(academyStorageKey,JSON.stringify([...done,id]));renderSafetyAcademyProgress()}catch{toast("Progress could not be saved on this device.")}}
 const safetyQuiz=[
@@ -440,7 +465,9 @@ function answerSafetyChallenge(index){
 function finishSafetyChallenge(){
  $("#academy-challenge-card").classList.add("hidden");const result=$("#academy-challenge-result");result.classList.remove("hidden");
  const percent=Math.round(challengeScore/safetyChallenges.length*100);
- result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🏆":"🛡️")+"</span><h3>"+challengeScore+" / "+safetyChallenges.length+" scenarios spotted</h3><p>"+(percent===100?"Perfect detection! You noticed every warning sign.":percent>=60?"Nice work. Keep pausing, checking, and verifying.":"Every scenario is practice. Review the clues and try again—you are building good instincts.")+"</p><button type='button' id='academy-challenge-retry'>Play again ↻</button>";
+ saveAcademyChallengePass(challengeScore,safetyChallenges.length);
+ result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🏆":"🛡️")+"</span><h3>"+challengeScore+" / "+safetyChallenges.length+" scenarios spotted</h3><p>"+(percent===100?"Perfect detection! You noticed every warning sign.":percent>=80?"You passed! You spotted enough warning signs to unlock the learning award once all lessons are complete.":percent>=60?"Nice work. Keep pausing, checking, and verifying.":"Every scenario is practice. Review the clues and try again—you are building good instincts.")+"</p><button type='button' id='academy-challenge-retry'>Play again ↻</button>";
+ renderSafetyCertificate();
 }
 function resetSafetyChallenge(){challengeIndex=0;challengeScore=0;challengeAnswered=false;$("#academy-challenge-card")?.classList.remove("hidden");$("#academy-challenge-result")?.classList.add("hidden");renderSafetyChallenge()}
 
@@ -450,6 +477,11 @@ function initSafetyAcademy(){
   const challengeAnswer=event.target.closest("[data-challenge-answer]");if(challengeAnswer){answerSafetyChallenge(Number(challengeAnswer.dataset.challengeAnswer));return}
   if(event.target.closest("#academy-challenge-next")){if(challengeIndex===safetyChallenges.length-1)finishSafetyChallenge();else{challengeIndex++;renderSafetyChallenge()}return}
   if(event.target.closest("#academy-challenge-retry")){resetSafetyChallenge();return}
+  if(event.target.closest("#academy-certificate-print")){
+   document.body.classList.add("safety-certificate-print");
+   window.addEventListener("afterprint",()=>document.body.classList.remove("safety-certificate-print"),{once:true});
+   window.print();return;
+  }
   const answer=event.target.closest("[data-academy-answer]");if(answer){answerSafetyQuiz(Number(answer.dataset.academyAnswer));return}
   if(event.target.closest("#academy-next")){if(safetyQuizIndex===safetyQuiz.length-1)finishSafetyQuiz();else{safetyQuizIndex++;renderSafetyQuizQuestion()}return}
   if(event.target.closest("#academy-quiz-retry")){resetSafetyQuiz();return}
