@@ -2192,3 +2192,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 #save-idea-to-vault{padding:6px 10px;border:1px solid #ded8f2;border-radius:8px;background:#f7f3ff;color:#7462a4;font-size:10px;font-weight:850;cursor:pointer}
 @media(max-width:560px){.idea-vault-heading{display:block}.idea-vault-count{display:inline-flex;margin-top:11px}.idea-vault-card{align-items:flex-start;flex-direction:column}.idea-vault-actions{width:100%}.idea-vault-actions button{flex:1}.idea-vault-empty{align-items:flex-start;padding:13px}}
 @media(prefers-reduced-motion:reduce){.idea-vault-panel *{scroll-behavior:auto}}
+
+/* Creator achievements — clear progress and useful filters */
+.achievement-progress-copy{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.achievement-progress-copy strong{color:#34415b;font-size:13px}
+.achievement-progress-copy span{color:#78849a;font-size:11px;line-height:1.5}
+.achievement-filter-row{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 12px}
+.achievement-filter-row button{min-height:34px;padding:7px 12px;border:1px solid #e1e6f0;border-radius:999px;background:#fff;color:#718096;font-size:10px;font-weight:850;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.achievement-filter-row button.is-active{border-color:#cfc3f1;background:linear-gradient(110deg,#f2f8ff,#f7f1ff);color:#66558f}
+.achievement-filter-row button:focus-visible{outline:3px solid #9ccbf4;outline-offset:2px}
+.achievement-card{position:relative;min-width:0}
+.achievement-card-copy{min-width:0;display:grid;gap:4px}
+.achievement-card.is-earned{border-color:#d8eadf;background:linear-gradient(110deg,#f5fff8,#fff)}
+.achievement-card.is-earned .achievement-status{color:#43875e}
+.achievement-card .achievement-mini-track{grid-column:2 / -1;width:100%;margin-top:2px}
+@media(max-width:560px){.achievement-progress-copy{display:grid;gap:5px}.achievement-filter-row{gap:6px}.achievement-filter-row button{flex:1;padding-inline:8px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.achievement-filter-row button{transition:none}}
