@@ -1017,7 +1017,7 @@
       message.classList.add("error");
     } finally {
       button.disabled = false;
-      button.textContent = label;
+      button.textContent = window.__TIKNATION_AUTH_FALLBACK_SESSION ? "Refresh TikNation ↻" : label;
     }
   }, true);
 })();
