@@ -37,6 +37,7 @@ assert.doesNotMatch(profileStats, /<strong>\s*\d+\s*<\/strong>/, "Profile statis
 
 const app = await readFile(new URL("app.js", root), "utf8");
 assert.doesNotMatch(app, /(?<!\$)\$\([^)]*\)\.forEach/g, "Collection iteration must use the all-matches selector ($$), not the single-element selector ($)");
+assert.doesNotMatch(app, /\[\.\.\.\s*\$\(/g, "Spread iteration must use the all-matches selector ($$), not the single-element selector ($)");
 assert.ok(app.includes('else if (currentUser)') && app.includes('Profile unavailable'), "Signed-in users without a loaded profile must not be shown the demo profile");
 assert.ok(app.includes('currentProfile.id === currentUser.id'), "Authenticated profile data must belong to the active user");
 assert.ok(app.includes('authStateRevision'), "Startup session restoration must guard against stale auth events");
