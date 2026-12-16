@@ -7,7 +7,7 @@
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./tiknation-icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261216-creator-adventure-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261216-home-refresh-v1">
   <title>TikNation — Make your mark.</title>
 </head>
 <body>
@@ -33,8 +33,8 @@
         <div class="welcome-row">
           <div>
             <p class="eyebrow">DREAM THE IMPOSSIBLE · THE CREATOR NETWORK</p>
-            <h1>Make your <span>mark.</span></h1>
-            <p class="subcopy">A different kind of social space. Built for what you create.</p>
+            <h1>Your creative <span>world.</span></h1>
+            <p class="subcopy">Find your people, share your ideas, and make something wonderful.</p>
             <div id="faith-trust-dust">✦ Faith <span>•</span> Trust <span>•</span> Pixie Dust ✦</div>
           </div>
           <div class="sparkle" aria-hidden="true">✦</div>
@@ -52,6 +52,24 @@
             <span class="hero-planet">✦</span>
           </div>
         </section>
+        <nav class="quick-links" aria-label="Your TikNation shortcuts">
+          <button type="button" data-go="create"><span>✦</span> Create</button>
+          <button type="button" data-go="discover"><span>⌕</span> Discover</button>
+          <button type="button" data-go="community"><span>♡</span> Community</button>
+          <button type="button" data-go="live"><span>◉</span> Live Worlds</button>
+        </nav>
+        <div class="section-heading"><div><p class="eyebrow">HAPPENING NOW</p><h2>Live Worlds</h2><p class="section-subtitle">Step into something happening.</p></div><button class="text-button" data-go="live">Explore all ↗</button></div>
+        <div class="live-strip" id="home-live"></div>
+        <div class="section-heading feed-heading"><div><p class="eyebrow">FRESH FROM THE NATION</p><h2>Made by the community</h2><p class="section-subtitle">A little inspiration from your creative universe.</p></div><button class="text-button" data-go="discover">Discover ↗</button></div>
+        <div class="feed-switch" role="group" aria-label="Choose your home feed">
+          <button type="button" class="feed-switch-button is-active" data-feed-mode="for-you" aria-pressed="true">For You</button>
+          <button type="button" class="feed-switch-button" data-feed-mode="following" aria-pressed="false">Following</button>
+        </div>
+        <p class="feed-mode-status" id="feed-mode-status" role="status" aria-live="polite"></p>
+        <div class="feed" id="home-feed"></div>
+        <details class="home-more-drawer">
+          <summary><span class="home-more-summary-icon">✧</span><span><strong>Explore more from TikNation</strong><small>Creative sparks, quests, safety and special experiences</small></span><span class="home-more-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="home-more-content">
         <section class="daily-spark-card" aria-labelledby="daily-spark-title">
           <div class="daily-spark-art" aria-hidden="true"><span class="daily-spark-orbit"></span><span class="daily-spark-crystal">✦</span><span class="daily-spark-star spark-one">✧</span><span class="daily-spark-star spark-two">✦</span><span class="daily-spark-star spark-three">✧</span></div>
           <div class="daily-spark-copy">
@@ -113,20 +131,8 @@
             <span class="nation-caption">ONE NATION · INFINITE POSSIBILITIES</span>
           </div>
         </section>
-        <div class="quick-links">
-          <button data-go="discover"><span>✧</span> Find inspiration</button>
-          <button data-go="community"><span>♡</span> Meet your people</button>
-          <button data-go="live"><span>◉</span> Explore Live Worlds</button>
-        </div>
-        <div class="section-heading"><div><p class="eyebrow">HAPPENING NOW</p><h2>Live Worlds</h2><p class="section-subtitle">Step into something happening.</p></div><button class="text-button" data-go="live">Explore all ↗</button></div>
-        <div class="live-strip" id="home-live"></div>
-        <div class="section-heading feed-heading"><div><p class="eyebrow">FRESH FROM THE NATION</p><h2>Made by the community</h2><p class="section-subtitle">A little inspiration from your creative universe.</p></div><button class="text-button" data-go="discover">Discover ↗</button></div>
-        <div class="feed-switch" role="group" aria-label="Choose your home feed">
-          <button type="button" class="feed-switch-button is-active" data-feed-mode="for-you" aria-pressed="true">For You</button>
-          <button type="button" class="feed-switch-button" data-feed-mode="following" aria-pressed="false">Following</button>
-        </div>
-        <p class="feed-mode-status" id="feed-mode-status" role="status" aria-live="polite"></p>
-        <div class="feed" id="home-feed"></div>
+          </div>
+        </details>
       </section>
       <section class="page" id="page-discover">
         <div class="page-intro discover-intro"><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next <span>favorite.</span></h1><p class="subcopy">A little inspiration is waiting around every corner. Explore creations, meet new voices, and find your people.</p></div>
