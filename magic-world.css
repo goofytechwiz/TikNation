@@ -483,3 +483,139 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
   #home-feed .post-actions,#discover-feed .post-actions{display:flex;flex-wrap:wrap;gap:8px}
   #home-feed .post-action-button,#discover-feed .post-action-button{font-size:12px!important}
 }
+
+
+/* Colorful creator passport and public creator spaces */
+#page-profile .profile-banner{
+  border:1px solid #ffffffd9!important;
+  background:
+    radial-gradient(circle at 82% 18%,#fff8c8 0 3%,transparent 26%),
+    radial-gradient(circle at 12% 90%,#bdf7e8 0,transparent 35%),
+    linear-gradient(115deg,#ffdeeb 0%,#e9ddff 43%,#d8f7f0 76%,#fff0c9 100%)!important;
+  box-shadow:0 16px 38px #a58bc52a, inset 0 1px 0 #fff!important;
+}
+#page-profile .profile-head{
+  padding:17px;
+  border:1px solid #eee3fa;
+  border-radius:22px;
+  background:linear-gradient(120deg,#fff 0%,#fff6fb 43%,#f0fffb 100%);
+  box-shadow:0 10px 28px #806b9d12;
+}
+#page-profile .profile-head .avatar-large{
+  box-shadow:0 0 0 4px #fff,0 0 0 7px #f2c9e8,0 8px 23px #9b7bc64a!important;
+}
+#page-profile .creator-signal,
+#page-profile .creator-dashboard,
+#page-profile .achievement-center,
+#page-profile .portfolio-panel,
+#page-profile .profile-customizer,
+#page-profile .creator-badges{
+  border:1px solid #e9def8!important;
+  background:linear-gradient(145deg,#fff 0%,#fff7fb 44%,#f0fffb 100%)!important;
+  box-shadow:0 12px 30px #75608f16!important;
+}
+#page-profile .creator-dashboard-metrics article,
+#page-profile .achievement-card,
+#page-profile .stats>div,
+#page-profile .creator-badge{
+  border:1px solid #eadff7!important;
+  background:linear-gradient(145deg,#fff,#fff3f8 55%,#f0fffc)!important;
+  box-shadow:0 7px 18px #79639c12;
+}
+#page-profile .achievement-card:nth-child(4n+2),
+#page-profile .creator-dashboard-metrics article:nth-child(4n+2){
+  background:linear-gradient(145deg,#effcff,#e8e5ff)!important;
+}
+#page-profile .achievement-card:nth-child(4n+3),
+#page-profile .creator-dashboard-metrics article:nth-child(4n+3){
+  background:linear-gradient(145deg,#fff6dc,#ffe8f1)!important;
+}
+#page-profile .achievement-card:nth-child(4n),
+#page-profile .creator-dashboard-metrics article:nth-child(4n){
+  background:linear-gradient(145deg,#e6fff4,#f4eaff)!important;
+}
+#page-profile .profile-tabs button.selected,
+#page-profile .profile-tabs button[aria-selected="true"]{
+  border-color:transparent!important;
+  background:linear-gradient(105deg,#ff8eae,#9b82ed 52%,#43cbbb)!important;
+  color:#fff!important;
+  box-shadow:0 7px 18px #9179ce38;
+}
+#page-profile .profile-theme-choice.selected,
+#page-profile .profile-banner-style-choice[aria-pressed="true"]{
+  border-color:#a68ce9!important;
+  background:linear-gradient(135deg,#fff0f6,#f0edff 55%,#eafff8)!important;
+  box-shadow:0 0 0 3px #a68ce926!important;
+}
+#page-profile .creator-badge-list{gap:9px}
+#page-profile .creator-badge{border-radius:999px!important}
+#page-profile .portfolio-work-card,
+#page-profile .featured-creation{
+  overflow:hidden;
+  border:1px solid transparent!important;
+  border-radius:20px!important;
+  background:linear-gradient(150deg,#fff,#fff7fb 55%,#effffb) padding-box,
+    linear-gradient(125deg,#ffb5d0,#c8b7ff,#9de8df,#ffe39d) border-box!important;
+  box-shadow:0 12px 27px #806b9d18!important;
+}
+#page-profile .portfolio-work-visual,
+#page-profile .featured-creation-visual{
+  background:linear-gradient(135deg,#ffe7f0,#eee8ff 52%,#dffff5)!important;
+}
+#page-profile .creation-pin-button{
+  border:1px solid #eadcf9!important;
+  border-radius:999px!important;
+  background:linear-gradient(105deg,#fff0f6,#f0edff 55%,#eafff8)!important;
+  color:#7965b6!important;
+}
+.public-creator-dialog{
+  border:1px solid #fff!important;
+  background:linear-gradient(145deg,#fff 0%,#fff7fb 48%,#effffb 100%)!important;
+  box-shadow:0 28px 90px #35315a55!important;
+}
+.public-creator-shell{background:transparent}
+.public-creator-banner{
+  border:1px solid #ffffffc9!important;
+  border-radius:20px!important;
+  background:
+    radial-gradient(circle at 84% 15%,#fff5bd 0 3%,transparent 27%),
+    linear-gradient(115deg,#ffdeeb,#e9ddff 48%,#d8f7f0 78%,#fff0ce)!important;
+  box-shadow:0 12px 27px #a58bc52a!important;
+}
+.public-creator-identity{
+  padding:14px;
+  border:1px solid #eadff7;
+  border-radius:18px;
+  background:linear-gradient(115deg,#fff,#fff5fa 55%,#effffb);
+}
+.public-creator-identity .avatar-large{
+  box-shadow:0 0 0 4px #fff,0 0 0 7px #e9c9f1,0 7px 20px #947acb42!important;
+}
+.public-creator-actions,
+.public-creator-section-head{
+  border-color:#eadff7!important;
+}
+.public-creator-grid{
+  gap:13px!important;
+}
+.public-creator-grid>*{
+  border:1px solid #eadff7!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,#fff,#fff5fa 58%,#effffb)!important;
+  box-shadow:0 9px 22px #79639c15!important;
+}
+.public-creator-badges .profile-verification-badge{
+  box-shadow:0 5px 14px #8c73b52b;
+}
+@media(max-width:600px){
+  #page-profile .profile-head{padding:13px;border-radius:18px}
+  #page-profile .creator-dashboard-metrics{gap:8px}
+  #page-profile .achievement-card,#page-profile .creator-dashboard-metrics article{border-radius:15px!important}
+  .public-creator-shell{padding:14px}
+  .public-creator-identity{align-items:flex-start;padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-profile .portfolio-work-card,
+  #page-profile .featured-creation,
+  .public-creator-grid>*{transition:none!important}
+}
