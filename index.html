@@ -203,6 +203,14 @@
             <button type="button" class="profile-theme-choice" data-profile-theme="candy" aria-pressed="false"><i class="theme-swatch swatch-candy"></i><span>Candy</span></button>
             <button type="button" class="profile-theme-choice" data-profile-theme="starlight" aria-pressed="false"><i class="theme-swatch swatch-starlight"></i><span>Starlight</span></button>
           </div>
+          <div class="profile-banner-style-picker">
+            <span class="profile-banner-style-label">Banner atmosphere</span>
+            <div class="profile-banner-style-options" role="group" aria-label="Profile banner decoration">
+              <button type="button" class="profile-banner-style-choice" data-profile-banner-style="sparkle" aria-pressed="true"><i class="banner-style-swatch banner-swatch-sparkle"></i><span>Stardust</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-banner-style="aurora" aria-pressed="false"><i class="banner-style-swatch banner-swatch-aurora"></i><span>Aurora</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-banner-style="confetti" aria-pressed="false"><i class="banner-style-swatch banner-swatch-confetti"></i><span>Confetti</span></button>
+            </div>
+          </div>
         </section>
         <div class="profile-tabs" role="tablist" aria-label="Creator profile sections"><button class="selected" type="button" data-profile-tab="creations" role="tab" aria-selected="true">Creations</button><button type="button" data-profile-tab="about" role="tab" aria-selected="false">About</button></div>
         <section class="portfolio-panel" aria-label="Creator portfolio">
@@ -830,7 +838,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261216-achievement-showcase-v1"></script>
+  <script src="./app.js?v=20261216-banner-atmospheres-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
