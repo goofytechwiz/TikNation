@@ -438,3 +438,48 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
 @media(prefers-reduced-motion:reduce){
   .post-action-button{transition:none!important}
 }
+
+
+/* The feed containers are IDs, so target them directly on every screen. */
+#home-feed .post-card,#discover-feed .post-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid transparent!important;
+  border-radius:22px!important;
+  background:
+    linear-gradient(155deg,#fff 0%,#fff9fd 58%,#f1fffb 100%) padding-box,
+    linear-gradient(125deg,#ffb5d0,#c8b7ff 34%,#9de8df 68%,#ffe39d) border-box!important;
+  box-shadow:0 13px 34px rgba(111,91,166,.14)!important;
+}
+#home-feed .post-card:after,#discover-feed .post-card:after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:0;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,.22) 42%,transparent 58%);
+  opacity:.65;
+}
+#home-feed .post-body,#discover-feed .post-body{position:relative;z-index:1}
+#home-feed .post-media-stage,#discover-feed .post-media-stage{
+  background:linear-gradient(135deg,#ffe8f2 0%,#eee8ff 52%,#e3fff7 100%)!important;
+}
+#home-feed .post-action-button,#discover-feed .post-action-button{
+  box-shadow:0 3px 12px rgba(132,106,179,.08);
+}
+#home-feed .post-action-button:active,#discover-feed .post-action-button:active{
+  transform:scale(.97);
+}
+#home-feed .post-safety-actions,#discover-feed .post-safety-actions{
+  display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;
+}
+#home-feed .post-safety-actions button:hover,#discover-feed .post-safety-actions button:hover{
+  background:linear-gradient(110deg,#fff0f5,#f2edff)!important;
+}
+@media(max-width:600px){
+  #home-feed .post-card,#discover-feed .post-card{margin-bottom:16px}
+  #home-feed .post-actions,#discover-feed .post-actions{display:flex;flex-wrap:wrap;gap:8px}
+  #home-feed .post-action-button,#discover-feed .post-action-button{font-size:12px!important}
+}
