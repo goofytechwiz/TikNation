@@ -2208,3 +2208,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .achievement-card .achievement-mini-track{grid-column:2 / -1;width:100%;margin-top:2px}
 @media(max-width:560px){.achievement-progress-copy{display:grid;gap:5px}.achievement-filter-row{gap:6px}.achievement-filter-row button{flex:1;padding-inline:8px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.achievement-filter-row button{transition:none}}
+
+
+/* Creator achievement showcase */
+.achievement-showcase{margin:14px 0 16px;padding:13px 14px;border:1px solid #e2e5f3;border-radius:16px;background:linear-gradient(110deg,#f0fbff,#f7f3ff 58%,#fff7ee)}
+.achievement-showcase-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.achievement-showcase-heading strong{color:#465777;font-size:12px}
+.achievement-showcase-heading>span{color:#8c83ad;font-size:9px;font-weight:900;letter-spacing:.1em}
+.achievement-showcase-list{display:flex;flex-wrap:wrap;gap:7px}
+.achievement-showcase-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 10px;border:1px solid #e5dff5;border-radius:999px;background:#ffffffd9;color:#596781;font-size:10px;font-weight:850}
+.achievement-showcase-chip b{font-size:14px}.achievement-showcase-chip span{overflow-wrap:anywhere}
+.achievement-showcase-empty,.achievement-showcase-note{margin:0;color:#7d899e;font-size:10px;line-height:1.5}
+.achievement-showcase-note{display:block;margin-top:8px}
+.achievement-feature-button{grid-column:2;justify-self:start;min-height:30px;margin-top:2px;padding:6px 10px;border:1px solid #dcd8f0;border-radius:999px;background:#fff;color:#776b9e;font-size:9px;font-weight:900;cursor:pointer}
+.achievement-feature-button.is-featured{border-color:#f1d7a9;background:#fff8e8;color:#9b7541}
+.achievement-feature-button:focus-visible{outline:3px solid #9ccbf4;outline-offset:2px}
+@media(max-width:520px){.achievement-showcase{padding:11px}.achievement-feature-button{min-height:34px;font-size:10px}}
