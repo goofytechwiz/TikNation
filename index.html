@@ -7,7 +7,7 @@
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./tiknation-icon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261216-home-refresh-v1">
+  <link rel="stylesheet" href="./styles.css?v=20261216-auth-rebuild-v1">
   <link rel="stylesheet" href="./magic-world.css?v=20261216-special-spaces-finish-v7">
   <title>TikNation — A World of Your Own</title>
 </head>
@@ -550,17 +550,18 @@
       <button type="button" class="nav-item" data-page="settings" aria-label="Settings"><span aria-hidden="true">⚙</span><small>Settings</small></button>
     </nav>
   </div>
-  <dialog id="auth-dialog">
-    <form id="auth-form" class="account-form" novalidate>
-      <div class="dialog-head"><div><p class="eyebrow">YOUR CREATIVE UNIVERSE</p><h2 id="auth-title">Welcome back</h2></div><button type="button" class="close-button" id="auth-close" aria-label="Close">✕</button></div>
-      <p class="auth-intro" id="auth-intro">Sign in to share creations and make your profile yours.</p>
-      <div id="signup-fields" class="hidden"><label for="auth-username">Username</label><input id="auth-username" maxlength="24" autocomplete="username" placeholder="Choose a username"><label for="auth-display-name">Display name</label><input id="auth-display-name" maxlength="60" placeholder="Your name"></div>
-      <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
-      <label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
-      <button class="primary-button auth-submit" id="auth-submit" type="submit">Sign in ↗</button>
-      <p class="auth-switch-line"><span id="auth-switch-copy">New to TikNation?</span> <button type="button" class="text-button" id="auth-switch">Create an account</button></p>
-      <p class="auth-switch-line"><button type="button" class="text-button" id="auth-takeover-recovery">Account taken over? Request recovery without signing in</button></p>
-      <p class="auth-message" id="auth-message" role="status"></p>
+  <dialog id="auth-dialog" class="tik-auth-dialog" aria-labelledby="auth-title">
+    <form id="auth-form" class="account-form tik-auth-card" novalidate>
+      <div class="tik-auth-brand"><span class="tik-auth-mark">t</span><span>Tik<span>Nation</span></span><button type="button" class="tik-auth-close" id="auth-close" aria-label="Close sign in">✕</button></div>
+      <div class="tik-auth-heading"><p class="eyebrow">✦ YOUR CREATIVE UNIVERSE ✦</p><h2 id="auth-title">Welcome back</h2><p class="auth-intro" id="auth-intro">Sign in to share creations and make your profile yours.</p></div>
+      <div id="signup-fields" class="hidden tik-auth-extra"><label for="auth-username">Username</label><input id="auth-username" maxlength="24" autocomplete="username" placeholder="Choose a username"><label for="auth-display-name">Display name</label><input id="auth-display-name" maxlength="60" placeholder="Your name"></div>
+      <label class="tik-auth-label" for="auth-email">Email address</label><input class="tik-auth-input" id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label class="tik-auth-label" for="auth-password">Password</label><input class="tik-auth-input" id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="Enter your password">
+      <button class="primary-button auth-submit tik-auth-submit" id="auth-submit" type="submit"><span>Sign in to TikNation</span><span aria-hidden="true">↗</span></button>
+      <p class="tik-auth-switch"><span id="auth-switch-copy">New to TikNation?</span> <button type="button" class="text-button" id="auth-switch">Create an account</button></p>
+      <button type="button" class="tik-auth-recovery" id="auth-takeover-recovery">Need account access help?</button>
+      <p class="auth-message tik-auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <p class="tik-auth-footer">✧ FAITH · TRUST · PIXIE DUST ✧</p>
     </form>
   </dialog>
   <dialog id="takeover-recovery-dialog" aria-labelledby="takeover-recovery-title">
@@ -949,7 +950,11 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261216-auth-button-guard-v7"></script>
+  <script>
+/* Keep the sign-in dialog from navigating/reloading if the app handler is late. */
+(function(){var f=document.getElementById("auth-form");if(!f)return;f.addEventListener("submit",function(e){e.preventDefault();},{capture:true});})();
+</script>
+  <script src="./app.js?v=20261216-auth-rebuild-v1"></script>
 <script>
 /* Fallback only when the main app could not register its account button. */
 (function () {
