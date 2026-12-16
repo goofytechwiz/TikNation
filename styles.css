@@ -2513,3 +2513,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .tik-auth-message.error{color:#c34d68}
 .tik-auth-footer{margin:0;text-align:center;color:#a0a9ba;font-size:8px;font-weight:900;letter-spacing:.16em}
 @media(max-width:480px){.tik-auth-dialog{width:calc(100vw - 24px);border-radius:24px}.tik-auth-card{gap:10px;padding:21px}.auth-button{padding:9px 13px!important;font-size:10px!important}}
+
+
+/* Home shortcut navigation: balanced, phone-friendly 2 × 2 layout */
+.quick-links{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.quick-links button{
+  min-width:0;
+  min-height:58px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.quick-links button span{
+  flex:0 0 30px;
+  margin:0;
+}
+.quick-links button:nth-child(4){
+  background:linear-gradient(135deg,#fff,#fff5df);
+}
+@media(max-width:600px){
+  .quick-links{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin:15px 0 27px;
+  }
+  .quick-links button{
+    min-height:58px;
+    padding:11px 12px;
+    font-size:12px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .quick-links button{transition:none!important}
+}
