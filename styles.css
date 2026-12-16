@@ -2374,3 +2374,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
  #page-home .welcome-row:after{right:10px;bottom:5px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){#page-home .quick-links button,#page-home .academy-home-cta{transition:none}#page-home .quick-links button:hover,#page-home .academy-home-cta:hover{transform:none}}
+
+
+/* Creator Adventure — colorful, responsive quest and reward center */
+.creator-adventure{margin:24px 0;padding:clamp(17px,3vw,25px);border:1px solid #e4dcf6;border-radius:25px;background:radial-gradient(circle at 95% 3%,#fff 0 2%,transparent 22%),linear-gradient(125deg,#f0fbff,#f7efff 52%,#fff6e9);box-shadow:0 15px 36px #7768a51a}
+.creator-adventure-heading,.adventure-daily-head,.adventure-weekly-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.creator-adventure-heading h2{margin:5px 0;color:#34415c;font:800 clamp(22px,3vw,29px)/1.1 'Space Grotesk',sans-serif}
+.creator-adventure-heading h2 span{color:#8d78cb}
+.creator-adventure-heading p{margin:6px 0 0;color:#758198;font-size:11px;line-height:1.5}
+.adventure-level{display:grid;gap:4px;flex:none;min-width:102px;padding:10px 13px;border:1px solid #fff;border-radius:15px;background:#ffffffb8;text-align:center}
+.adventure-level span,.adventure-daily-head .eyebrow,.adventure-weekly-heading .eyebrow{color:#8490a6;font-size:8px;font-weight:900;letter-spacing:.1em}
+.adventure-level strong{color:#7968bc;font:800 25px 'Space Grotesk',sans-serif}
+.adventure-daily-head{margin:22px 0 11px}
+.adventure-daily-head>div,.adventure-weekly-heading>div{display:grid;gap:4px}
+.adventure-daily-head strong,.adventure-weekly-heading strong{color:#46536c;font-size:12px}
+#adventure-daily-count,.adventure-weekly-heading>span{color:#8b7ab7;font-size:9px;font-weight:900}
+.adventure-quest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.adventure-quest{display:grid;grid-template-columns:auto 1fr;align-content:start;gap:9px;min-width:0;padding:13px;border:1px solid #fff;border-radius:17px;background:#ffffffc9;box-shadow:0 6px 17px #6e75a00b}
+.adventure-quest-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#ffe6c9,#f4dff4);font-size:18px}
+.adventure-quest>div{min-width:0}
+.adventure-quest strong{display:block;color:#46536c;font-size:11px;line-height:1.35}
+.adventure-quest p{min-height:31px;margin:5px 0;color:#7c879b;font-size:9px;line-height:1.5}
+.adventure-quest small{color:#8d7ab7;font-size:8px;font-weight:900;letter-spacing:.06em}
+.adventure-quest button{grid-column:1/-1;min-height:35px;padding:8px 10px;border:0;border-radius:11px;background:linear-gradient(105deg,#77cfc3,#8e9be4);color:white;font-size:9px;font-weight:900;cursor:pointer}
+.adventure-quest.is-complete{border-color:#cce9d9;background:#f3fff8}
+.adventure-quest.is-complete .adventure-quest-icon{background:#dff6e9}
+.adventure-quest button:disabled{background:#e5f4eb;color:#54866b;cursor:default}
+.adventure-weekly{margin-top:18px;padding:14px;border:1px solid #fff;border-radius:17px;background:#ffffffa8}
+.adventure-weekly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}
+.adventure-week-goal{display:flex;align-items:center;gap:8px;min-width:0}
+.adventure-week-goal>span{font-size:19px}
+.adventure-week-goal>div{display:grid;flex:1;gap:5px;min-width:0}
+.adventure-week-goal strong{color:#58647a;font-size:9px}
+.adventure-week-goal small{color:#8792a5;font-size:9px;font-weight:800}
+.adventure-week-goal i{display:block;height:5px;overflow:hidden;border-radius:99px;background:#e9e9f2}
+.adventure-week-goal i b{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#70cdbd,#9c8cdb);transition:width .2s}
+.adventure-reward-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:13px;padding:13px;border:1px solid #f2dfb9;border-radius:16px;background:linear-gradient(110deg,#fff9e8,#fff1f5)}
+.adventure-reward-art{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#fff0c8;font-size:23px}
+.adventure-reward-row>div:nth-child(2){min-width:0}
+.adventure-reward-row .eyebrow{color:#aa8a55;font-size:8px;font-weight:900;letter-spacing:.1em}
+.adventure-reward-row strong{display:block;margin:3px 0;color:#5b5264;font-size:11px}
+.adventure-reward-row p{margin:0;color:#8a8190;font-size:9px;line-height:1.45}
+.adventure-reward-row button{min-height:36px;padding:8px 12px;border:0;border-radius:11px;background:#8b7acb;color:#fff;font-size:9px;font-weight:900;cursor:pointer}
+.adventure-reward-row button:disabled{background:#eeeaf5;color:#9b94aa;cursor:default}
+.adventure-footnote{margin:10px 2px 0;color:#939bad;font-size:9px;line-height:1.5}
+@media(max-width:650px){.adventure-quest-grid{grid-template-columns:1fr}.adventure-quest{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}.adventure-quest p{min-height:0}.adventure-quest button{grid-column:auto;min-width:78px}.adventure-weekly-grid{grid-template-columns:1fr;gap:11px}.adventure-reward-row{grid-template-columns:auto minmax(0,1fr)}.adventure-reward-row button{grid-column:1/-1;width:100%}}
+@media(max-width:390px){.creator-adventure-heading{align-items:flex-start}.adventure-level{min-width:82px;padding:8px}.adventure-quest{grid-template-columns:auto minmax(0,1fr)}.adventure-quest button{grid-column:1/-1;width:100%}}
+@media(prefers-reduced-motion:reduce){.adventure-week-goal i b{transition:none}}
