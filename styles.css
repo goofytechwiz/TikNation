@@ -2549,3 +2549,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .quick-links button{transition:none!important}
 }
+
+
+/* Keep every bottom-navigation destination visibly named, including the Create action. */
+.bottom-nav .nav-create{
+  flex-direction:column;
+  gap:1px;
+  padding:5px 3px;
+}
+.bottom-nav .nav-create span{
+  font-size:25px;
+  line-height:25px;
+}
+.bottom-nav .nav-create small{
+  display:block;
+  color:inherit;
+  font-size:8px;
+  line-height:10px;
+  font-weight:900;
+  letter-spacing:.02em;
+}
+@media(max-width:600px){
+  .bottom-nav .nav-item small{font-size:8px;white-space:nowrap}
+  .bottom-nav .nav-create{flex:0 0 46px;width:46px;height:46px;min-width:46px}
+  .bottom-nav .nav-create span{font-size:23px;line-height:23px}
+  .bottom-nav .nav-create small{font-size:8px;line-height:9px}
+}
