@@ -1373,19 +1373,27 @@ $("#auth-form").addEventListener("submit", async event => {
     } else {
       const result = await supabaseClient.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
-      // The Supabase session is the sign-in result. Do not keep the
-      // sign-in dialog open while a separate profile request is running.
-      currentUser = result.data.user;
+      if (!result.data?.user || !result.data?.session) {
+        throw new Error("TikNation did not receive a complete sign-in session. Please try again.");
+      }
+      // Confirm the session was actually saved before dismissing the sign-in
+      // dialog. This catches storage/session failures instead of silently
+      // returning the person to Home as a signed-out guest.
+      const persisted = await supabaseClient.auth.getSession();
+      if (persisted.error) throw persisted.error;
+      if (!persisted.data?.session?.user || persisted.data.session.user.id !== result.data.user.id) {
+        throw new Error("Your password was accepted, but TikNation couldn't keep your sign-in session. Please try again.");
+      }
+      currentUser = persisted.data.session.user;
       updateAccountUI();
+      const profile = await loadOrCreateProfile(currentUser);
+      if (!profile || !currentUser) {
+        message.textContent = "This account could not be signed in. If you believe this is a mistake, please contact TikNation Support.";
+        message.classList.add("error");
+        return;
+      }
       $("#auth-dialog").close();
       toast("You're signed in. Welcome back!");
-      try {
-        const profile = await loadOrCreateProfile(result.data.user);
-        if (!profile && !currentUser) return; // Restricted accounts are signed out by the profile check.
-      } catch (profileError) {
-        console.error("TikNation profile could not load after sign-in:", profileError);
-        toast("You're signed in, but your creator profile couldn't load yet. Your account session is still active.");
-      }
     }
     await loadRemotePosts();
     await loadCreatorPortfolio();
