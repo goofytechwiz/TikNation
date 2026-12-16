@@ -124,3 +124,52 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
  .verification-type-grid,.academy-lessons{grid-template-columns:1fr}
  .magic-moon{width:135px;height:135px;right:-25px;top:20%}
 }
+
+
+/* HOME WORLD COLOR BURST — richer color, playful details, and clear visual rhythm */
+#page-home{position:relative}
+#page-home .welcome-row{
+ position:relative;isolation:isolate;overflow:hidden;padding:clamp(25px,4vw,42px);
+ border:1px solid #fff;background:
+ radial-gradient(circle at 88% 22%,#fff7b9 0 4%,transparent 4.5%),
+ radial-gradient(circle at 80% 78%,#ffffff80 0 2px,transparent 3px),
+ linear-gradient(112deg,#ffe0ec 0%,#fff0ce 34%,#e7e2ff 68%,#d9fbf2 100%);
+ box-shadow:0 18px 44px #9d78c52b;
+}
+#page-home .welcome-row:before{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:7%;top:-95px;border-radius:50%;border:1px solid #ffffffb8;box-shadow:0 0 0 18px #ffffff38,0 0 0 42px #ffffff20,0 0 55px #fff4a8;animation:home-orbit 24s linear infinite}
+#page-home .welcome-row:after{content:"✦     ✧       ·      ✦";position:absolute;right:20px;bottom:13px;color:#a77bd0;font-size:18px;letter-spacing:9px;opacity:.8}
+@keyframes home-orbit{to{transform:rotate(360deg)}}
+#page-home .welcome-row h1{filter:drop-shadow(0 3px 10px #ffffffaa)}
+#page-home #faith-trust-dust{background:linear-gradient(100deg,#ffffffdc,#fff7e8e8);border-color:#ffffff;color:#8862bf;box-shadow:0 5px 16px #986db01c}
+#page-home .hero-card{border:2px solid #fff;background:linear-gradient(118deg,#fff0f5 0%,#fff4d9 35%,#e9e1ff 68%,#d8fff1 100%);box-shadow:0 22px 55px #8d71bf30}
+#page-home .hero-card:after{content:"✧  ✦  ·  ✦  ✧";position:absolute;right:4%;top:9%;color:#fff;font-size:22px;letter-spacing:12px;text-shadow:0 2px 15px #b18bd9;transform:rotate(-12deg)}
+#page-home .hero-art{border-radius:25px;background:
+ radial-gradient(circle at 50% 46%,#fff9ca 0 6%,#ffd96e 7% 13%,#ff9ec4 14% 27%,transparent 28%),
+ radial-gradient(circle at 25% 25%,#ffffffc9 0 2px,transparent 3px),
+ linear-gradient(140deg,#65d9c9,#9b8bed 48%,#ff9dbd)!important;background-size:auto,28px 28px,auto!important;box-shadow:inset 0 0 45px #ffffff45}
+#page-home .hero-planet{width:112px;height:112px;font-size:43px!important;box-shadow:0 0 0 12px #ffffff25,0 0 0 27px #ffffff18,0 0 48px #fff6a9}
+#page-home .quick-links button{position:relative;overflow:hidden;min-height:76px;border:1px solid #fff;color:#fff;text-shadow:0 1px 5px #4c3b6c55;box-shadow:0 10px 22px #7965a522}
+#page-home .quick-links button:nth-child(1){background:linear-gradient(125deg,#ff8fac,#ffbd79)!important}
+#page-home .quick-links button:nth-child(2){background:linear-gradient(125deg,#8d83e9,#70cce0)!important}
+#page-home .quick-links button:nth-child(3){background:linear-gradient(125deg,#55cbb6,#8bd99c)!important}
+#page-home .quick-links button:nth-child(4){background:linear-gradient(125deg,#a17be5,#ef91c0)!important}
+#page-home .quick-links button span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#ffffff38;color:white;margin:0 8px 0 0}
+#page-home .section-heading{position:relative;padding:15px 18px;margin-top:35px;border-radius:19px;background:linear-gradient(100deg,#fff0f5,#fff6df 42%,#eff0ff 72%,#e7fff7);border:1px solid #fff;box-shadow:0 8px 22px #8a70b315}
+#page-home .section-heading .eyebrow{color:#a16fcb}
+#page-home .section-heading h2{color:#3c386b}
+#page-home .live-strip{background:linear-gradient(115deg,#fff0f6,#f1edff 55%,#e7fff8);border:1px solid #fff;box-shadow:0 10px 28px #8872b51a}
+#page-home .feed-switch{width:max-content;padding:5px;border-radius:999px;background:linear-gradient(100deg,#ffe5ed,#eee7ff,#dffff4)}
+#page-home .feed-switch-button{border:0;background:transparent}
+#page-home .feed-switch-button.is-active{background:#fff;color:#8b62c7;box-shadow:0 3px 10px #7760a522}
+#page-home .feed .post-card{border:1px solid #fff;box-shadow:0 14px 32px #7865a51e}
+#page-home .home-more-drawer{border:1px solid #fff;background:linear-gradient(115deg,#fff0f5,#fff8e8 48%,#eafaff);box-shadow:0 12px 28px #7765a51c}
+#page-home .home-more-drawer>summary{color:#5d4b91}
+#page-home .daily-spark-card,#page-home .creator-adventure,#page-home .academy-home-nudge,#page-home .home-recovery-card,#page-home .home-holo-card{border:1px solid #fff;box-shadow:0 15px 38px #7765a51c}
+@media(max-width:700px){
+ #page-home .welcome-row{padding:24px 17px;border-radius:24px}
+ #page-home .welcome-row:before{right:-55px;top:-60px}
+ #page-home .hero-card{padding:19px;border-radius:25px}
+ #page-home .hero-art{min-height:175px}
+ #page-home .quick-links button{min-height:69px;padding:12px 8px}
+ #page-home .section-heading{padding:13px 14px}
+}
