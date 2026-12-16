@@ -949,7 +949,36 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261216-auth-session-keep-v6"></script>
+  <script src="./app.js?v=20261216-auth-button-guard-v7"></script>
+<script>
+/* Fallback only when the main app could not register its account button. */
+(function () {
+  const trigger = document.getElementById("auth-open");
+  const dialog = document.getElementById("auth-dialog");
+  if (!trigger || !dialog || trigger.dataset.tiknationAuthFallbackBound === "true") return;
+  trigger.dataset.tiknationAuthFallbackBound = "true";
+  trigger.addEventListener("click", function () {
+    if (trigger.dataset.tiknationAuthBound === "true" || dialog.open) return;
+    const title = document.getElementById("auth-title");
+    const intro = document.getElementById("auth-intro");
+    const message = document.getElementById("auth-message");
+    const submit = document.getElementById("auth-submit");
+    const signup = document.getElementById("signup-fields");
+    const switchCopy = document.getElementById("auth-switch-copy");
+    const switchButton = document.getElementById("auth-switch");
+    const password = document.getElementById("auth-password");
+    if (title) title.textContent = "Welcome back";
+    if (intro) intro.textContent = "Sign in to share creations and make your profile yours.";
+    if (message) message.textContent = "";
+    if (submit) submit.textContent = "Sign in ↗";
+    if (signup) signup.classList.add("hidden");
+    if (switchCopy) switchCopy.textContent = "New to TikNation?";
+    if (switchButton) switchButton.textContent = "Create an account";
+    if (password) password.autocomplete = "current-password";
+    try { dialog.showModal(); } catch (error) { console.error("TikNation sign-in fallback failed:", error); }
+  });
+})();
+</script>
 
 
 <script>
