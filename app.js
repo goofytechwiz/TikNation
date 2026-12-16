@@ -1,11 +1,5 @@
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-const live = [
- {name:"The Cozy Corner",host:"by LunaCreates",emoji:"☕",bg:"#f5d6bf",viewers:"1.2k watching"},
- {name:"Pixel Playground",host:"by PixelPilot",emoji:"🕹️",bg:"#d8d1ff",viewers:"846 watching"},
- {name:"Acoustic Afterhours",host:"by MiaMakesMusic",emoji:"🎸",bg:"#f9dba5",viewers:"2.4k watching"},
- {name:"Creative Check-In",host:"by TheDailyDoodle",emoji:"🌱",bg:"#c8e9d8",viewers:"392 watching"}
-];
 let communityGroups = [];
 const communityMemberships = new Set();
 const communityStyles = {
@@ -326,7 +320,13 @@ async function loadCreatorPortfolio(){
   renderCreatorPortfolio();
 }
 
-function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=short.map(x=>`<div class="live-person"><div class="live-ring"><div class="live-face">${x.emoji}</div></div><strong>${x.name}</strong><small>${x.viewers}</small></div>`).join("");$("#live-grid").innerHTML=live.map(x=>`<article class="live-card"><div class="live-cover" style="background:${x.bg}">${x.emoji}</div><div class="live-card-body"><strong>${x.name}</strong><p>${x.host}</p><span class="viewers">● ${x.viewers}</span></div></article>`).join("")}
+function renderLive(){
+ const home=$("#home-live"),grid=$("#live-grid");
+ const homeEmpty='<div class="feed-empty" style="width:100%;min-width:100%;min-height:140px"><span>◉</span><strong>No live broadcasts right now.</strong><p>We’ll show real creator broadcasts here when streaming is ready.</p></div>';
+ const pageEmpty='<div class="feed-empty"><span>◉</span><strong>Live Worlds are getting ready.</strong><p>There are no active broadcasts. We’re finishing the real streaming experience before listing live rooms or viewer counts.</p></div>';
+ if(home)home.innerHTML=homeEmpty;
+ if(grid)grid.innerHTML=pageEmpty;
+}
 function renderCommunities(){
  const list=$("#community-list");
  if(!list)return;
