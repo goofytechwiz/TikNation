@@ -1371,12 +1371,19 @@ $("#auth-form").addEventListener("submit", async event => {
     } else {
       const result = await supabaseClient.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
+      // The Supabase session is the sign-in result. Do not keep the
+      // sign-in dialog open while a separate profile request is running.
       currentUser = result.data.user;
-      const profile = await loadOrCreateProfile(result.data.user);
-      if (!profile) throw new Error("You're authenticated, but your creator profile could not load. Please try again.");
       updateAccountUI();
       $("#auth-dialog").close();
       toast("You're signed in. Welcome back!");
+      try {
+        const profile = await loadOrCreateProfile(result.data.user);
+        if (!profile && !currentUser) return; // Restricted accounts are signed out by the profile check.
+      } catch (profileError) {
+        console.error("TikNation profile could not load after sign-in:", profileError);
+        toast("You're signed in, but your creator profile couldn't load yet. Your account session is still active.");
+      }
     }
     await loadRemotePosts();
     await loadCreatorPortfolio();
