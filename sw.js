@@ -1,9 +1,9 @@
-const CACHE = "tiknation-shell-v130";
+const CACHE = "tiknation-shell-v131";
 const CORE = [
   "./",
   "./index.html",
   "./safety-handbook.html",
-  "./styles.css",
+  "./styles.css",\n  "./magic-world.css?v=20261216-rebuild-v1",
   "./app.js",
   "./supabase-config.js",
   "./vendor/supabase.js?v=20261213-global-name-fix",
@@ -52,7 +52,7 @@ self.addEventListener("fetch", event => {
     path.endsWith("/tiknation");
   const isAppScript = path.endsWith("/app.js") || path.endsWith("/holovision.js") ||
     path.endsWith("/supabase-config.js");
-  const isStylesheet = path.endsWith("/styles.css");
+  const isStylesheet = path.endsWith("/styles.css") || path.endsWith("/magic-world.css");
 
   // Prefer the newest deployed app shell, while keeping the last good copy offline.
   if (isStylesheet || isHtml || isAppScript) {
