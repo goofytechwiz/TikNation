@@ -2244,3 +2244,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .banner-swatch-confetti{background:radial-gradient(ellipse 2px 5px at 30% 30%,white 98%,transparent),radial-gradient(ellipse 2px 5px at 70% 65%,#fff9 98%,transparent),linear-gradient(135deg,#ff9a9e,#ffc77b 55%,#a98af6)}
 @media(max-width:480px){.profile-banner-style-choice{flex-direction:column;gap:4px;padding:8px 4px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.profile-banner:after{transition:none}}
+
+
+/* Creator profile — selectable avatar decorations */
+#profile-avatar{position:relative;isolation:isolate;transition:outline-color .18s ease,box-shadow .18s ease,filter .18s ease}
+#page-profile[data-profile-avatar-frame="none"] #profile-avatar{outline:0;box-shadow:none;filter:none}
+#page-profile[data-profile-avatar-frame="halo"] #profile-avatar{outline:3px solid #fff;outline-offset:4px;box-shadow:0 0 0 7px #8edfd6aa,0 0 22px #8c9ff077}
+#page-profile[data-profile-avatar-frame="bloom"] #profile-avatar{outline:3px dotted #fff;outline-offset:5px;box-shadow:0 0 0 8px #f3a9cf88,0 0 0 12px #f8d68b55}
+#page-profile[data-profile-avatar-frame="orbit"] #profile-avatar{outline:2px dashed #fff;outline-offset:6px;box-shadow:0 0 0 9px #8da8ed88,0 0 20px #8c9ff077}
+.profile-avatar-frame-picker{display:grid;gap:8px;margin-top:12px}
+.avatar-frame-swatch{display:block;flex:none;width:25px;height:25px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #dcd6e6}
+.frame-swatch-none{background:linear-gradient(135deg,#e9edf5,#b8c4d8)}
+.frame-swatch-halo{background:radial-gradient(circle,#fff 0 35%,#8edfd6 38% 60%,#8c9ff0 64%)}
+.frame-swatch-bloom{background:radial-gradient(circle,#fff 0 30%,#f3a9cf 33% 58%,#f8d68b 62%)}
+.frame-swatch-orbit{background:radial-gradient(circle,#fff 0 30%,#8da8ed 33% 60%,#8c9ff0 64%)}
+@media(prefers-reduced-motion:reduce){#profile-avatar{transition:none}}
