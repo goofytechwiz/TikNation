@@ -26,6 +26,7 @@ let posts = [...samples];
 let creatorWorks = [];
 let creatorPublishedTotal = 0;
 let creatorFollowerTotal = 0;
+let creatorFollowingTotal = 0;
 let publicCreatorFollowing = false;
 let publicCreatorFollowerCount = 0;
 let currentPublicCreatorId = null;
@@ -33,34 +34,82 @@ let publicCreatorFollowBusy = false;
 let creatorLikeTotal = 0;
 let creatorAchievementDefinitions = [];
 let creatorAchievementAwards = [];
+let creatorPortfolioError = "";
+let creatorFollowerUnavailable = false;
+let creatorFollowingUnavailable = false;
+let creatorLikesUnavailable = false;
 const escaped = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function postCard(p,i){
  const safety=p.remote&&p.user_id?'<div class="post-safety-actions"><button type="button" data-report-post="'+escaped(p.id)+'" aria-label="Report post by '+escaped(p.name)+'">Report</button><button type="button" data-block-user="'+escaped(p.user_id)+'" data-block-name="'+escaped(p.name)+'">Block creator</button></div>':"";
  let mediaUrl="";
  try{const u=new URL(p.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)mediaUrl=u.href}catch{}
  const mediaType=String(p.media_type||"").toLowerCase();
+ const kind=mediaType.includes("video")?"VIDEO":mediaType.includes("image")?"IMAGE":"POST";
+ const kindIcon=kind==="VIDEO"?"▶":kind==="IMAGE"?"✿":"✦";
  const media=mediaUrl&&mediaType.includes("video")?'<video class="post-media" controls playsinline preload="metadata" src="'+escaped(mediaUrl)+'"></video>':mediaUrl&&mediaType.includes("image")?'<img class="post-media" loading="lazy" src="'+escaped(mediaUrl)+'" alt="Creator upload">':'<div class="post-art '+escaped(p.art||"art-b")+'">'+escaped(p.emoji||"✨")+'</div>';
- return '<article class="post-card" data-post-id="'+escaped(p.id||"")+'">'+media+'<div class="post-body"><div class="post-author">'+(p.remote&&p.user_id?'<button type="button" class="creator-author-link" data-view-creator="'+escaped(p.user_id)+'" data-creator-username="'+escaped(p.name)+'"><span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name)+'</button>':'<span class="mini-avatar">'+escaped(p.initial)+'</span>'+escaped(p.name))+'</div><p>'+escaped(p.caption)+'</p><div class="post-actions"><span>♡ '+escaped(p.likes??0)+'</span><span>◌ Comment</span><span>↗ Share</span></div>'+safety+'</div></article>'
+ const date=p.created_at&&Number.isFinite(new Date(p.created_at).getTime())?new Date(p.created_at).toLocaleDateString([], {month:"short",day:"numeric"}):"";
+ const category=p.category?'<span class="post-category-tag">'+escaped(String(p.category))+'</span>':"";
+ const creator=p.remote&&p.user_id?'<button type="button" class="creator-author-link" data-view-creator="'+escaped(p.user_id)+'" data-creator-username="'+escaped(p.name)+'"><span class="mini-avatar">'+escaped(p.initial)+'</span><span class="post-author-name">'+escaped(p.name)+'</span></button>':'<span class="mini-avatar">'+escaped(p.initial)+'</span><span class="post-author-name">'+escaped(p.name)+'</span>';
+ return '<article class="post-card post-card-'+kind.toLowerCase()+'" data-post-id="'+escaped(p.id||"")+'"><div class="post-media-stage">'+media+'<span class="post-kind-badge">'+kindIcon+' '+kind+'</span></div><div class="post-body"><div class="post-card-meta"><div class="post-author">'+creator+'</div><div class="post-meta-trail">'+category+(date?'<time>'+escaped(date)+'</time>':"")+'</div></div><p>'+escaped(p.caption)+'</p><div class="post-actions"><button type="button" class="post-action-button post-like-button" data-post-action="like" aria-pressed="'+(p.liked?"true":"false")+'" '+(!p.id?'aria-label="Like preview post"':'')+'>'+(p.liked?"♥":"♡")+' <span class="post-like-count">'+escaped(p.likes??0)+'</span></button><button type="button" class="post-action-button" data-post-action="comment">◌ Comment <span class="post-comment-count">'+escaped(p.comments??0)+'</span></button><button type="button" class="post-action-button" data-post-action="share">↗ Share</button></div>'+safety+'</div></article>'
 }
 document.body.dataset.currentPage="home";
-function renderPosts(){const html=posts.map(postCard).join("");$("#home-feed").innerHTML=html;$("#discover-feed").innerHTML=html}
+let discoverCategory="all",discoverSort="popular",discoverQuery="";
+const discoverTopics={art:["art","design","draw","doodle","illustration","painting","photo"],gaming:["game","gaming","pixel","stream","console"],music:["music","song","acoustic","sing","band"],comedy:["comedy","funny","joke","humor","sketch"],film:["film","video","movie","cinema","animation"],learning:["learn","lesson","teach","tutorial","education","how"],lifestyle:["life","travel","food","fashion","fitness","daily"]};
+function renderDiscoverFeed(){
+ const host=$("#discover-feed");if(!host)return;
+ const query=discoverQuery.trim().toLowerCase();
+ let found=posts.filter(p=>{
+  const hay=[p.name,p.caption,p.category,p.media_type].join(" ").toLowerCase();
+  const matchesQuery=!query||hay.includes(query);
+  const terms=discoverTopics[discoverCategory]||[];
+  return matchesQuery&&(discoverCategory==="all"||terms.some(term=>hay.includes(term)));
+ });
+ found.sort((a,b)=>discoverSort==="newest"?new Date(b.created_at||0)-new Date(a.created_at||0):Number(b.likes||0)-Number(a.likes||0)||new Date(b.created_at||0)-new Date(a.created_at||0));
+ const copy=$("#discover-results-copy");
+ if(copy)copy.textContent=query?found.length+" result"+(found.length===1?"":"s")+" for “"+discoverQuery.trim()+"”":found.length+" creation"+(found.length===1?"":"s")+" to explore";
+ host.innerHTML=found.length?found.map(postCard).join(""):'<div class="discover-empty"><span>✧</span><strong>No creations found just yet.</strong><p>Try another search or choose a different creative world.</p><button type="button" class="discover-reset" id="discover-reset">Show me everything ↗</button></div>';
+}
+function renderPosts(){const feedHtml=posts.map(postCard).join("");$("#home-feed").innerHTML=feedHtml;renderDiscoverFeed()}
 
-function renderPublicCreatorProfile(profile,works){
+function renderPublicCreatorProfile(profile,works,verification){
  const name=profile?.display_name||profile?.username||"TikNation creator";
  $("#public-creator-name").textContent=name;
  $("#public-creator-username").textContent="@"+(profile?.username||"creator");
  $("#public-creator-bio").textContent=profile?.bio||"Sharing creations with the TikNation community.";
  applyCreatorAvatar($("#public-creator-avatar"),name,profile?.avatar_url||"");
- const videos=(works||[]).filter(item=>String(item.media_type||"").toLowerCase().includes("video")&&item.media_url);
- $("#public-creator-video-count").textContent=String(videos.length);
- const grid=$("#public-creator-grid"),empty=$("#public-creator-empty");
- empty.classList.toggle("hidden",videos.length>0);
- grid.classList.toggle("hidden",videos.length===0);
- grid.innerHTML=videos.map(item=>{
-  let url="";try{const parsed=new URL(item.media_url,location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)url=parsed.href}catch{}
-  if(!url)return "";
-  return '<article class="public-creator-video"><video controls playsinline preload="metadata" src="'+escaped(url)+'"></video><div><strong>'+escaped(item.title||"Creator video")+'</strong><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently shared")+'</small></div></article>';
+ const badgeTarget=$("#public-creator-badges");if(badgeTarget){badgeTarget.innerHTML="";if(verification){const key=String(verification.category||"verified_identity").toLowerCase().replace(/[\s-]+/g,"_");const badges={founder:["Founder","✦","founder"],verified_identity:["Verified Identity","🔷","identity"],verified:["Verified Identity","🔷","identity"],celebrity:["Celebrity","🌟","celebrity"],actor_actress:["Actor / Actress","🎭","actor"],public_figure:["Public Figure","⭐","public-figure"],featured_creator:["Featured Creator","🎨","creator"],creator:["Featured Creator","🎨","creator"],business:["Business","🏢","business"],official_organization:["Official Organization","🏛️","official"],community_partner:["Community Partner","🤝","partner"],musician_artist:["Musician / Artist","🎵","musician"],athlete:["Athlete / Sports Figure","🏅","athlete"],author_writer:["Author / Writer","📚","author"],journalist_media:["Journalist / Media","📰","journalist"],educator:["Educator","🎓","educator"],nonprofit_charity:["Nonprofit / Charity","💚","nonprofit"],public_service:["Public Service","🏛️","public-service"]};const badge=badges[key]||["Verified","🔷","identity"];const chip=document.createElement("span");chip.className="profile-verification-badge badge-"+badge[2];chip.textContent=badge[1]+" "+badge[0];chip.title="TikNation "+badge[0]+" badge";badgeTarget.appendChild(chip);}}
+ const items=(works||[]).filter(item=>item&&item.status==="published");
+ const videos=items.filter(item=>String(item.media_type||"").toLowerCase().includes("video")&&item.media_url);
+ $("#public-creator-video-count").textContent=String(items.length);
+ const followers=$("#public-creator-followers");if(followers)followers.dataset.total=followers.textContent;
+ const grid=$("#public-creator-grid"),empty=$("#public-creator-empty"),spotlight=$("#public-creator-featured");
+ if(spotlight){
+  const item=items[0];
+  if(item){
+   let mediaUrl="";try{const parsed=new URL(item.media_url||"",location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)mediaUrl=parsed.href}catch{}
+   const type=String(item.media_type||"").toLowerCase();
+   const title=escaped(item.title||(type.includes("video")?"Creator video":"Creator post"));
+   const description=escaped(item.description||"A little world of creativity, shared with the Nation.");
+   let visual='<div class="public-creator-featured-art" aria-hidden="true"><span>✦</span><b>'+escaped((name.trim()[0]||"T").toUpperCase())+'</b></div>';
+   if(mediaUrl&&type.includes("video"))visual='<video controls playsinline preload="metadata" src="'+escaped(mediaUrl)+'"></video>';
+   else if(mediaUrl&&type.includes("image"))visual='<img src="'+escaped(mediaUrl)+'" alt="'+title+'" loading="lazy">';
+   spotlight.innerHTML='<div class="public-creator-featured-media">'+visual+'</div><div class="public-creator-featured-copy"><span class="public-creator-featured-kicker">✦ FEATURED CREATION · LATEST WORK</span><strong>'+title+'</strong><p>'+description+'</p><small>'+escaped(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently shared")+'</small></div>';
+   spotlight.classList.remove("hidden");
+  }else{spotlight.innerHTML="";spotlight.classList.add("hidden");}
+ }
+ empty.classList.toggle("hidden",items.length>0);grid.classList.toggle("hidden",items.length===0);
+ grid.innerHTML=items.map(item=>{
+  let url="";try{const parsed=new URL(item.media_url||"",location.href);if(parsed.protocol==="https:"||parsed.origin===location.origin)url=parsed.href}catch{}
+  const type=String(item.media_type||"").toLowerCase(),title=escaped(item.title||(type.includes("video")?"Creator video":"Creator post"));
+  let visual='<div class="public-creator-art"><span>✦</span><b>'+escaped((name.trim()[0]||"T").toUpperCase())+'</b><small>TIKNATION CREATION</small></div>';
+  if(url&&type.includes("video"))visual='<video controls playsinline preload="metadata" src="'+escaped(url)+'"></video>';
+  else if(url&&type.includes("image"))visual='<img src="'+escaped(url)+'" alt="'+title+'" loading="lazy">';
+  const kind=type.includes("video")?"VIDEO":type.includes("image")?"IMAGE":"POST";
+  const kindIcon=kind==="VIDEO"?"▶":kind==="IMAGE"?"✿":"✦";
+  const cardClass=kind==="VIDEO"?"work-video":kind==="IMAGE"?"work-image":"work-post";
+  return '<article class="public-creator-video '+cardClass+'"><div class="public-creator-media">'+visual+'<span class="public-creator-kind">'+kindIcon+' '+kind+'</span></div><div class="public-creator-work-copy"><strong>'+title+'</strong><p>'+escaped(item.description||"")+'</p><small>✧ '+escaped(item.created_at?new Date(item.created_at).toLocaleDateString(): "Recently shared")+'</small></div></article>';
  }).join("");
+ $("#public-creator-video-count").parentElement.lastChild.textContent=" CREATIONS";
 }
 function renderPublicCreatorFollowButton(){
  const button=$("#public-creator-follow");
@@ -90,6 +139,7 @@ async function togglePublicCreatorFollow(){
  }
  publicCreatorFollowing=!publicCreatorFollowing;
  publicCreatorFollowerCount=Math.max(0,publicCreatorFollowerCount+(publicCreatorFollowing?1:-1));
+ if(publicCreatorFollowing)createInteractionNotification(currentPublicCreatorId,"follow",(currentProfile?.display_name||currentProfile?.username||"Someone")+" started following you.");
  renderPublicCreatorFollowButton();
  toast(publicCreatorFollowing?"You're now following this creator!":"You unfollowed this creator.");
 }
@@ -102,62 +152,141 @@ async function openPublicCreatorProfile(userId,username){
  $("#public-creator-username").textContent="Loading creator profile…";
  $("#public-creator-bio").textContent="";
  $("#public-creator-grid").innerHTML="";
+ $("#public-creator-featured").innerHTML="";$("#public-creator-featured").classList.add("hidden");
  $("#public-creator-empty").classList.add("hidden");
  $("#public-creator-video-count").textContent="—";
  $("#public-creator-followers").textContent="—";
- status.textContent="Loading published videos…";
+ status.textContent="Loading published creations…";
  renderPublicCreatorFollowButton();
  dialog.showModal();
  const requests=[
   supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url").eq("id",userId).maybeSingle(),
   supabaseClient.from("creator_posts").select("id,created_at,title,description,media_url,media_type,status").eq("user_id",userId).eq("status","published").order("created_at",{ascending:false}).limit(30),
-  supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",userId)
+  supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",userId),
+  supabaseClient.from("public_verified_creators").select("category,verification_type,presence").ilike("username",username||"").maybeSingle()
  ];
  if(currentUser&&currentUser.id!==userId)requests.push(supabaseClient.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",userId).maybeSingle());
  const results=await Promise.all(requests);
- const [profileResult,worksResult,followerResult,followingResult]=results;
+ const [profileResult,worksResult,followerResult,verificationResult,followingResult]=results;
  if(worksResult.error){status.textContent="This creator’s videos could not be loaded. Please try again later.";return}
- renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[]);
+ renderPublicCreatorProfile(profileResult.data||{username:username||"creator"},worksResult.data||[],verificationResult?.data||null);
  publicCreatorFollowerCount=followerResult.error?0:(followerResult.count??0);
  publicCreatorFollowing=!!followingResult?.data;
  renderPublicCreatorFollowButton();
  status.textContent=profileResult.error?"Creator details are limited, but published videos are shown below.":(followerResult.error?"Follower count is temporarily unavailable.":"");
 }
 
+let achievementFilter="all";
 function renderCreatorAchievements(){
-  const grid=$("#achievement-grid"),progress=$("#achievement-progress");
-  if(!grid||!progress)return;
-  if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
-  const earned=new Set(creatorAchievementAwards.map(x=>x.achievement_code));
-  const defs=[...creatorAchievementDefinitions].sort((a,b)=>Number(a.threshold)-Number(b.threshold));
-  const next=defs.find(d=>!earned.has(d.code));
-  if(next){
-    const pct=Math.min(100,Math.round((creatorPublishedTotal/Math.max(1,Number(next.threshold)))*100));
-    progress.innerHTML="<strong>"+creatorPublishedTotal+" published</strong><span>Next: "+escaped(next.title)+" · "+Math.max(0,Number(next.threshold)-creatorPublishedTotal)+" to go</span><div class='achievement-track'><i style='width:"+pct+"%'></i></div>";
-  }else progress.innerHTML="<strong>All current milestones earned!</strong><span>Keep creating—more achievements can be added over time.</span><div class='achievement-track'><i style='width:100%'></i></div>";
-  grid.innerHTML=defs.map(d=>{
-    const isEarned=earned.has(d.code),threshold=Number(d.threshold)||0,pct=Math.min(100,Math.round(creatorPublishedTotal/Math.max(1,threshold)*100));
-    return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon'>"+escaped(d.icon||"✦")+"</span><div><strong>"+escaped(d.title)+"</strong><small>"+escaped(d.description)+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+(!isEarned?"<div class='achievement-mini-track'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
-  }).join("")||"<p class='subcopy'>New milestones are on the way.</p>";
+ const grid=$("#achievement-grid"),progress=$("#achievement-progress");
+ if(!grid||!progress)return;
+ const filters=document.querySelectorAll("[data-achievement-filter]");
+ filters.forEach(button=>{const active=button.dataset.achievementFilter===achievementFilter;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+ if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
+ const earned=new Set(creatorAchievementAwards.map(item=>item.achievement_code));
+ const defs=[...creatorAchievementDefinitions].filter(item=>item&&typeof item.code==="string").sort((a,b)=>Number(a.threshold)-Number(b.threshold));
+ const featuredKey=currentUser?.id?"tiknation:featured-achievements:"+currentUser.id:"";
+ let featuredCodes=[];try{const stored=featuredKey?JSON.parse(localStorage.getItem(featuredKey)||"[]"):[];featuredCodes=Array.isArray(stored)?stored.filter(code=>typeof code==="string"&&earned.has(code)).slice(0,3):[]}catch{}
+ const featuredDefs=featuredCodes.map(code=>defs.find(item=>item.code===code)).filter(Boolean);
+ const showcase=$("#achievement-showcase");
+ if(showcase){
+  showcase.innerHTML=featuredDefs.length
+   ?"<div class='achievement-showcase-list'>"+featuredDefs.map(item=>"<span class='achievement-showcase-chip'><b>"+escaped(item.icon||"✦")+"</b><span>"+escaped(item.title||"Milestone")+"</span></span>").join("")+"</div><small class='achievement-showcase-note'>Your featured milestones · saved on this device</small>"
+   :"<p class='achievement-showcase-empty'>Your profile showcase is waiting for its first milestone. Feature an earned achievement below.</p>";
+ }
+ const earnedCount=defs.filter(item=>earned.has(item.code)).length;
+ const next=defs.find(item=>!earned.has(item.code));
+ const published=Math.max(0,Number(creatorPublishedTotal)||0);
+ if(next){
+  const threshold=Math.max(1,Number(next.threshold)||1),pct=Math.min(100,Math.round(published/threshold*100)),remaining=Math.max(0,threshold-published);
+  progress.innerHTML="<div class='achievement-progress-copy'><strong>"+earnedCount+" of "+defs.length+" milestones earned</strong><span>Next up: "+escaped(next.title)+" · "+remaining+" more "+(remaining===1?"creation":"creations")+"</span></div><div class='achievement-track' role='progressbar' aria-label='Progress toward "+escaped(next.title)+"' aria-valuemin='0' aria-valuemax='"+threshold+"' aria-valuenow='"+Math.min(published,threshold)+"'><i style='width:"+pct+"%'></i></div>";
+ }else if(defs.length){
+  progress.innerHTML="<div class='achievement-progress-copy'><strong>All "+defs.length+" current milestones earned!</strong><span>Your creativity has reached every available publishing milestone.</span></div><div class='achievement-track' role='progressbar' aria-label='All milestones earned' aria-valuemin='0' aria-valuemax='100' aria-valuenow='100'><i style='width:100%'></i></div>";
+ }else{
+  progress.innerHTML="<div class='achievement-progress-copy'><strong>Milestones are getting ready</strong><span>Achievement definitions are not available right now. Your publishing activity is still safe.</span></div>";
+ }
+ const visible=defs.filter(item=>achievementFilter==="all"||(achievementFilter==="earned"?earned.has(item.code):!earned.has(item.code)));
+ grid.innerHTML=visible.map(item=>{
+  const isEarned=earned.has(item.code),threshold=Math.max(1,Number(item.threshold)||1),pct=Math.min(100,Math.round(published/threshold*100));
+  const icon=escaped(item.icon||"✦"),title=escaped(item.title||"Creator milestone"),description=escaped(item.description||"Keep creating to reach this milestone.");
+  const isFeatured=featuredCodes.includes(item.code),featureButton=isEarned?"<button type='button' class='achievement-feature-button "+(isFeatured?"is-featured":"")+"' data-feature-achievement='"+escaped(item.code)+"' aria-pressed='"+String(isFeatured)+"'>"+(isFeatured?"★ Featured · Remove":"☆ Feature on profile")+"</button>":"";
+  return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon' aria-hidden='true'>"+icon+"</span><div class='achievement-card-copy'><strong>"+title+"</strong><small>"+description+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+featureButton+(!isEarned?"<div class='achievement-mini-track' role='progressbar' aria-label='Progress toward "+title+"' aria-valuemin='0' aria-valuemax='"+threshold+"' aria-valuenow='"+Math.min(published,threshold)+"'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
+ }).join("")||(achievementFilter==="earned"?"<p class='subcopy'>Your next achievement is waiting. Keep creating!</p>":"<p class='subcopy'>You've unlocked every milestone currently available. ✨</p>");
 }
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-feature-achievement]");
+ if(!button||!currentUser)return;
+ const code=button.dataset.featureAchievement;
+ const key="tiknation:featured-achievements:"+currentUser.id;
+ const earned=new Set(creatorAchievementAwards.map(item=>item.achievement_code));
+ if(!earned.has(code))return;
+ let codes=[];try{const stored=JSON.parse(localStorage.getItem(key)||"[]");codes=Array.isArray(stored)?stored.filter(value=>typeof value==="string"&&earned.has(value)).slice(0,3):[]}catch{}
+ const index=codes.indexOf(code);
+ if(index>=0)codes.splice(index,1);
+ else if(codes.length>=3){toast("Your profile can feature up to three earned milestones.");return}
+ else codes.push(code);
+ try{localStorage.setItem(key,JSON.stringify(codes));renderCreatorAchievements();toast(index>=0?"Milestone removed from your showcase.":"Milestone featured on your profile!")}catch{toast("TikNation could not save your showcase on this device.")}
+});
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-achievement-filter]");
+ if(!button)return;
+ achievementFilter=["all","earned","locked"].includes(button.dataset.achievementFilter)?button.dataset.achievementFilter:"all";
+ renderCreatorAchievements();
+});
+const MAX_PINNED_CREATIONS=3;
+function pinnedCreationStorageKey(){return currentUser?.id?"tiknation:pinned-creations:"+currentUser.id:"";}
+function getPinnedCreationIds(){try{const key=pinnedCreationStorageKey(),ids=key?JSON.parse(localStorage.getItem(key)||"[]"):[];return Array.isArray(ids)?ids.filter(id=>typeof id==="string").slice(0,MAX_PINNED_CREATIONS):[]}catch{return []}}
+function togglePinnedCreation(id){
+ if(!currentUser||!id)return;const key=pinnedCreationStorageKey();if(!key)return;
+ const ids=getPinnedCreationIds(),index=ids.indexOf(id);
+ if(index>=0)ids.splice(index,1);else if(ids.length>=MAX_PINNED_CREATIONS){toast("You can pin up to three favorite creations.");return}else ids.unshift(id);
+ try{localStorage.setItem(key,JSON.stringify(ids));renderCreatorPortfolio();toast(index>=0?"Favorite unpinned.":"Added to your pinned favorites!")}catch{toast("TikNation could not save favorites on this device.")}
+}
+document.addEventListener("click",event=>{const button=event.target.closest("[data-pin-creation]");if(!button)return;event.preventDefault();event.stopPropagation();togglePinnedCreation(button.dataset.pinCreation)});
 function renderCreatorPortfolio(){
   const grid=$("#portfolio-grid"),empty=$("#portfolio-empty"),count=$("#portfolio-count");
   renderCreatorAchievements();
   if(!grid||!empty)return;
   const own=creatorWorks.filter(item=>item&&item.status!=="draft");
+  const latestWork=[...own].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
+  const pinnedIds=getPinnedCreationIds();
+  own.sort((a,b)=>Number(pinnedIds.includes(b.id))-Number(pinnedIds.includes(a.id))||new Date(b.created_at||0)-new Date(a.created_at||0));
   if(count)count.textContent=creatorPublishedTotal+" "+(creatorPublishedTotal===1?"CREATION":"CREATIONS");
   const published=$("#creator-dashboard-published"),recent=$("#creator-dashboard-recent"),mix=$("#creator-dashboard-mix"),latest=$("#creator-dashboard-latest");
   const followers=$("#creator-dashboard-followers"),likes=$("#creator-dashboard-likes"),views=$("#creator-dashboard-views");
-  if(followers)followers.textContent=currentUser?String(creatorFollowerTotal):"—";
-  if(likes)likes.textContent=currentUser?String(creatorLikeTotal):"—";
+  const profileCreations=$("#profile-stat-creations"),profileFollowers=$("#profile-stat-followers"),profileFollowing=$("#profile-stat-following"),profileCoins=$("#profile-stat-coins");
+  if(profileCreations)profileCreations.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(creatorPublishedTotal)):"—";
+  if(profileFollowers)profileFollowers.textContent=currentUser?(creatorFollowerUnavailable?"Unavailable":String(creatorFollowerTotal)):"—";
+  if(profileFollowing)profileFollowing.textContent=currentUser?(creatorFollowingUnavailable?"Unavailable":String(creatorFollowingTotal)):"—";
+  if(profileCoins)profileCoins.textContent="Not available";
+  if(followers)followers.textContent=currentUser?(creatorFollowerUnavailable?"Unavailable":String(creatorFollowerTotal)):"—";
+  if(likes)likes.textContent=currentUser?(creatorLikesUnavailable?"Unavailable":String(creatorLikeTotal)):"—";
   if(views)views.textContent="Not tracked";
 
-  if(published)published.textContent=currentUser?String(creatorPublishedTotal):"—";
-  if(recent)recent.textContent=currentUser?String(own.length):"—";
-  if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
-  if(latest){const item=own[0];latest.textContent=!currentUser?"Sign in to view your publishing activity.":item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.";}
+  if(published)published.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(creatorPublishedTotal)):"—";
+  if(recent)recent.textContent=currentUser?(creatorPortfolioError?"Unavailable":String(own.length)):"—";
+  if(mix){const videos=own.filter(x=>String(x.media_type||"").toLowerCase().includes("video")).length;const images=own.filter(x=>String(x.media_type||"").toLowerCase().includes("image")).length;mix.textContent=currentUser?(creatorPortfolioError?"Unavailable":videos+" · "+images+" · "+Math.max(0,own.length-videos-images)):"—";}
+  if(latest){const item=latestWork;latest.textContent=!currentUser?"Sign in to view your publishing activity.":creatorPortfolioError|| (item?"Latest: "+(item.title||"Untitled creation")+" · "+(item.created_at?new Date(item.created_at).toLocaleDateString():"Recently published"):"No published creations yet. Your first post will appear here.");}
 
-  empty.classList.toggle("hidden",own.length>0);grid.classList.toggle("hidden",own.length===0);
+  const spotlight=$("#featured-creation");
+  if(spotlight){
+    const item=own.find(work=>pinnedIds.includes(work.id))||own[0];
+    if(item&&!creatorPortfolioError){
+      const title=escaped(item.title||"Untitled creation");
+      const caption=escaped(item.description||item.title||"A new creation from this creator.");
+      const type=String(item.media_type||"").toLowerCase();
+      let media="";
+      try{const u=new URL(item.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)media=u.href}catch{}
+      let visual='<div class="featured-creation-art" aria-hidden="true"><span>✦</span><b>'+escaped((currentProfile?.display_name||currentProfile?.username||"T")[0].toUpperCase())+'</b><small>MADE IN TIKNATION</small></div>';
+      if(media&&type.includes("video"))visual='<video class="featured-creation-media" controls playsinline preload="metadata" src="'+escaped(media)+'"></video>';
+      else if(media&&type.includes("image"))visual='<img class="featured-creation-media" src="'+escaped(media)+'" alt="'+title+'" loading="lazy">';
+      const kind=type.includes("video")?"VIDEO":type.includes("image")?"IMAGE":"POST";
+      const isPinned=pinnedIds.includes(item.id);
+      spotlight.innerHTML='<div class="featured-creation-visual">'+visual+'</div><div class="featured-creation-copy"><span class="featured-creation-kicker">✦ '+(isPinned?"PINNED FAVORITE":"AUTO-FEATURED · LATEST PUBLISHED WORK")+'</span><span class="featured-creation-type">'+kind+'</span><h4>'+title+'</h4><p>'+caption+'</p><small>'+(isPinned?"One of your profile favorites.":"Your newest published creation is highlighted here automatically.")+'</small><button type="button" class="creation-pin-button '+(isPinned?"is-pinned":"")+'" data-pin-creation="'+escaped(item.id)+'" aria-pressed="'+(isPinned?"true":"false")+'">'+(isPinned?"★ Unpin favorite":"☆ Pin to favorites")+'</button></div>';
+      spotlight.classList.remove("hidden");
+    }else{spotlight.innerHTML="";spotlight.classList.add("hidden");}
+  }
+  empty.classList.toggle("hidden",own.length>0||Boolean(creatorPortfolioError));grid.classList.toggle("hidden",own.length===0);
   grid.innerHTML=own.map(item=>{
     const title=escaped(item.title||"Untitled creation"),caption=escaped(item.description||item.title||"Shared a new creation.");
     let media="";try{const u=new URL(item.media_url||"",location.href);if(u.protocol==="https:"||u.origin===location.origin)media=u.href}catch{}
@@ -166,22 +295,32 @@ function renderCreatorPortfolio(){
     if(media&&video)visual="<video class=\"portfolio-media\" controls playsinline preload=\"metadata\" src=\""+escaped(media)+"\"></video>";
     else if(media)visual="<img class=\"portfolio-media\" src=\""+escaped(media)+"\" alt=\""+title+"\" loading=\"lazy\">";
     const date=item.created_at?new Date(item.created_at).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"Recently shared";
-    return "<article class=\"portfolio-work-card\"><div class=\"portfolio-work-visual\">"+visual+"</div><div class=\"portfolio-work-copy\"><span class=\"portfolio-work-type\">"+(video?"VIDEO":media?"IMAGE":"POST")+"</span><h4>"+title+"</h4><p>"+caption+"</p><small>"+escaped(date)+"</small></div></article>";
+    const isPinned=pinnedIds.includes(item.id);
+    return "<article class=\\\"portfolio-work-card "+(isPinned?"is-pinned-work":"")+"\\\"><div class=\\\"portfolio-work-visual\\\">"+visual+"</div><div class=\\\"portfolio-work-copy\\\"><span class=\\\"portfolio-work-type\\\">"+(video?"VIDEO":media?"IMAGE":"POST")+"</span><h4>"+title+"</h4><p>"+caption+"</p><small>"+escaped(date)+"</small><button type=\\\"button\\\" class=\\\"creation-pin-button "+(isPinned?"is-pinned":"")+"\\\" data-pin-creation=\\\""+escaped(item.id)+"\\\" aria-pressed=\\\""+(isPinned?"true":"false")+"\\\">"+(isPinned?"★ Unpin favorite":"☆ Pin to favorites")+"</button></div></article>";
   }).join("");
 }
 async function loadCreatorPortfolio(){
-  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];renderCreatorPortfolio();return}
-  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",currentUser.id).eq("status","published").order("created_at",{ascending:false}).limit(30);
-  if(result.error){console.warn("Creator portfolio could not load:",result.error.message);return}
+  if(!supabaseClient||!currentUser){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorAchievementDefinitions=[];creatorAchievementAwards=[];creatorPortfolioError="";creatorFollowerUnavailable=creatorFollowingUnavailable=creatorLikesUnavailable=false;renderCreatorPortfolio();return}
+  const requestedUserId = currentUser.id;
+  const result=await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,status",{count:"exact"}).eq("user_id",requestedUserId).eq("status","published").order("created_at",{ascending:false}).limit(30);
+  if(currentUser?.id!==requestedUserId)return;
+  if(result.error){creatorWorks=[];creatorPublishedTotal=0;creatorFollowerTotal=0;creatorFollowingTotal=0;creatorLikeTotal=0;creatorPortfolioError="Your publishing activity could not be loaded. Check your connection and try again.";creatorFollowerUnavailable=creatorFollowingUnavailable=creatorLikesUnavailable=true;console.warn("Creator portfolio could not load:",result.error.message);renderCreatorPortfolio();return}
+  creatorPortfolioError="";
   creatorWorks=result.data||[];creatorPublishedTotal=result.count??creatorWorks.length;
   const postIds=creatorWorks.map(item=>item.id).filter(Boolean);
-  const [followerResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
-    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",currentUser.id),
+  const [followerResult,followingResult,likeResult,definitionsResult,awardsResult]=await Promise.all([
+    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",requestedUserId),
+    supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",requestedUserId),
     postIds.length?supabaseClient.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",postIds):Promise.resolve({count:0,error:null}),
     supabaseClient.from("creator_achievement_definitions").select("code,title,description,icon,threshold").order("threshold",{ascending:true}),
-    supabaseClient.from("creator_achievement_awards").select("achievement_code").eq("user_id",currentUser.id)
+    supabaseClient.from("creator_achievement_awards").select("achievement_code").eq("user_id",requestedUserId)
   ]);
+  if(currentUser?.id!==requestedUserId)return;
+  creatorFollowerUnavailable=Boolean(followerResult.error);
+  creatorFollowingUnavailable=Boolean(followingResult.error);
+  creatorLikesUnavailable=Boolean(likeResult.error);
   creatorFollowerTotal=followerResult.error?0:(followerResult.count??0);
+  creatorFollowingTotal=followingResult.error?0:(followingResult.count??0);
   creatorLikeTotal=likeResult.error?0:(likeResult.count??0);
   creatorAchievementDefinitions=definitionsResult.error?[]:(definitionsResult.data||[]);
   creatorAchievementAwards=awardsResult.error?[]:(awardsResult.data||[]);
@@ -192,8 +331,9 @@ function renderLive(){const short=live.slice(0,4);$("#home-live").innerHTML=shor
 function renderCommunities(){
  const list=$("#community-list");
  if(!list)return;
- if(!communityGroups.length){list.innerHTML='<p class="subcopy">No public communities are available right now. Please check back soon.</p>';return}
- list.innerHTML=communityGroups.map(group=>{
+ const visibleGroups=communityGroups.filter(group=>group.visibility==="public"||communityMemberships.has(group.id));
+ if(!visibleGroups.length){list.innerHTML='<p class="subcopy">No public communities are available right now. Please check back soon.</p>';return}
+ list.innerHTML=visibleGroups.map(group=>{
   const style=communityStyles[group.category]||communityStyles.general;
   const joined=communityMemberships.has(group.id);
   const privateGroup=group.visibility!=="public";
@@ -226,18 +366,419 @@ async function loadVerificationPanel(){
   status.innerHTML="<strong>Latest application: "+(names[row.status]||"Received")+"</strong><span>"+String(row.category||"").replaceAll("_"," ")+"</span>"+(row.reviewer_note?"<p>"+escaped(row.reviewer_note)+"</p>":"")+(row.status==="rejected"?"<small>You may reapply after addressing the review feedback.</small>":"");
   if(row.status==="pending"){submit.disabled=true;submit.textContent="Application under review"}else{submit.disabled=false;submit.textContent="Submit a new application ↗"}
 }
-function go(page){document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){$(".nav-item").forEach(b=>b.classList.remove("active"));loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+
+/* TikNation Safety Academy — defensive learning and device-local lesson progress. */
+const academyLessons=["hacker-types","passwords","mfa","phishing","updates","privacy","backups","recovery"];
+const academyStorageKey="tiknation:safety-academy:completed:v1";
+function getAcademyCompleted(){try{const value=JSON.parse(localStorage.getItem(academyStorageKey)||"[]");return Array.isArray(value)?value.filter(id=>academyLessons.includes(id)):[]}catch{return []}}
+function renderSafetyAcademyProgress(){
+ const completed=getAcademyCompleted(),count=$("#academy-progress-count"),bar=$("#academy-progress-bar"),fill=$("#academy-progress-fill"),note=$("#academy-progress-note");
+ if(count)count.textContent=completed.length+" / "+academyLessons.length+" lessons";
+ if(bar)bar.setAttribute("aria-valuenow",String(completed.length));
+ if(fill)fill.style.width=(completed.length/academyLessons.length*100)+"%";
+ if(note)note.textContent=completed.length===academyLessons.length?"You completed this learning path! Your progress is saved only in this browser.":"Your lesson progress is saved only in this browser on this device.";
+ renderSafetyCertificate();
+}
+const academyChallengeStorageKey="tiknation:safety-academy:challenge:v1";
+function getAcademyChallengeRecord(){
+ try{const value=JSON.parse(localStorage.getItem(academyChallengeStorageKey)||"null");return value&&value.passed===true&&Number(value.score)>=4?value:null}catch{return null}
+}
+function renderSafetyCertificate(){
+ const panel=$("#academy-certificate"),locked=$("#academy-certificate-lock"),earned=$("#academy-certificate-earned");
+ if(!panel||!locked||!earned)return;
+ const completed=getAcademyCompleted(),record=getAcademyChallengeRecord(),eligible=completed.length===academyLessons.length&&!!record;
+ const lessonStatus=$("#academy-certificate-lessons"),challengeStatus=$("#academy-certificate-challenge");
+ if(lessonStatus)lessonStatus.textContent=(completed.length===academyLessons.length?"✓ ":"○ ")+completed.length+" / "+academyLessons.length+" lessons complete";
+ if(challengeStatus)challengeStatus.textContent=(record?"✓ ":"○ ")+"Challenge pass: "+(record?record.score+" / 5":"4 / 5 needed");
+ locked.classList.toggle("hidden",eligible);earned.classList.toggle("hidden",!eligible);
+ if(eligible){
+  const date=$("#academy-certificate-date"),stamp=Number(record.completedAt);
+  if(date)date.textContent=Number.isFinite(stamp)&&stamp>0?new Date(stamp).toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"Date unavailable";
+ }
+}
+function saveAcademyChallengePass(score,total){
+ if(score<4||total!==5)return;
+ const existing=getAcademyChallengeRecord();
+ if(existing&&Number(existing.score)>=score)return;
+ try{localStorage.setItem(academyChallengeStorageKey,JSON.stringify({passed:true,score,total,completedAt:Date.now()}));}
+ catch{toast("Your challenge result could not be saved on this device.");}
+}
+function markAcademyLesson(id){if(!academyLessons.includes(id))return;const done=getAcademyCompleted();if(done.includes(id))return;try{localStorage.setItem(academyStorageKey,JSON.stringify([...done,id]));renderSafetyAcademyProgress()}catch{toast("Progress could not be saved on this device.")}}
+const safetyQuiz=[
+ {q:"A message says your account will be deleted unless you sign in using its link. What should you do?",a:["Click quickly so you do not lose access.","Do not use the link. Open the official app or website yourself to check.","Reply with your password and ask if it is real."],correct:1,why:"Unexpected urgency is a common phishing trick. Go to the service independently using its official app, bookmark, or typed address."},
+ {q:"Which password habit is safest?",a:["Reuse one strong password everywhere.","Use a unique, long password for every account.","Use your birthday with an exclamation mark."],correct:1,why:"A unique password limits the damage if one service is breached. A password manager can help create and store strong passwords."},
+ {q:"What does multifactor authentication (MFA) add?",a:["Another proof of identity beyond your password.","A public profile badge.","A guarantee that scams cannot happen."],correct:0,why:"MFA adds another verification step. It improves protection, but you should still reject unexpected sign-in prompts and never share codes."},
+ {q:"A stranger asks you to read them a one-time sign-in code. What do you do?",a:["Share it if they know your username.","Send a screenshot instead.","Never share it; end the conversation and report suspicious contact."],correct:2,why:"One-time codes can let someone take over your account. Real support staff should not ask you to tell them your sign-in code."},
+ {q:"A pop-up says your device is infected and gives a phone number. What is safest?",a:["Call the number immediately.","Close the pop-up and use trusted security tools or official support.","Install the app it recommends."],correct:1,why:"Scareware pop-ups can impersonate support. Do not call numbers or install tools shown in unexpected warnings."},
+ {q:"You discover an account you use may have been accessed by someone else. What is a good first step?",a:["Use the official service recovery page from a trusted device and secure the account.","Post your password publicly so friends can help.","Delete all your evidence immediately."],correct:0,why:"Use the real service—not a link from a message. Change exposed passwords, review sessions and recovery details, and enable MFA."}
+];
+let safetyQuizIndex=0,safetyQuizScore=0,safetyQuizAnswered=false;
+function resetSafetyQuiz(){safetyQuizIndex=0;safetyQuizScore=0;safetyQuizAnswered=false;$("#academy-quiz")?.classList.remove("hidden");$("#academy-quiz-result")?.classList.add("hidden");renderSafetyQuizQuestion()}
+function renderSafetyQuizQuestion(){
+ const item=safetyQuiz[safetyQuizIndex];if(!item)return;
+ $("#academy-quiz-count").textContent="QUESTION "+(safetyQuizIndex+1)+" OF "+safetyQuiz.length;
+ $("#academy-question").textContent=item.q;$("#academy-feedback").textContent="";$("#academy-feedback").className="academy-feedback";
+ $("#academy-next").classList.add("hidden");safetyQuizAnswered=false;
+ $("#academy-answers").innerHTML=item.a.map((answer,index)=>"<button type='button' data-academy-answer='"+index+"'>"+escaped(answer)+"</button>").join("");
+}
+function answerSafetyQuiz(index){
+ if(safetyQuizAnswered)return;const item=safetyQuiz[safetyQuizIndex];if(!item||index<0||index>=item.a.length)return;
+ safetyQuizAnswered=true;const correct=index===item.correct;if(correct)safetyQuizScore++;
+ $("#academy-answers [data-academy-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
+ const feedback=$("#academy-feedback");feedback.textContent=(correct?"✓ Correct! ":"Not quite. ")+item.why;feedback.classList.add(correct?"feedback-correct":"feedback-wrong");
+ const next=$("#academy-next");next.textContent=safetyQuizIndex===safetyQuiz.length-1?"See my results ↗":"Next question ↗";next.classList.remove("hidden");
+}
+function finishSafetyQuiz(){
+ $("#academy-quiz").classList.add("hidden");const result=$("#academy-quiz-result");result.classList.remove("hidden");
+ const percent=Math.round(safetyQuizScore/safetyQuiz.length*100);
+ result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🌟":"✦")+"</span><h3>You scored "+safetyQuizScore+" out of "+safetyQuiz.length+"</h3><p>"+(percent===100?"Brilliant work! You spotted every safe choice.":percent>=67?"Nice work. Review any explanations you want to strengthen.":"Good start. Read the explanations, then give it another try.")+"</p><button type='button' id='academy-quiz-retry'>Try again ↻</button>";
+}
+
+/* Fictional, defensive-only scam recognition simulator. */
+const safetyChallenges=[
+ {type:"DELIVERY MESSAGE",sender:"Parcel Update",detail:"Text message · fictional example",copy:"Your delivery is on hold. Pay a $1.75 redelivery fee in the next 30 minutes using this link.",answers:["Pay the small fee so the parcel arrives.","Open the carrier’s official app or type its known website address to check tracking.","Reply with your full name and address to confirm."],correct:1,flags:["Unexpected fee request and a payment link.","Artificial urgency: a 30-minute deadline.","No independently verified tracking details."],explain:"Do not use the message link. Check tracking through the carrier’s official app or a website address you already trust. Unexpected small fees can be used to steal payment details."},
+ {type:"GIVEAWAY ALERT",sender:"Creator Prize Desk",detail:"Direct message · fictional example",copy:"CONGRATS!!! You won a new phone. Send the one-time code we just texted you to verify your prize.",answers:["Send the code; the prize sounds exciting.","Ask for the prize to be shipped to your home.","Never share the code. Check any promotion through the creator’s verified official account."],correct:2,flags:["You did not enter or verify a real contest.","A one-time sign-in code is being requested.","Excitement and urgency pressure you to act."],explain:"A one-time code is for your account sign-in—not for claiming a prize. Never share it. Verify giveaways from the creator’s genuine, independently located account."},
+ {type:"FAKE SUPPORT",sender:"TikNation Help Team",detail:"Direct message · fictional example",copy:"We detected suspicious activity. Send your password and login code here so our agent can secure your profile.",answers:["Send the details because it says support.","Stop replying. Never share passwords or codes; contact support using the app’s official help route.","Send only the code, not the password."],correct:1,flags:["Support is asking for a password and sign-in code.","The message pushes you to handle account security in a DM.","The sender’s identity is not independently verified."],explain:"Legitimate support should not ask you to reveal your password or one-time sign-in code. Stop the conversation and open support from inside the official app or website."},
+ {type:"JOB OFFER",sender:"Remote Hiring Team",detail:"Email · fictional example",copy:"You are hired today! Buy a starter kit with gift cards and send us the codes. No interview needed.",answers:["Buy the gift cards so you do not lose the job.","Send your ID first to reserve the position.","Do not pay. Verify the company and job using independently found official contact details."],correct:2,flags:["Upfront payment demanded in gift cards.","No interview or normal hiring process.","Pressure to act before verifying the employer."],explain:"Gift-card payments are a major scam warning sign. Real employers do not require you to pay them in gift cards to get hired. Verify the company independently and do not send money or sensitive documents."},
+ {type:"ACCOUNT SECURITY",sender:"Account Notice",detail:"Browser pop-up · fictional example",copy:"Your account will be permanently locked. Scan this QR code on your phone and sign in immediately to keep access.",answers:["Scan it and sign in before the timer ends.","Close the pop-up. Open the service’s official app or type its known address yourself to check account alerts.","Share the QR code with a friend to see if it works."],correct:1,flags:["Unexpected QR code leading to an unknown destination.","Threat of account loss and a countdown.","The alert appears in a pop-up, not a verified account channel."],explain:"QR codes can hide the destination just like shortened links. Do not scan unexpected sign-in codes. Check account alerts directly in the official app or website."}
+];
+let challengeIndex=0,challengeScore=0,challengeAnswered=false;
+function renderSafetyChallenge(){
+ const item=safetyChallenges[challengeIndex];if(!item)return;
+ $("#academy-challenge-type").textContent=item.type;$("#academy-challenge-progress").textContent="SCENARIO "+(challengeIndex+1)+" OF "+safetyChallenges.length;
+ $("#academy-sim-sender").textContent=item.sender;$("#academy-sim-detail").textContent=item.detail;$("#academy-sim-copy").textContent=item.copy;
+ $("#academy-challenge-prompt").textContent="What is the safest response?";
+ $("#academy-challenge-answers").innerHTML=item.answers.map((answer,index)=>"<button type='button' data-challenge-answer='"+index+"'>"+escaped(answer)+"</button>").join("");
+ $("#academy-red-flags").classList.add("hidden");$("#academy-red-flag-list").innerHTML="";
+ $("#academy-challenge-feedback").textContent="";$("#academy-challenge-feedback").className="academy-challenge-feedback";
+ $("#academy-challenge-next").classList.add("hidden");challengeAnswered=false;
+}
+function answerSafetyChallenge(index){
+ if(challengeAnswered)return;const item=safetyChallenges[challengeIndex];if(!item||index<0||index>=item.answers.length)return;
+ challengeAnswered=true;const correct=index===item.correct;if(correct)challengeScore++;
+ $("#academy-challenge-answers [data-challenge-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
+ $("#academy-red-flag-list").innerHTML=item.flags.map(flag=>"<li>"+escaped(flag)+"</li>").join("");$("#academy-red-flags").classList.remove("hidden");
+ const feedback=$("#academy-challenge-feedback");feedback.textContent=(correct?"✓ Great catch! ":"Good learning moment. ")+item.explain;feedback.classList.add(correct?"feedback-correct":"feedback-wrong");
+ const next=$("#academy-challenge-next");next.textContent=challengeIndex===safetyChallenges.length-1?"See challenge results ↗":"Next scenario ↗";next.classList.remove("hidden");
+}
+function finishSafetyChallenge(){
+ $("#academy-challenge-card").classList.add("hidden");const result=$("#academy-challenge-result");result.classList.remove("hidden");
+ const percent=Math.round(challengeScore/safetyChallenges.length*100);
+ saveAcademyChallengePass(challengeScore,safetyChallenges.length);
+ result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🏆":"🛡️")+"</span><h3>"+challengeScore+" / "+safetyChallenges.length+" scenarios spotted</h3><p>"+(percent===100?"Perfect detection! You noticed every warning sign.":percent>=80?"You passed! You spotted enough warning signs to unlock the learning award once all lessons are complete.":percent>=60?"Nice work. Keep pausing, checking, and verifying.":"Every scenario is practice. Review the clues and try again—you are building good instincts.")+"</p><button type='button' id='academy-challenge-retry'>Play again ↻</button>";
+ renderSafetyCertificate();
+}
+function resetSafetyChallenge(){challengeIndex=0;challengeScore=0;challengeAnswered=false;$("#academy-challenge-card")?.classList.remove("hidden");$("#academy-challenge-result")?.classList.add("hidden");renderSafetyChallenge()}
+
+function initSafetyAcademy(){
+ renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge();
+ document.addEventListener("click",event=>{
+  const challengeAnswer=event.target.closest("[data-challenge-answer]");if(challengeAnswer){answerSafetyChallenge(Number(challengeAnswer.dataset.challengeAnswer));return}
+  if(event.target.closest("#academy-challenge-next")){if(challengeIndex===safetyChallenges.length-1)finishSafetyChallenge();else{challengeIndex++;renderSafetyChallenge()}return}
+  if(event.target.closest("#academy-challenge-retry")){resetSafetyChallenge();return}
+  if(event.target.closest("#academy-certificate-print")){
+   document.body.classList.add("safety-certificate-print");
+   window.addEventListener("afterprint",()=>document.body.classList.remove("safety-certificate-print"),{once:true});
+   window.print();return;
+  }
+  const answer=event.target.closest("[data-academy-answer]");if(answer){answerSafetyQuiz(Number(answer.dataset.academyAnswer));return}
+  if(event.target.closest("#academy-next")){if(safetyQuizIndex===safetyQuiz.length-1)finishSafetyQuiz();else{safetyQuizIndex++;renderSafetyQuizQuestion()}return}
+  if(event.target.closest("#academy-quiz-retry")){resetSafetyQuiz();return}
+  const lesson=event.target.closest("[data-academy-lesson]");if(lesson){markAcademyLesson(lesson.dataset.academyLesson)}
+ });
+}
+
+initSafetyAcademy();
+
+function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
-$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.addEventListener("click",event=>{const trigger=event.target.closest?.("[data-go]");if(!trigger)return;event.preventDefault();go(trigger.dataset.go)});
 $("#profile-open").addEventListener("click",()=>go("profile"));
 $("#creator-dashboard-refresh")?.addEventListener("click",()=>loadCreatorPortfolio());
 $("#search-toggle").addEventListener("click",()=>{$("#search-panel").classList.toggle("hidden");$("#search-input").focus()});
 $("#search-close").addEventListener("click",()=>$("#search-panel").classList.add("hidden"));
-$("#search-input").addEventListener("input",e=>{const q=e.target.value.toLowerCase();const found=posts.filter(p=>(p.name+" "+p.caption).toLowerCase().includes(q));$("#discover-feed").innerHTML=found.length?found.map(postCard).join():'<p class="subcopy">No matches yet. Try another search.</p>';go("discover")});
-$$(".chip").forEach(c=>c.addEventListener("click",()=>{$$(".chip").forEach(x=>x.classList.remove("selected"));c.classList.add("selected");toast("Showing "+c.textContent+" picks")}));
-$("#new-post").addEventListener("click",()=>$("#post-dialog").showModal());
-$("#home-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
-$("#discover-feed").addEventListener("click",e=>{const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
+$("#search-input").addEventListener("input",e=>{discoverQuery=e.target.value;$("#discover-query").value=discoverQuery;renderDiscoverFeed();go("discover")});
+$("#discover-query").addEventListener("input",e=>{discoverQuery=e.target.value;renderDiscoverFeed()});
+$(".discover-categories [data-discover-category]").forEach(button=>button.addEventListener("click",()=>{discoverCategory=button.dataset.discoverCategory;$(".discover-categories [data-discover-category]").forEach(item=>{const active=item===button;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$("#discover-surprise")?.addEventListener("click",()=>{
+ const choices=[...$(".discover-categories [data-discover-category]")];
+ const alternatives=choices.filter(item=>item.dataset.discoverCategory!==discoverCategory);
+ const next=alternatives[Math.floor(Math.random()*alternatives.length)];
+ if(!next)return;
+ discoverCategory=next.dataset.discoverCategory;
+ choices.forEach(item=>{const active=item===next;item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});
+ renderDiscoverFeed();
+ next.focus({preventScroll:true});
+});
+$("[data-discover-sort]").forEach(button=>button.addEventListener("click",()=>{discoverSort=button.dataset.discoverSort;$("[data-discover-sort]").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}));
+$("#discover-feed").addEventListener("click",event=>{if(event.target.closest("#discover-reset")){discoverCategory="all";discoverQuery="";$("#discover-query").value="";$(".discover-categories [data-discover-category]").forEach(item=>{const active=item.dataset.discoverCategory==="all";item.classList.toggle("selected",active);item.setAttribute("aria-pressed",String(active))});renderDiscoverFeed()}});
+const POST_DRAFT_KEY="tiknation-post-draft-v1";
+function updatePostComposerPreview(){
+ const value=$("#post-text").value;
+ $("#char-count").textContent=value.length+" / 500";
+ const preview=$("#post-preview-copy");
+ if(preview)preview.textContent=value.trim()||"Your words will appear here as you write…";
+ $("#post-preview")?.classList.toggle("has-content",Boolean(value.trim()));
+}
+function readPostDraft(){
+ try{const raw=localStorage.getItem(POST_DRAFT_KEY);if(!raw)return null;const draft=JSON.parse(raw);return draft&&typeof draft.text==="string"?draft:null}catch(error){return null}
+}
+function savePostDraft(){
+ const text=$("#post-text").value,category=$("#post-category").value||"general",status=$("#post-draft-status");
+ try{
+  if(!text.trim()){localStorage.removeItem(POST_DRAFT_KEY);if(status)status.textContent="Drafts stay on this device until you publish or clear them.";return}
+  localStorage.setItem(POST_DRAFT_KEY,JSON.stringify({text,category,updatedAt:Date.now()}));
+  if(status)status.textContent="Draft saved on this device · "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+ }catch(error){if(status)status.textContent="Couldn't save this draft on this device. Keep this window open."}
+}
+function clearPostDraft(showMessage=true){
+ try{localStorage.removeItem(POST_DRAFT_KEY)}catch(error){}
+ $("#post-text").value="";
+ $("#post-category").value="general";
+ updatePostComposerPreview();
+ const status=$("#post-draft-status");
+ if(status)status.textContent=showMessage?"Draft cleared from this device.":"Drafts stay on this device until you publish or clear them.";
+}
+
+/* TikNation Creator Adventure — real actions, local progress, and cosmetic rewards. */
+const TIKNATION_CREATOR_ADVENTURE_V1="tiknation:creator-adventure:v1";
+const ADVENTURE_DAILY=[{id:"discover",label:"Wander somewhere new"},{id:"idea",label:"Catch a bright idea"},{id:"post",label:"Share a little creation"}];
+const ADVENTURE_REWARDS=["Stardust Starter","Wonder Wanderer","Creative Comet","Nation Dreamer"];
+function readAdventure(){
+ try{const value=JSON.parse(localStorage.getItem(TIKNATION_CREATOR_ADVENTURE_V1)||"{}");return value&&Array.isArray(value.events)?value:{events:[],claimed:[]}}catch{return {events:[],claimed:[]}}
+}
+function adventureSave(state){try{localStorage.setItem(TIKNATION_CREATOR_ADVENTURE_V1,JSON.stringify(state));return true}catch{return false}}
+function adventureDay(stamp=Date.now()){const d=new Date(stamp);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function adventureWeekStart(stamp=Date.now()){const d=new Date(stamp);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return adventureDay(d.getTime())}
+function recordAdventureEvent(type){
+ if(!["discover","idea","post"].includes(type))return;
+ const state=readAdventure(),now=Date.now(),day=adventureDay(now),week=adventureWeekStart(now);
+ const duplicateToday=state.events.some(item=>item.type===type&&item.day===day);
+ if(type==="discover"&&duplicateToday)return;
+ if(type!=="discover"&&duplicateToday)return;
+ state.events=state.events.filter(item=>Number(item.at)>now-8*86400000);
+ state.events.push({type,day,week,at:now});
+ if(adventureSave(state))renderCreatorAdventure();
+}
+function renderCreatorAdventure(){
+ const root=$("#creator-adventure");if(!root)return;
+ const state=readAdventure(),today=adventureDay(),week=adventureWeekStart();
+ const todayEvents=new Set(state.events.filter(item=>item.day===today).map(item=>item.type));
+ const weekly=state.events.filter(item=>item.week===week);
+ const counts={idea:weekly.filter(item=>item.type==="idea").length,post:weekly.filter(item=>item.type==="post").length,discover:weekly.filter(item=>item.type==="discover").length};
+ const completed=ADVENTURE_DAILY.filter(item=>todayEvents.has(item.id)).length;
+ const points=state.events.reduce((sum,item)=>sum+(item.type==="discover"||item.type==="idea"||item.type==="post"?10:0),0)+Math.floor(weekly.length/3)*5;
+ $("#adventure-points").textContent=String(points);
+ $("#adventure-daily-count").textContent=completed+" / 3 complete";
+ ADVENTURE_DAILY.forEach(item=>{const card=root.querySelector('[data-adventure-quest="'+item.id+'"]');if(!card)return;const done=todayEvents.has(item.id);card.classList.toggle("is-complete",done);const button=card.querySelector("button");if(button){button.disabled=done;button.textContent=done?"Completed ✓":({discover:"Explore",idea:"Open Studio",post:"Create"}[item.id]);}});
+ const goals=[["ideas",counts.idea,3],["posts",counts.post,2],["visits",counts.discover,5]];
+ goals.forEach(([id,value,target])=>{const label=$("#adventure-week-"+id),bar=$("#adventure-week-"+id+"-bar");if(label)label.textContent=Math.min(value,target)+" / "+target;if(bar)bar.style.width=Math.min(100,value/target*100)+"%";});
+ const chest=$("#adventure-reward-claim"),title=$("#adventure-reward-title"),copy=$("#adventure-reward-copy");
+ const claimKey="chest-"+today,claimed=state.claimed.includes(claimKey),unlocked=completed===3;
+ if(title)title.textContent=claimed?"Surprise unlocked!":"The Spark Chest";
+ if(copy)copy.textContent=claimed?"Your daily surprise title: "+ADVENTURE_REWARDS[(new Date().getDate()+new Date().getMonth())%ADVENTURE_REWARDS.length]+".":unlocked?"You did it! Claim today's surprise profile title.":"Complete all three daily quests to reveal a surprise profile title.";
+ if(chest){chest.disabled=!unlocked||claimed;chest.textContent=claimed?"Claimed ✓":unlocked?"Reveal surprise ✨":"Locked ✧";}
+}
+$("#creator-adventure")?.addEventListener("click",event=>{const button=event.target.closest("[data-adventure-action]");if(!button)return;const action=button.dataset.adventureAction;if(action==="discover")go("discover");else if(action==="idea"||action==="post")go("create");});
+$("#adventure-reward-claim")?.addEventListener("click",()=>{const state=readAdventure(),today=adventureDay(),done=new Set(state.events.filter(item=>item.day===today).map(item=>item.type));if(ADVENTURE_DAILY.some(item=>!done.has(item.id)))return;const key="chest-"+today;if(state.claimed.includes(key))return;state.claimed.push(key);if(!adventureSave(state)){$("#adventure-status").textContent="Your reward couldn't be saved on this device. Please try again.";return;}const reward=ADVENTURE_REWARDS[(new Date().getDate()+new Date().getMonth())%ADVENTURE_REWARDS.length];$("#adventure-status").textContent="Surprise unlocked: "+reward+"! Your reward is saved on this device.";renderCreatorAdventure();});
+renderCreatorAdventure();
+
+const IDEA_VAULT_KEY="tiknation-idea-vault-v1";
+const IDEA_CATEGORIES=["general","art","gaming","music","comedy","film","learning","lifestyle"];
+function readIdeaVault(){
+ try{const rows=JSON.parse(localStorage.getItem(IDEA_VAULT_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&typeof row.id==="string"&&typeof row.text==="string").slice(0,20):[]}catch{return []}
+}
+function renderIdeaVault(){
+ const list=$("#idea-vault-list"),count=$("#idea-vault-count"),empty=$("#idea-vault-empty");
+ if(!list)return;
+ const rows=readIdeaVault().sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+ if(count)count.textContent=rows.length+" / 20 SAVED";
+ if(empty)empty.classList.toggle("hidden",rows.length>0);
+ list.innerHTML=rows.map(row=>{
+  const stamp=Number(row.updatedAt),date=Number.isFinite(stamp)&&stamp>0?new Date(stamp).toLocaleDateString([],{month:"short",day:"numeric"}):"Saved idea";
+  const category=IDEA_CATEGORIES.includes(row.category)?row.category:"general";
+  const preview=escaped(row.text.slice(0,150))+(row.text.length>150?"…":"");
+  return "<article class='idea-vault-card'><div class='idea-vault-card-copy'><span>"+escaped(category)+" · "+escaped(date)+"</span><p>"+preview+"</p></div><div class='idea-vault-actions'><button type='button' data-open-idea='"+escaped(row.id)+"'>Open idea</button><button type='button' class='idea-vault-delete' data-delete-idea='"+escaped(row.id)+"' aria-label='Delete saved idea'>Delete</button></div></article>";
+ }).join("");
+}
+function saveCurrentIdea(){
+ const text=$("#post-text")?.value.trim()||"",category=$("#post-category")?.value||"general";
+ if(!text){toast("Add a few words before saving an idea.");return}
+ const rows=readIdeaVault(),existing=rows.find(row=>row.text===text&&row.category===category);
+ if(existing){existing.updatedAt=Date.now();try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("That idea is already saved. Its place in your vault is refreshed.");}catch{toast("TikNation could not save to your Idea Vault on this device.");}return}
+ if(rows.length>=20){toast("Your Idea Vault is full. Delete an old idea to make room.");return}
+ rows.unshift({id:(globalThis.crypto?.randomUUID?.()||("idea-"+Date.now()+"-"+Math.random().toString(36).slice(2))),text:text.slice(0,500),category:IDEA_CATEGORIES.includes(category)?category:"general",updatedAt:Date.now()});
+ try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();recordAdventureEvent("idea");toast("Saved to your Idea Vault ✨");}
+ catch{toast("TikNation could not save to your Idea Vault on this device.");}
+}
+$("#save-idea-to-vault")?.addEventListener("click",saveCurrentIdea);
+$("#idea-vault-list")?.addEventListener("click",event=>{
+ const open=event.target.closest("[data-open-idea]"),remove=event.target.closest("[data-delete-idea]");
+ if(open){const row=readIdeaVault().find(item=>item.id===open.dataset.openIdea);if(!row)return;$("#post-text").value=row.text.slice(0,500);$("#post-category").value=IDEA_CATEGORIES.includes(row.category)?row.category:"general";updatePostComposerPreview();savePostDraft();$("#post-dialog").showModal();return}
+ if(remove){const rows=readIdeaVault().filter(item=>item.id!==remove.dataset.deleteIdea);try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("Idea removed from your vault.");}catch{toast("TikNation could not update your Idea Vault.");}}
+});
+renderIdeaVault();
+$("#new-post").addEventListener("click",()=>{
+ const draft=readPostDraft();
+ if(draft){
+  $("#post-text").value=draft.text.slice(0,500);
+  $("#post-category").value=["general","art","gaming","music","comedy","film","learning","lifestyle"].includes(draft.category)?draft.category:"general";
+  updatePostComposerPreview();
+  const status=$("#post-draft-status");
+  if(status)status.textContent="Your saved draft is back. It stays on this device.";
+ }else{updatePostComposerPreview()}
+ $("#post-dialog").showModal();
+});
+$("#clear-post-draft").addEventListener("click",()=>clearPostDraft(true));
+
+let activeCommentPostId=null;
+let activeMessageUserId=null;
+let activeMessageUserName="Creator";
+let notificationRows=[];
+let notificationLoadBusy=false;
+async function createInteractionNotification(recipientId,type,message){
+ if(!currentUser||!recipientId||recipientId===currentUser.id||!supabaseClient)return;
+ const allowed={follow:"follows",like:"likes",comment:"comments"};
+ if(!allowed[type])return;
+ const result=await supabaseClient.from("notifications").insert({recipient_id:recipientId,actor_id:currentUser.id,type,message:message.slice(0,300)});
+ if(result.error)console.warn("TikNation activity notification was not saved:",result.error.message);
+}
+function notificationIcon(type){return ({follow:"♡",like:"♥",comment:"◌",message:"✉",appeal:"✦"})[type]||"✧"}
+function renderNotificationBadge(count){
+ const badge=$("#notification-count");if(!badge)return;
+ const n=Math.max(0,Number(count)||0);badge.textContent=n>99?"99+":String(n);badge.classList.toggle("hidden",n===0);badge.setAttribute("aria-label",n+" unread notifications");
+}
+async function loadNotifications(){
+ const list=$("#notifications-list"),label=$("#notification-unread-label");
+ if(!currentUser||!supabaseClient){list.innerHTML='<p class="subcopy">Sign in to see your notifications.</p>';renderNotificationBadge(0);return}
+ if(notificationLoadBusy)return;notificationLoadBusy=true;
+ list.innerHTML='<p class="subcopy">Gathering your latest activity…</p>';
+ const uid=currentUser.id;
+ const [noticeResult,messageResult,preferenceResult]=await Promise.all([
+  supabaseClient.from("notifications").select("id,recipient_id,actor_id,type,message,created_at,read_at").eq("recipient_id",uid).order("created_at",{ascending:false}).limit(60),
+  supabaseClient.from("direct_messages").select("id,sender_id,body,created_at,read_at").eq("recipient_id",uid).is("read_at",null).order("created_at",{ascending:false}).limit(60),
+  supabaseClient.from("notification_preferences").select("*").eq("user_id",uid).maybeSingle()
+ ]);
+ notificationLoadBusy=false;
+ if(currentUser?.id!==uid)return;
+ if(noticeResult.error){list.innerHTML='<p class="subcopy">Notifications could not load. Please refresh and try again.</p>';renderNotificationBadge(0);return}
+ const prefs=preferenceResult.error?{}:(preferenceResult.data||{});notificationPreferences={...NOTIFICATION_DEFAULTS,...prefs};
+ const messagesBySender=new Map();(messageResult.data||[]).forEach(row=>{if(!messagesBySender.has(row.sender_id))messagesBySender.set(row.sender_id,row)});
+ const messageRows=[...messagesBySender.values()].map(row=>({id:"message:"+row.sender_id,actor_id:row.sender_id,type:"message",message:row.body||"Sent you a message.",created_at:row.created_at,read_at:null,message_sender_id:row.sender_id}));
+ const preferenceKey={follow:"follows",like:"likes",comment:"comments",message:"messages",appeal_update:"appeal_updates",creator_update:"creator_updates",event_reminder:"event_reminders"};
+ notificationRows=[...(noticeResult.data||[]),...messageRows].filter(row=>{const key=preferenceKey[row.type];return !key||notificationPreferences[key]!==false}).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ const unread=notificationRows.filter(row=>!row.read_at).length;renderNotificationBadge(unread);
+ if(label)label.textContent=unread?unread+" unread update"+(unread===1?"":"s"):"You're all caught up.";
+ if(!notificationRows.length){list.innerHTML='<div class="notifications-empty"><span>✧</span><strong>All quiet in your corner.</strong><p>When someone follows, likes, comments, or messages you, you’ll find it here.</p></div>';return}
+ const actorIds=[...new Set(notificationRows.map(row=>row.actor_id).filter(Boolean))];
+ const profileResult=actorIds.length?await supabaseClient.from("profiles").select("id,username,display_name").in("id",actorIds):{data:[],error:null};
+ const byId=new Map((profileResult.data||[]).map(row=>[row.id,row]));
+ list.innerHTML=notificationRows.map(row=>{
+  const profile=byId.get(row.actor_id)||{},name=profile.display_name||profile.username||"A TikNation creator";
+  const kind=row.type==="follow"?"started following you":row.type==="like"?"liked your creation":row.type==="comment"?"commented on your creation":row.type==="message"?"sent you a message":row.message||"shared an update";
+  const copy=row.type==="message"?row.message:kind;
+  return '<button type="button" class="notification-row '+(row.read_at?"is-read":"is-unread")+'" data-notification-id="'+escaped(row.id)+'" data-notification-type="'+escaped(row.type)+'" data-notification-actor="'+escaped(row.actor_id||"")+'" data-notification-name="'+escaped(name)+'"><span class="notification-icon notification-'+escaped(row.type)+'">'+notificationIcon(row.type)+'</span><span class="notification-copy"><strong>'+escaped(name)+'</strong><span>'+escaped(copy)+'</span><small>'+escaped(new Date(row.created_at).toLocaleString())+'</small></span>'+(row.read_at?"":'<i class="notification-unread-dot" aria-label="Unread"></i>')+'</button>';
+ }).join("");
+}
+async function markAllNotificationsRead(){
+ if(!currentUser||!supabaseClient)return;
+ const button=$("#notifications-mark-all");button.disabled=true;
+ const now=new Date().toISOString();
+ const [noticeResult,messageResult]=await Promise.all([
+  supabaseClient.from("notifications").update({read_at:now}).eq("recipient_id",currentUser.id).is("read_at",null),
+  supabaseClient.from("direct_messages").update({read_at:now}).eq("recipient_id",currentUser.id).is("read_at",null)
+ ]);
+ button.disabled=false;
+ if(noticeResult.error||messageResult.error){toast("Some notifications could not be marked read. Please try again.");return}
+ await loadNotifications();toast("You're all caught up!");
+}
+$("#notifications-open").addEventListener("click",()=>{if(!currentUser){openAuthDialog();toast("Sign in to see your notifications.");return}$("#notifications-dialog").showModal();loadNotifications()});
+$("#notifications-close").addEventListener("click",()=>$("#notifications-dialog").close());
+$("#notifications-mark-all").addEventListener("click",markAllNotificationsRead);
+$("#notifications-list").addEventListener("click",async event=>{
+ const row=event.target.closest("[data-notification-id]");if(!row||!currentUser)return;
+ const type=row.dataset.notificationType,actor=row.dataset.notificationActor,name=row.dataset.notificationName;
+ if(type==="message"){
+  await supabaseClient.from("direct_messages").update({read_at:new Date().toISOString()}).eq("recipient_id",currentUser.id).eq("sender_id",actor).is("read_at",null);
+  $("#notifications-dialog").close();openMessageThread(actor,name);loadNotifications();return;
+ }
+ const id=row.dataset.notificationId;
+ const result=await supabaseClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",currentUser.id);
+ if(result.error){toast("This notification could not be updated.");return}
+ const item=notificationRows.find(x=>x.id===id);if(item)item.read_at=new Date().toISOString();
+ row.classList.remove("is-unread");row.classList.add("is-read");row.querySelector(".notification-unread-dot")?.remove();
+ renderNotificationBadge(notificationRows.filter(x=>!x.read_at).length);
+ const label=$("#notification-unread-label");if(label)label.textContent=notificationRows.some(x=>!x.read_at)?notificationRows.filter(x=>!x.read_at).length+" unread updates":"You're all caught up.";
+ if(actor){$("#notifications-dialog").close();openPublicCreatorProfile(actor,name)}
+});
+function openCommentDialog(postId){
+ if(!postId){toast("Comments are available on published posts.");return}
+ activeCommentPostId=postId;$("#comment-post-list").innerHTML='<p class="subcopy">Loading comments…</p>';$("#comment-dialog").showModal();loadPostComments(postId);
+}
+async function loadPostComments(postId){
+ const list=$("#comment-post-list");if(!supabaseClient){list.innerHTML='<p class="subcopy">Comments are temporarily unavailable.</p>';return}
+ const result=await supabaseClient.from("post_comments").select("id,created_at,user_id,username,comment").eq("post_id",postId).order("created_at",{ascending:true}).limit(60);
+ if(result.error){list.innerHTML='<p class="subcopy">Comments could not load. Please try again.</p>';return}
+ const rows=result.data||[];
+ list.innerHTML=rows.length?rows.map(row=>'<article class="comment-row"><div class="comment-avatar">'+escaped((row.username||"T").slice(0,1).toUpperCase())+'</div><div class="comment-copy"><strong>'+escaped(row.username||"TikNation member")+'</strong><p>'+escaped(row.comment||"")+'</p><small>'+escaped(new Date(row.created_at).toLocaleString())+'</small></div>'+(currentUser&&row.user_id===currentUser.id?'<button type="button" class="comment-delete" data-delete-comment="'+escaped(row.id)+'">Delete</button>':"")+'</article>').join(""):'<p class="subcopy">No comments yet. Start the conversation!</p>';
+}
+$("#comment-form").addEventListener("submit",async event=>{
+ event.preventDefault();const field=$("#comment-input"),button=$("#comment-submit"),body=field.value.trim();
+ if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in to comment.");return}
+ if(!activeCommentPostId||!body)return;button.disabled=true;
+ const result=await supabaseClient.from("post_comments").insert({post_id:activeCommentPostId,user_id:currentUser.id,username:currentProfile.username||"TikNation member",comment:body});
+ button.disabled=false;
+ if(result.error){toast("Your comment could not be posted. Creator settings or safety filters may restrict it.");return}
+ field.value="";await loadPostComments(activeCommentPostId);let recipientId=posts.find(post=>String(post.id)===String(activeCommentPostId))?.user_id;if(!recipientId){const ownerResult=await supabaseClient.from("creator_posts").select("user_id").eq("id",activeCommentPostId).maybeSingle();recipientId=ownerResult.data?.user_id}createInteractionNotification(recipientId,"comment",(currentProfile?.display_name||currentProfile?.username||"Someone")+" commented on your creation.");toast("Comment posted!");
+});
+$("#comment-post-list").addEventListener("click",async event=>{
+ const button=event.target.closest("[data-delete-comment]");if(!button||!currentUser)return;button.disabled=true;
+ const result=await supabaseClient.from("post_comments").delete().eq("id",button.dataset.deleteComment).eq("user_id",currentUser.id);
+ if(result.error){button.disabled=false;toast("Your comment could not be deleted.");return}
+ await loadPostComments(activeCommentPostId);toast("Comment deleted.");
+});
+$("#comment-close").addEventListener("click",()=>$("#comment-dialog").close());
+function openMessageThread(userId,userName){
+ if(!userId||!currentUser){openAuthDialog();toast("Sign in to message creators.");return}
+ if(userId===currentUser.id){toast("This is your own profile.");return}
+ activeMessageUserId=userId;activeMessageUserName=userName||"Creator";$("#message-thread-title").textContent=activeMessageUserName;$("#message-thread-status").textContent="Loading conversation…";$("#message-thread-list").innerHTML="";$("#message-thread-dialog").showModal();loadMessageThread();
+}
+async function loadMessageThread(){
+ if(!activeMessageUserId||!currentUser)return;
+ const result=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+activeMessageUserId+"),and(sender_id.eq."+activeMessageUserId+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(100);
+ const list=$("#message-thread-list");if(result.error){$("#message-thread-status").textContent="Messages could not load. Please try again.";return}
+ const rows=result.data||[];
+ list.innerHTML=rows.length?rows.map(row=>'<article class="message-bubble '+(row.sender_id===currentUser.id?"mine":"theirs")+'"><p>'+escaped(row.body)+'</p><small>'+escaped(new Date(row.created_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</small></article>').join(""):'<p class="subcopy">This is the beginning of your conversation. Say hello!</p>';
+ $("#message-thread-status").textContent="Private conversation with "+activeMessageUserName;list.scrollTop=list.scrollHeight;
+ const unread=rows.filter(row=>row.recipient_id===currentUser.id&&!row.read_at).map(row=>row.id);
+ if(unread.length)await supabaseClient.from("direct_messages").update({read_at:new Date().toISOString()}).in("id",unread).eq("recipient_id",currentUser.id);
+}
+$("#message-form").addEventListener("submit",async event=>{
+ event.preventDefault();const field=$("#message-input"),button=$("#message-send"),body=field.value.trim();
+ if(!currentUser||!activeMessageUserId||!body)return;button.disabled=true;
+ const result=await supabaseClient.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeMessageUserId,body});
+ button.disabled=false;if(result.error){toast("This creator may not accept messages, or messaging is restricted by their settings.");return}
+ field.value="";await loadMessageThread();toast("Message sent.");
+});
+$("#message-thread-close").addEventListener("click",()=>$("#message-thread-dialog").close());
+async function loadInbox(){
+ const list=$("#inbox-list");if(!currentUser){list.innerHTML='<p class="subcopy">Sign in to see your conversations.</p>';return}
+ list.innerHTML='<p class="subcopy">Loading conversations…</p>';
+ const result=await supabaseClient.from("direct_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(result.error){list.innerHTML='<p class="subcopy">Your inbox could not load. Please try again.</p>';return}
+ const latest=new Map();(result.data||[]).forEach(row=>{const other=row.sender_id===currentUser.id?row.recipient_id:row.sender_id;if(!latest.has(other))latest.set(other,row)});
+ const ids=[...latest.keys()];if(!ids.length){list.innerHTML='<p class="subcopy">No conversations yet. Visit a creator profile and choose Message to say hello.</p>';return}
+ const profiles=await supabaseClient.from("profiles").select("id,username,display_name").in("id",ids);const byId=new Map((profiles.data||[]).map(p=>[p.id,p]));
+ list.innerHTML=ids.map(id=>{const row=latest.get(id),profile=byId.get(id)||{},name=profile.display_name||profile.username||"TikNation creator",unread=row.recipient_id===currentUser.id&&!row.read_at;return '<button type="button" class="inbox-row" data-open-thread="'+escaped(id)+'" data-thread-name="'+escaped(name)+'"><span class="comment-avatar">'+escaped(name.slice(0,1).toUpperCase())+'</span><span class="inbox-row-copy"><strong>'+escaped(name)+'</strong><small>'+escaped(row.body)+'</small></span><time>'+escaped(new Date(row.created_at).toLocaleDateString())+'</time>'+(unread?'<i aria-label="Unread"></i>':"")+'</button>'}).join("");
+}
+$("#inbox-list").addEventListener("click",event=>{const row=event.target.closest("[data-open-thread]");if(!row)return;$("#inbox-dialog").close();openMessageThread(row.dataset.openThread,row.dataset.threadName)});
+$("#messages-open").addEventListener("click",()=>{if(!currentUser){openAuthDialog();toast("Sign in to open your messages.");return}$("#inbox-dialog").showModal();loadInbox()});
+$("#inbox-close").addEventListener("click",()=>$("#inbox-dialog").close());
+$("#public-creator-message").addEventListener("click",()=>{if(currentPublicCreatorId)openMessageThread(currentPublicCreatorId,$("#public-creator-name").textContent)});
+
+async function handleFeedAction(event){const button=event.target.closest("[data-post-action]");if(!button)return;const card=button.closest("[data-post-id]");const postId=card?.dataset.postId;const action=button.dataset.postAction;if(action==="comment"){openCommentDialog(postId);return}if(action==="share"){const url=location.origin+location.pathname+(postId?"#post-"+encodeURIComponent(postId):"");const title="TikNation creation";try{if(navigator.share){await navigator.share({title,text:"Check out this creation on TikNation.",url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Post link copied. Share it anywhere!");}else{toast("Sharing is not supported by this browser yet.");}}catch(error){if(error?.name!=="AbortError")toast("This post could not be shared right now.");}return}if(action==="like"){if(!postId){toast("Sign in and publish a post to save likes.");return}if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to like creations.");return}if(button.disabled)return;button.disabled=true;const existing=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();if(existing.error){button.disabled=false;toast("Your like could not be checked. Please try again.");return}const result=existing.data?await supabaseClient.from("post_likes").delete().eq("post_id",postId).eq("user_id",currentUser.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});button.disabled=false;if(result.error){toast(result.error.code==="23505"?"You already liked this post.":"Your like could not be saved.");return}const liked=!existing.data;const localPost=posts.find(item=>String(item.id)===String(postId));if(liked&&localPost?.user_id)createInteractionNotification(localPost.user_id,"like",(currentProfile?.display_name||currentProfile?.username||"Someone")+" liked your creation.");const count=button.querySelector(".post-like-count");const value=Math.max(0,Number(count?.textContent||0)+(liked?1:-1));button.setAttribute("aria-pressed",String(liked));button.firstChild.textContent=liked?"♥ ":"♡ ";if(count)count.textContent=String(value);const local=posts.find(item=>String(item.id)===String(postId));if(local){local.liked=liked;local.likes=value}toast(liked?"Added to your likes.":"Like removed.");}}
+$("#home-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
+$("#discover-feed").addEventListener("click",async e=>{await handleFeedAction(e);const trigger=e.target.closest("[data-view-creator]");if(trigger)openPublicCreatorProfile(trigger.dataset.viewCreator,trigger.dataset.creatorUsername)});
 $("#public-creator-close").addEventListener("click",()=>$("#public-creator-dialog").close());
 $("#public-creator-follow").addEventListener("click",togglePublicCreatorFollow);
 $("[data-feed-mode]").forEach(button=>button.addEventListener("click",()=>setHomeFeedMode(button.dataset.feedMode)));
@@ -246,19 +787,64 @@ $("#new-video").addEventListener("click",()=>{
  if(!currentUser||!currentProfile){openAuthDialog();toast("Sign in before uploading a video.");return}
  $("#video-dialog").showModal();
 });
+let videoPreviewUrl="";
+const VIDEO_MAX_BYTES=50*1024*1024;
+const VIDEO_TYPES=["video/mp4","video/quicktime","video/webm","video/x-m4v"];
+const VIDEO_EXTENSIONS=[".mp4",".mov",".webm",".m4v"];
+function formatVideoDuration(seconds){
+ if(!Number.isFinite(seconds)||seconds<0)return "Duration unavailable";
+ const total=Math.floor(seconds),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
+ return hours?[hours,minutes,secs].map((v,i)=>i?String(v).padStart(2,"0"):String(v)).join(":"):[minutes,secs].map(v=>String(v).padStart(2,"0")).join(":");
+}
+function resetVideoPreview(){
+ const player=$("#video-preview-player"),empty=$("#video-preview-empty"),label=$("#video-file-name"),meta=$("#video-preview-meta");
+ if(videoPreviewUrl){URL.revokeObjectURL(videoPreviewUrl);videoPreviewUrl=""}
+ if(player){player.pause();player.removeAttribute("src");player.load();player.hidden=true}
+ if(empty)empty.hidden=false;
+ if(label){label.textContent="No video selected";label.classList.remove("has-file")}
+ if(meta){meta.hidden=true;meta.textContent=""}
+}
+function validateVideoFile(file){
+ if(!file)return "Choose a video from your device first.";
+ const extension=VIDEO_EXTENSIONS.find(ext=>String(file.name||"").toLowerCase().endsWith(ext))||"";
+ if(!VIDEO_TYPES.includes(file.type)&&!extension)return "That format isn't supported. Choose an MP4, MOV, or WebM video.";
+ if(file.size>VIDEO_MAX_BYTES)return "This video is larger than TikNation's 50 MB upload limit.";
+ return "";
+}
 $("#video-file").addEventListener("change",e=>{
- const file=e.target.files?.[0],label=$("#video-file-name");
- if(label)label.textContent=file?file.name+" · "+(file.size/1048576).toFixed(1)+" MB":"No video selected";
+ const file=e.target.files?.[0],label=$("#video-file-name"),message=$("#video-upload-message");
+ const player=$("#video-preview-player"),empty=$("#video-preview-empty"),meta=$("#video-preview-meta");
+ resetVideoPreview();
+ if(!file){if(message)message.textContent="";return}
+ const problem=validateVideoFile(file);
+ if(problem){if(message)message.textContent=problem;e.target.value="";return}
+ if(label){label.textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";label.classList.add("has-file")}
+ if(message)message.textContent="Preparing your private preview…";
+ videoPreviewUrl=URL.createObjectURL(file);
+ if(player){
+  player.src=videoPreviewUrl;player.hidden=false;
+  player.onloadedmetadata=()=>{
+   if(!meta)return;
+   const dimensions=player.videoWidth&&player.videoHeight?player.videoWidth+" × "+player.videoHeight:"Video";
+   meta.textContent=dimensions+" · "+formatVideoDuration(player.duration);
+   meta.hidden=false;
+   if(message)message.textContent="Preview ready. Your video has not been published.";
+  };
+  player.onerror=()=>{if(message)message.textContent="This video could not be previewed. Try another MP4, MOV, or WebM file.";};
+  player.load();
+ }
+ if(empty)empty.hidden=true;
 });
+$("#video-dialog").addEventListener("close",()=>{resetVideoPreview();$("#video-file").value="";});
+
+$("#video-caption").addEventListener("input",e=>{const count=$("#video-caption-count");if(count)count.textContent=e.target.value.length+" / 500"});
 $("#video-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const file=$("#video-file").files?.[0],caption=$("#video-caption").value.trim();
  const publish=$("#publish-video"),message=$("#video-upload-message");
  if(!currentUser||!currentProfile){$("#video-dialog").close();openAuthDialog();toast("Sign in before uploading a video.");return}
- if(!file){message.textContent="Choose a video from your device first.";return}
- const allowed=["video/mp4","video/quicktime","video/webm","video/x-m4v"];
- if(!allowed.includes(file.type)){message.textContent="Use an MP4, MOV, or WebM video file.";return}
- if(file.size>50*1024*1024){message.textContent="This video is larger than TikNation's 50 MB upload limit.";return}
+ const fileProblem=validateVideoFile(file);
+ if(fileProblem){message.textContent=fileProblem;return}
  if(!supabaseClient){message.textContent="The upload service is reconnecting. Please try again.";return}
  publish.disabled=true;publish.textContent="Uploading…";message.textContent="Uploading your video. Keep TikNation open until publishing finishes.";
  let uploadedPath="";
@@ -272,12 +858,12 @@ $("#video-form").addEventListener("submit",async e=>{
   const result=await supabaseClient.from("creator_posts").insert({
    user_id:currentUser.id,username:currentProfile.username,title:description.slice(0,60),description,
    media_url:publicUrl,media_path:uploadedPath,media_type:"video",status:"published",
-   content_category:"general",creative_realm:"general"
+   content_category:$("#video-category").value||"general",creative_realm:"general"
   }).select("id,created_at,user_id,username,title,description,media_url,media_type,status").single();
   if(result.error)throw result.error;
   posts.unshift(mapRemotePost(result.data));renderPosts();
   creatorWorks.unshift(result.data);creatorPublishedTotal+=1;renderCreatorPortfolio();
-  $("#video-dialog").close();$("#video-form").reset();$("#video-file-name").textContent="No video selected";message.textContent="";
+  $("#video-dialog").close();$("#video-form").reset();resetVideoPreview();$("#video-caption-count").textContent="0 / 500";message.textContent="";
   go("home");toast("Your video is live on TikNation!");
  }catch(error){
   if(uploadedPath){try{await supabaseClient.storage.from("creator-published-media").remove([uploadedPath])}catch(cleanupError){console.warn("Uploaded video cleanup failed:",cleanupError?.message||cleanupError)}}
@@ -287,10 +873,10 @@ $("#video-form").addEventListener("submit",async e=>{
  }
 });
 $("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
-$("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
+$("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#edit-profile").addEventListener("click",openProfileEditor);
-$("#post-text").addEventListener("input",e=>$("#char-count").textContent=e.target.value.length+" / 500");
-$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();$("#post-dialog").close();$("#post-text").value="";$("#char-count").textContent="0 / 500";go("home");toast("Your post is live on TikNation!")});
+$("#post-text").addEventListener("input",()=>{updatePostComposerPreview();savePostDraft()});$("#post-category").addEventListener("change",savePostDraft);
+$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:$("#post-category").value||"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();recordAdventureEvent("post");clearPostDraft(false);$("#post-dialog").close();go("home");toast("Your post is live on TikNation!")});
 $("#community-list").addEventListener("click",async e=>{
  const b=e.target.closest("[data-community-action]");if(!b||b.disabled)return;
  if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to join and save your communities.");return}
@@ -305,7 +891,125 @@ $("#community-list").addEventListener("click",async e=>{
  toast(action==="join"?"You joined the community!":"You left the community.");
 });
 renderPosts();renderLive();renderCommunities();setHomeFeedMode("for-you");
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+/* Native-feeling install flow for supported mobile browsers. */
+let tikNationInstallPrompt = null;
+(function initTikNationInstall(){
+  const button = document.querySelector("#install-app");
+  if (!button) return;
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const hide = () => button.classList.add("hidden");
+  const show = () => button.classList.remove("hidden");
+  if (isStandalone()) { hide(); return; }
+  if (isAppleMobile) {
+    show();
+    button.addEventListener("click", () => toast("To install TikNation: tap Share in Safari, then choose Add to Home Screen."));
+  }
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    tikNationInstallPrompt = event;
+    show();
+  });
+  window.addEventListener("appinstalled", () => {
+    tikNationInstallPrompt = null;
+    hide();
+    toast("TikNation has been added to your home screen!");
+  });
+  button.addEventListener("click", async () => {
+    if (isStandalone()) { hide(); return; }
+    if (!tikNationInstallPrompt) {
+      if (!isAppleMobile) toast("To install TikNation, open your browser menu and choose Install app or Add to Home screen when available.");
+      return;
+    }
+    button.disabled = true;
+    try {
+      await tikNationInstallPrompt.prompt();
+      const choice = await tikNationInstallPrompt.userChoice;
+      if (choice?.outcome === "accepted") toast("TikNation is being installed!");
+    } catch (error) {
+      toast("TikNation couldn't start installation. Please try again from your browser menu.");
+    } finally {
+      tikNationInstallPrompt = null;
+      button.disabled = false;
+      if (isStandalone()) hide();
+    }
+  });
+})();
+
+/* Keep people informed when their device loses or regains network access. */
+(function initTikNationNetworkStatus(){
+  const status = document.querySelector("#connection-status");
+  if (!status) return;
+  let onlineMessageTimer = null;
+  const show = (message, state) => {
+    status.textContent = message;
+    status.classList.remove("hidden", "is-offline", "is-online");
+    status.classList.add(state);
+  };
+  const hide = () => {
+    status.classList.add("hidden");
+    status.classList.remove("is-offline", "is-online");
+  };
+  const update = () => {
+    if (!navigator.onLine) {
+      clearTimeout(onlineMessageTimer);
+      show("You're offline. Your connection is unavailable; some TikNation features may not work until you're back online.", "is-offline");
+      return;
+    }
+    if (status.classList.contains("is-offline")) {
+      show("Connection restored. You're back online.", "is-online");
+      clearTimeout(onlineMessageTimer);
+      onlineMessageTimer = setTimeout(hide, 4200);
+    }
+  };
+  window.addEventListener("offline", update);
+  window.addEventListener("online", update);
+  if (!navigator.onLine) update();
+})();
+
+/* Offer controlled app-shell updates; never reload while someone is using TikNation. */
+(function initTikNationUpdates(){
+  if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
+  const banner = document.querySelector("#app-update-status");
+  const updateButton = document.querySelector("#app-update-button");
+  let refreshing = false;
+  const hadControllerAtStart = Boolean(navigator.serviceWorker.controller);
+  let waitingWorker = null;
+  const showUpdate = worker => {
+    if (!banner || !updateButton || !worker) return;
+    waitingWorker = worker;
+    banner.classList.remove("hidden");
+  };
+  if (updateButton) updateButton.addEventListener("click", () => {
+    if (!waitingWorker) return;
+    updateButton.disabled = true;
+    updateButton.textContent = "Updating…";
+    waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadControllerAtStart || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js");
+      if (registration.waiting && navigator.serviceWorker.controller) showUpdate(registration.waiting);
+      registration.addEventListener("updatefound", () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) {
+            showUpdate(registration.waiting || installing);
+          }
+        });
+      });
+    } catch (error) {
+      console.warn("[TikNation] App update checks are temporarily unavailable.", error);
+    }
+  });
+})();
 
 /* TikNation account and database connection */
 let supabaseClient = null;
@@ -333,15 +1037,30 @@ function initializeSupabase() {
     });
     window.__TIKNATION_SUPABASE_CLIENT = supabaseClient;
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      // Ignore an empty non-sign-out event if a newer sign-in has already
-      // populated currentUser. Only an explicit SIGNED_OUT clears the UI.
+      authStateRevision += 1;
       if (session?.user) {
+        if (currentUser?.id !== session.user.id) currentProfile = null;
         currentUser = session.user;
       } else if (event === "SIGNED_OUT") {
         currentUser = null;
         currentProfile = null;
+        creatorWorks = [];
+        creatorPublishedTotal = creatorFollowerTotal = creatorFollowingTotal = creatorLikeTotal = 0;
+        creatorPortfolioError = "";
       }
       updateAccountUI();
+      if (session?.user) {
+        Promise.resolve().then(async () => {
+          if (!currentProfile || currentProfile.id !== session.user.id) {
+            try { await loadOrCreateProfile(session.user); }
+            catch (error) { console.error("TikNation profile could not load:", error); }
+          }
+          await Promise.all([loadNotifications(), loadCreatorPortfolio()]);
+        });
+      } else if (event === "SIGNED_OUT") {
+        renderNotificationBadge(0);
+        Promise.resolve().then(loadCreatorPortfolio);
+      }
       if (event === "PASSWORD_RECOVERY") {
         const dialog = $("#password-reset-dialog");
         if (dialog && !dialog.open) dialog.showModal();
@@ -361,6 +1080,7 @@ function initializeSupabase() {
 }
 let currentUser = null;
 let currentProfile = null;
+let authStateRevision = 0;
 let authMode = "signin";
 let accountSdkReady = Promise.resolve(false);
 
@@ -404,11 +1124,18 @@ async function loadProfileVerificationBadge(){
   const badge=badges[key]||{label:"Verified",icon:"🔷",cls:"identity"};const chip=document.createElement("span");chip.className="profile-verification-badge badge-"+badge.cls;chip.textContent=badge.icon+" "+badge.label;chip.title="TikNation "+badge.label+" badge";target.appendChild(chip);
 }
 function updateAccountUI() {
-  $("#auth-open").classList.remove("hidden");
-  $("#auth-open").textContent = currentUser ? "Sign out" : "Sign in";
-  $("#sign-out").classList.toggle("hidden", !currentUser);
-  $("#edit-profile").classList.toggle("hidden", !currentUser);
-  if (currentUser && currentProfile) {
+  const authButton = $("#auth-open");
+  if (authButton) {
+    authButton.classList.remove("hidden");
+    authButton.textContent = currentUser ? "Sign out" : "Sign in";
+  }
+  $("#sign-out")?.classList.toggle("hidden", !currentUser);
+  $("#edit-profile")?.classList.toggle("hidden", !currentUser || !currentProfile || currentProfile.id !== currentUser.id);
+
+  const badgeTarget = $("#profile-verification-badges");
+  if (badgeTarget) badgeTarget.innerHTML = "";
+
+  if (currentUser && currentProfile && currentProfile.id === currentUser.id) {
     const name = currentProfile.display_name || currentProfile.username || "Creator";
     $("#profile-display-name").textContent = name;
     $("#profile-username").textContent = "@" + currentProfile.username + " · Creator";
@@ -422,6 +1149,21 @@ function updateAccountUI() {
     applyCreatorAvatar($("#profile-avatar"), name, currentProfile.avatar_url);
     applyCreatorAvatar($("#profile-open"), name, currentProfile.avatar_url);
     loadProfileVerificationBadge();
+  } else if (currentUser) {
+    const metadata = currentUser.user_metadata || {};
+    const fallback = metadata.display_name || metadata.username || currentUser.email?.split("@")[0] || "TikNation member";
+    const username = String(metadata.username || currentUser.email?.split("@")[0] || "member").replace(/[^a-zA-Z0-9_.]/g, "").slice(0, 24) || "member";
+    $("#profile-display-name").textContent = fallback;
+    $("#profile-username").textContent = "@" + username + " · Profile unavailable";
+    $("#profile-bio").textContent = "Your account is signed in, but your creator profile has not loaded yet.";
+    const aboutBio = $("#profile-about-bio");
+    const aboutUsername = $("#profile-about-username");
+    const aboutAccount = $("#profile-about-account");
+    if (aboutBio) aboutBio.textContent = "Your account is signed in. Profile details are temporarily unavailable.";
+    if (aboutUsername) aboutUsername.textContent = "@" + username;
+    if (aboutAccount) aboutAccount.textContent = "Signed-in account · profile unavailable";
+    applyCreatorAvatar($("#profile-avatar"), fallback, "");
+    applyCreatorAvatar($("#profile-open"), fallback, "");
   } else {
     $("#profile-display-name").textContent = "MattOnLive";
     $("#profile-username").textContent = "@MattOnLive · Preview profile";
@@ -434,9 +1176,8 @@ function updateAccountUI() {
     if (aboutAccount) aboutAccount.textContent = "Preview profile";
     applyCreatorAvatar($("#profile-avatar"), "MattOnLive", "");
     applyCreatorAvatar($("#profile-open"), "MattOnLive", "");
-    const badgeTarget=$("#profile-verification-badges");if(badgeTarget)badgeTarget.innerHTML="";
   }
-  if(document.body.dataset.currentPage==="settings")loadVerificationPanel();
+  if (document.body.dataset.currentPage === "settings") loadVerificationPanel();
 }
 async function loadOrCreateProfile(user, preferredUsername) {
   const read = await supabaseClient.from("profiles").select("id,username,display_name,bio,avatar_url,security_state").eq("id", user.id).maybeSingle();
@@ -450,7 +1191,7 @@ async function loadOrCreateProfile(user, preferredUsername) {
   currentProfile = created.data; updateAccountUI(); return created.data;
 }
 function mapRemotePost(p) {
-  return { id:p.id, user_id:p.user_id, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", media_url:p.media_url||"", media_type:p.media_type||"", emoji:"✨", art:"art-b", likes:0, remote:true };
+  return { id:p.id, user_id:p.user_id, created_at:p.created_at||null, name:p.username || "TikNation creator", initial:(p.username || "T")[0].toUpperCase(), caption:p.description || p.title || "Shared a new creation.", media_url:p.media_url||"", media_type:p.media_type||"", emoji:"✨", art:"art-b", likes:0, category:p.content_category||p.creative_realm||"general", liked:false, remote:true };
 }
 let homeFeedMode="for-you";
 async function setHomeFeedMode(mode){
@@ -496,12 +1237,23 @@ async function loadFollowingFeed(){
 }
 async function loadRemotePosts() {
   if (!supabaseClient) return;
-  const result = await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type").eq("status", "published").order("created_at", { ascending:false }).limit(12);
+  const result = await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,content_category,creative_realm").eq("status", "published").order("created_at", { ascending:false }).limit(12);
   if (result.error) { console.warn("TikNation feed could not load:", result.error.message); return; }
   if (result.data && result.data.length) {
     posts = result.data.map(mapRemotePost).concat(samples);
+    const ids=posts.filter(p=>p.remote&&p.id).map(p=>p.id);
+    if(ids.length){
+      const [likes,comments]=await Promise.all([
+        supabaseClient.from("post_likes").select("post_id,user_id").in("post_id",ids),
+        supabaseClient.from("post_comments").select("post_id").in("post_id",ids)
+      ]);
+      const likeCounts=new Map(),mine=new Set(),commentCounts=new Map();
+      if(!likes.error)(likes.data||[]).forEach(row=>{likeCounts.set(row.post_id,(likeCounts.get(row.post_id)||0)+1);if(currentUser&&row.user_id===currentUser.id)mine.add(row.post_id)});
+      if(!comments.error)(comments.data||[]).forEach(row=>commentCounts.set(row.post_id,(commentCounts.get(row.post_id)||0)+1));
+      posts.forEach(p=>{if(p.remote&&p.id){if(!likes.error){p.likes=likeCounts.get(p.id)||0;p.liked=mine.has(p.id)}if(!comments.error)p.comments=commentCounts.get(p.id)||0}});
+    }
     if(homeFeedMode==="for-you")$("#home-feed").innerHTML=posts.map(postCard).join("");
-    $("#discover-feed").innerHTML=posts.map(postCard).join("");
+    renderDiscoverFeed();
   }
 }
 async function logFounderSessionEnd() {
@@ -514,17 +1266,23 @@ async function logFounderSessionEnd() {
 }
 async function refreshSession() {
   if (!supabaseClient) { $("#auth-open").disabled = false; $("#auth-open").textContent = "Sign in"; return; }
+  const revisionAtStart = authStateRevision;
   const result = await supabaseClient.auth.getSession();
   if (result.error) { console.warn(result.error.message); return; }
-  // A startup getSession() can finish after a fresh sign-in event. Never let
-  // that older, empty result overwrite the authenticated user from the live event.
   const sessionUser = result.data.session?.user || null;
-  if (sessionUser) currentUser = sessionUser;
+  // Do not let an older startup lookup resurrect an account after a newer
+  // SIGNED_OUT event, or replace a more recent account switch.
+  if (revisionAtStart !== authStateRevision && (!sessionUser || currentUser?.id !== sessionUser.id)) return;
+  if (sessionUser) {
+    if (currentUser?.id !== sessionUser.id) currentProfile = null;
+    currentUser = sessionUser;
+  }
   if (currentUser) {
     try { await loadOrCreateProfile(currentUser); }
-    catch (error) { console.error(error); toast("Signed in, but your profile could not load."); }
+    catch (error) { console.error(error); toast("Signed in, but your profile could not load. Your account remains signed in."); }
   }
   updateAccountUI();
+  if(currentUser)loadNotifications();else renderNotificationBadge(0);
   await loadRemotePosts();
   await loadCreatorPortfolio();
   await loadCommunities();
@@ -603,18 +1361,56 @@ $("#auth-form").addEventListener("submit", async event => {
 });
 $("#profile-close").addEventListener("click", () => $("#profile-dialog").close());
 $("#profile-form").addEventListener("submit", async event => {
-  event.preventDefault(); if (!currentUser) return;
+  event.preventDefault();
+  if (!currentUser || !supabaseClient) {
+    $("#profile-message").textContent = "Sign in again before saving your profile.";
+    $("#profile-message").classList.add("error");
+    return;
+  }
   const display_name = $("#edit-display-name").value.trim();
   const bio = $("#edit-bio").value.trim();
   const rawAvatar = $("#edit-avatar-url").value.trim();
+  const message = $("#profile-message");
+  const submit = $("#profile-form").querySelector('button[type="submit"]');
+  if (!display_name) {
+    message.textContent = "Please add a display name before saving.";
+    message.classList.add("error");
+    $("#edit-display-name").focus();
+    return;
+  }
   let avatar_url = null;
   if (rawAvatar) {
-    try { const parsed = new URL(rawAvatar); if (parsed.protocol !== "https:") throw new Error(); avatar_url = parsed.href; }
-    catch { $("#profile-message").textContent = "Please enter a valid HTTPS image link, or leave the field blank."; $("#profile-message").classList.add("error"); return; }
+    try {
+      const parsed = new URL(rawAvatar);
+      if (parsed.protocol !== "https:") throw new Error();
+      avatar_url = parsed.href;
+    } catch {
+      message.textContent = "Please enter a valid HTTPS image link, or leave the field blank.";
+      message.classList.add("error");
+      $("#edit-avatar-url").focus();
+      return;
+    }
   }
-  const result = await supabaseClient.from("profiles").update({ display_name, bio, avatar_url }).eq("id", currentUser.id).select("id,username,display_name,bio,avatar_url").single();
-  if (result.error) { $("#profile-message").textContent = result.error.message; $("#profile-message").classList.add("error"); return; }
-  currentProfile = result.data; updateAccountUI(); $("#profile-dialog").close(); toast("Your profile has been updated.");
+  if (submit) { submit.disabled = true; submit.textContent = "Saving…"; }
+  message.textContent = "Saving your profile…";
+  message.classList.remove("error");
+  try {
+    const result = await supabaseClient.from("profiles")
+      .update({ display_name, bio, avatar_url })
+      .eq("id", currentUser.id)
+      .select("id,username,display_name,bio,avatar_url")
+      .single();
+    if (result.error) throw result.error;
+    currentProfile = result.data;
+    updateAccountUI();
+    $("#profile-dialog").close();
+    toast("Your profile has been updated.");
+  } catch (error) {
+    message.textContent = error?.message || "Your profile could not be saved. Check your connection and try again.";
+    message.classList.add("error");
+  } finally {
+    if (submit) { submit.disabled = false; submit.textContent = "Save profile ↗"; }
+  }
 });
 $("#sign-out").addEventListener("click", async () => {
   if (!supabaseClient) return;
@@ -739,7 +1535,7 @@ document.querySelectorAll("[data-notification-setting]").forEach(control=>contro
 
 $("#settings-reset-preferences").addEventListener("click",()=>{
   if(!window.confirm("Reset display and profile appearance preferences on this device?"))return;
-  ["tiknation-reduced-motion","tiknation-extra-contrast","tiknation-profile-theme"].forEach(key=>localStorage.removeItem(key));
+  ["tiknation-reduced-motion","tiknation-extra-contrast","tiknation-profile-theme","tiknation-profile-banner-style","tiknation-profile-avatar-frame"].forEach(key=>localStorage.removeItem(key));
   applyProfileTheme("sunrise");
   syncTikNationSettings();
   $("#settings-preferences-message").textContent="Your device preferences have been reset.";
@@ -749,8 +1545,147 @@ $("#setting-reduced-motion").addEventListener("change",e=>{localStorage.setItem(
 $("#setting-contrast").addEventListener("change",e=>{localStorage.setItem("tiknation-extra-contrast",String(e.target.checked));syncTikNationSettings();toast(e.target.checked?"Extra contrast enabled.":"Standard contrast restored.")});
 $("#settings-profile").addEventListener("click",()=>{go("profile");openProfileEditor()});
 $("#settings-signout").addEventListener("click",()=>{if(currentUser)$("#sign-out").click();else{openAuthDialog();setAuthMode("signin")}});
-$("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus()});
+$("#settings-safety").addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#safety-close").addEventListener("click",()=>$("#safety-dialog").close());
+$("#safety-dialog").addEventListener("click",event=>{
+  const choice=event.target.closest("[data-quiz-answer]");
+  if(!choice)return;
+  const question=choice.closest(".safety-quiz-question");
+  if(!question)return;
+  const correct=choice.dataset.quizAnswer===question.dataset.correct;
+  const feedback=question.querySelector(".safety-quiz-feedback");
+  question.querySelectorAll("[data-quiz-answer]").forEach(button=>{
+    button.disabled=true;
+    button.classList.toggle("quiz-correct",button.dataset.quizAnswer===question.dataset.correct);
+    button.classList.toggle("quiz-incorrect",button===choice&&!correct);
+  });
+  feedback.textContent=(correct?"✓ Correct. ":"Not quite. ")+question.dataset.explanation;
+  feedback.classList.toggle("is-correct",correct);
+  feedback.classList.toggle("is-incorrect",!correct);
+});
+
+async function loadSafetyVolunteerStatus(){
+  const status=$("#safety-volunteer-status"),form=$("#safety-volunteer-form"),submit=$("#safety-volunteer-submit"),withdraw=$("#safety-volunteer-withdraw");
+  if(!status||!form)return;
+  if(!currentUser||!supabaseClient){status.textContent="Sign in to submit a private volunteer application.";form.querySelectorAll("input,select,button").forEach(el=>{el.disabled=true});return}
+  form.querySelectorAll("input,select,button").forEach(el=>{el.disabled=false});
+  status.textContent="Checking your private application…";withdraw.classList.add("hidden");
+  const result=await supabaseClient.from("safety_media_volunteer_applications").select("id,status,created_at,media_consent,media_types").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(result.error){status.textContent="Your application status is unavailable. Please try again later.";submit.disabled=true;return}
+  const row=result.data;
+  if(row&&["pending","approved"].includes(row.status)){
+    status.textContent="Application received · "+(row.status==="approved"?"Approved for further review":"Awaiting review")+". No media has been authorised for use.";
+    form.dataset.applicationId=row.id;submit.disabled=true;withdraw.classList.remove("hidden");
+    form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
+    if(row.status==="approved")await loadSafetyVolunteerNextSteps(row);
+    else {$("#safety-age-verification-card")?.classList.add("hidden");$("#safety-media-release-card")?.classList.add("hidden");}
+    return;
+  }
+  delete form.dataset.applicationId;
+  status.textContent=row?.status==="withdrawn"?"Your previous application was withdrawn. Pending age checks are cancelled. Any previously recorded media release is queued for a stop-use review; this does not automatically remove material already published. You may submit a new application if you wish.":row?.status==="rejected"?"Your previous application was not approved. You may contact TikNation support if you believe this was an error.":"No application yet. You can apply privately below.";
+  submit.disabled=false;
+  form.querySelectorAll("input,select").forEach(el=>el.disabled=false);
+  withdraw.classList.add("hidden");
+  await loadSafetyVolunteerNextSteps(row);
+}
+async function loadSafetyVolunteerNextSteps(application){
+  const ageCard=$("#safety-age-verification-card"),releaseCard=$("#safety-media-release-card");
+  const ageStatus=$("#safety-age-verification-status"),releaseStatus=$("#safety-media-release-status");
+  if(!ageCard||!releaseCard)return;
+  ageCard.classList.add("hidden");releaseCard.classList.add("hidden");
+  if(!currentUser||!application||application.status!=="approved")return;
+  ageCard.classList.remove("hidden");
+  const age=await supabaseClient.from("safety_volunteer_age_verifications").select("id,status,requested_at,verification_method").eq("application_id",application.id).maybeSingle();
+  const ageForm=$("#safety-age-verification-form");
+  if(age.error){ageStatus.textContent="Age verification status is unavailable. Refresh and try again.";ageForm.querySelector("button").disabled=true;return}
+  if(!age.data){
+    ageStatus.textContent="Your application is approved for the next stage. Independent age verification is still required.";
+    ageForm.dataset.applicationId=application.id;ageForm.querySelector("button").disabled=false;return;
+  }
+  ageForm.dataset.applicationId=application.id;ageForm.querySelector("button").disabled=true;
+  $("#safety-media-release-form").dataset.applicationId=application.id;
+  if(age.data.status==="verified"){
+    ageStatus.textContent="Age independently verified. You may now request an individual media release. Project participation still requires separate approval.";
+    releaseCard.classList.remove("hidden");await loadSafetyMediaReleaseHistory(application.id);
+  }else{
+    ageStatus.textContent=age.data.status==="pending"?"Age verification request received. Waiting for private review.":age.data.status==="cancelled"?"This age-verification request was cancelled because its volunteer application is no longer active. Submit a new volunteer application if you wish to be considered again.":"Age verification was not approved. Contact TikNation support for next steps.";
+  }
+}
+$("#safety-age-verification-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,status=$("#safety-age-verification-status"),button=form.querySelector("button");
+  if(!currentUser||!form.dataset.applicationId)return;
+  button.disabled=true;status.textContent="Submitting your private age-verification request…";
+  const {error}=await supabaseClient.from("safety_volunteer_age_verifications").insert({application_id:form.dataset.applicationId,user_id:currentUser.id});
+  if(error){status.textContent=error.code==="23505"?"An age-verification request already exists. Refresh your status.":"Your request could not be submitted. Please try again.";button.disabled=false;return}
+  status.textContent="Request received. A founder reviewer will arrange an independent check. Do not send identity documents through TikNation.";
+});
+async function loadSafetyMediaReleaseHistory(applicationId){
+  const list=$("#safety-media-release-history"),status=$("#safety-media-release-status");
+  if(!list||!currentUser)return;
+  const {data,error}=await supabaseClient.from("safety_media_release_requests").select("id,asset_label,media_type,purpose,audience,channels,requested_start_date,requested_end_date,status,requested_at").eq("application_id",applicationId).order("requested_at",{ascending:false}).limit(20);
+  if(error){status.textContent="Your release request history is unavailable.";return}
+  if(!data?.length){status.textContent="No asset-specific release requests yet.";list.innerHTML="";return}
+  status.textContent=data.length+" individual release request(s). None may be used unless a separate signed release has been reviewed.";
+  list.innerHTML=data.map(r=>'<article class="lock-case"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status.replaceAll("_"," "))+' · '+esc(r.media_type)+' · '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</small><p>'+esc(r.purpose.replaceAll("_"," "))+' · '+esc(r.audience.replaceAll("_"," "))+'</p>'+(r.status==="pending"?'<button type="button" class="outline-button" data-release-action="withdraw" data-release-id="'+esc(r.id)+'">Withdraw request</button>':r.status==="release_recorded"?'<button type="button" class="outline-button" data-release-action="revoke" data-release-id="'+esc(r.id)+'">Request stop-use</button>':r.status==="revocation_requested"?"<small>Stop-use request awaiting private review.</small>":r.status==="revoked"?"<small>Future use marked stopped.</small>":"")+'</article>').join("");
+}
+$("#safety-media-release-history")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-release-action]");if(!button||!currentUser)return;
+  const revoke=button.dataset.releaseAction==="revoke",oldStatus=revoke?"release_recorded":"pending",nextStatus=revoke?"revocation_requested":"withdrawn";
+  if(!window.confirm(revoke?"Request that TikNation stop future use of this released asset?":"Withdraw this pending asset-specific release request?"))return;
+  button.disabled=true;
+  const {data,error}=await supabaseClient.from("safety_media_release_requests").update({status:nextStatus}).eq("id",button.dataset.releaseId).eq("user_id",currentUser.id).eq("status",oldStatus).select("id").maybeSingle();
+  if(error||!data){button.disabled=false;toast("The release request could not be updated.");return}
+  toast(revoke?"Stop-use request submitted.":"Release request withdrawn.");const appId=$("#safety-media-release-form").dataset.applicationId;await loadSafetyMediaReleaseHistory(appId);
+});
+$("#safety-media-release-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,status=$("#safety-media-release-status"),button=$("#safety-release-submit");
+  if(!currentUser||!form.dataset.applicationId){status.textContent="Complete independent age verification before requesting a release.";return}
+  const channels=[...form.querySelectorAll('input[name="safety-release-channel"]:checked')].map(x=>x.value);
+  const start=$("#safety-release-start").value,end=$("#safety-release-end").value;
+  if(!channels.length){status.textContent="Choose at least one requested placement.";return}
+  if(!$("#safety-release-consent").checked){status.textContent="Confirm the separate-release request statement.";return}
+  if(!start||!end||end<start){status.textContent="Choose a valid requested usage date range.";return}
+  button.disabled=true;status.textContent="Submitting your individual release request…";
+  const {error}=await supabaseClient.from("safety_media_release_requests").insert({
+    application_id:form.dataset.applicationId,user_id:currentUser.id,
+    asset_label:$("#safety-release-asset-label").value.trim(),media_type:$("#safety-release-media-type").value,
+    asset_description:$("#safety-release-description").value.trim(),purpose:$("#safety-release-purpose").value,
+    audience:$("#safety-release-audience").value,channels,requested_start_date:start,requested_end_date:end,
+    consent_to_prepare_release:true,terms_version:"2026-12-15-v1"
+  });
+  if(error){status.textContent="The release request could not be saved. Check the details and try again.";button.disabled=false;return}
+  form.reset();form.dataset.applicationId=form.dataset.applicationId;
+  status.textContent="Request received. This is not permission to use the asset. A separate signed release must be completed and reviewed.";
+  await loadSafetyMediaReleaseHistory(form.dataset.applicationId);button.disabled=false;
+});
+$("#safety-volunteer-refresh")?.addEventListener("click",loadSafetyVolunteerStatus);
+$("#safety-volunteer-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,status=$("#safety-volunteer-status"),submit=$("#safety-volunteer-submit");
+  if(!currentUser||!supabaseClient){openAuthDialog();setAuthMode("signin");status.textContent="Sign in before applying.";return}
+  const adult=$("#safety-volunteer-adult").checked,participation=$("#safety-volunteer-participation").checked,mediaConsent=$("#safety-volunteer-media-consent").checked;
+  const mediaTypes=[...form.querySelectorAll('input[name="safety-media-type"]:checked')].map(el=>el.value);
+  if(!adult||!participation){status.textContent="Confirm both adult status and voluntary participation to continue.";return}
+  if(mediaConsent&&!mediaTypes.length){status.textContent="Choose photo, video, or both before recording optional media-consent intent.";return}
+  if(!mediaConsent&&mediaTypes.length){status.textContent="To record selected media types, confirm the separate-release statement—or clear the media selections.";return}
+  submit.disabled=true;submit.textContent="Submitting privately…";status.textContent="Saving your consent choices…";
+  const result=await supabaseClient.from("safety_media_volunteer_applications").insert({user_id:currentUser.id,adult_attestation:true,participation_consent:true,media_consent:mediaConsent,media_types:mediaConsent?mediaTypes:[],media_purpose:$("#safety-volunteer-purpose").value,consent_version:"2026-12-14-v1",consented_at:new Date().toISOString()}).select("id,status").single();
+  if(result.error){status.textContent=result.error.code==="23505"?"You already have an active application. Refresh its status below.":(result.error.message||"Your application could not be saved. Please try again.");submit.disabled=false;submit.textContent="Submit private volunteer application ↗";return}
+  status.textContent="Your private application was received. It is now in the private founder review queue. This is an expression of interest only; no activity or media use is authorised.";
+  form.dataset.applicationId=result.data.id;submit.textContent="Application received";$("#safety-volunteer-withdraw").classList.remove("hidden");
+  form.querySelectorAll("input,select").forEach(el=>el.disabled=true);
+});
+$("#safety-volunteer-withdraw").addEventListener("click",async()=>{
+  const form=$("#safety-volunteer-form"),id=form.dataset.applicationId,status=$("#safety-volunteer-status"),button=$("#safety-volunteer-withdraw");
+  if(!currentUser||!id)return;
+  if(!window.confirm("Withdraw your volunteer application? This stops it from being considered, cancels any pending age check, and sends any previously recorded media release for a stop-use review. It does not automatically remove material already published."))return;
+  button.disabled=true;status.textContent="Withdrawing your application…";
+  const result=await supabaseClient.from("safety_media_volunteer_applications").update({status:"withdrawn",withdrawn_at:new Date().toISOString()}).eq("id",id).eq("user_id",currentUser.id).select("id").maybeSingle();
+  button.disabled=false;
+  if(result.error||!result.data){status.textContent="We couldn't confirm withdrawal. Please refresh and try again.";return}
+  form.reset();delete form.dataset.applicationId;await loadSafetyVolunteerStatus();
+});
+
 $("#my-report-status-refresh").addEventListener("click",loadMyReportStatus);
 $("#safety-dialog").addEventListener("click",event=>{if(event.target===$("#safety-dialog"))$("#safety-dialog").close()});
 const previousGo=go;
@@ -776,11 +1711,15 @@ document.querySelectorAll("[data-profile-tab]").forEach(button => {
 
 
 /* Creator profile appearance: a device-local visual preference. */
-const PROFILE_THEMES = ["sunrise","ocean","orchid","meadow"];
+const PROFILE_THEMES = ["sunrise","ocean","orchid","meadow","candy","starlight"];
 function applyProfileTheme(theme, announce=false){
   const chosen=PROFILE_THEMES.includes(theme)?theme:"sunrise";
   const profile=$("#page-profile");
   if(profile)profile.dataset.profileTheme=chosen;
+  const worldCopy={sunrise:["✦ SUNRISE CREATOR WORLD","BRIGHT IDEAS · WARM BEGINNINGS"],ocean:["✦ OCEAN CREATOR WORLD","MAKE WAVES · SHARE YOUR WORLD"],orchid:["✦ ORCHID CREATOR WORLD","A LITTLE WONDER IN EVERYTHING"],meadow:["✦ MEADOW CREATOR WORLD","GROW IDEAS · SHARE A LITTLE JOY"],candy:["✦ CANDY CREATOR WORLD","COLOR OUTSIDE THE LINES · STAY SWEET"],starlight:["✦ STARLIGHT CREATOR WORLD","DREAM BIG · SHINE YOUR OWN WAY"]};
+  const bannerKicker=$("#profile-banner-kicker"),bannerTagline=$("#profile-banner-tagline");
+  if(bannerKicker)bannerKicker.textContent=worldCopy[chosen][0];
+  if(bannerTagline)bannerTagline.textContent=worldCopy[chosen][1];
   document.querySelectorAll("[data-profile-theme]").forEach(button=>{
     const active=button.dataset.profileTheme===chosen;
     button.classList.toggle("selected",active);
@@ -795,6 +1734,46 @@ document.querySelectorAll("[data-profile-theme]").forEach(button=>{
 let savedProfileTheme="sunrise";
 try{savedProfileTheme=localStorage.getItem("tiknation-profile-theme")||"sunrise"}catch{}
 applyProfileTheme(savedProfileTheme);
+
+const PROFILE_BANNER_STYLES=["sparkle","aurora","confetti"];
+function applyProfileBannerStyle(style,announce=false){
+ const chosen=PROFILE_BANNER_STYLES.includes(style)?style:"sparkle";
+ const profile=$("#page-profile");
+ if(profile)profile.dataset.profileBannerStyle=chosen;
+ document.querySelectorAll("[data-profile-banner-style]").forEach(button=>{
+  const active=button.dataset.profileBannerStyle===chosen;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+ try{localStorage.setItem("tiknation-profile-banner-style",chosen)}catch{}
+ if(announce)toast("Banner atmosphere updated.");
+}
+document.querySelectorAll("[data-profile-banner-style]").forEach(button=>{
+ button.addEventListener("click",()=>applyProfileBannerStyle(button.dataset.profileBannerStyle,true));
+});
+let savedProfileBannerStyle="sparkle";
+try{savedProfileBannerStyle=localStorage.getItem("tiknation-profile-banner-style")||"sparkle"}catch{}
+applyProfileBannerStyle(savedProfileBannerStyle);
+
+const PROFILE_AVATAR_FRAMES=["none","halo","bloom","orbit"];
+function applyProfileAvatarFrame(frame,announce=false){
+ const chosen=PROFILE_AVATAR_FRAMES.includes(frame)?frame:"halo";
+ const profile=$("#page-profile");
+ if(profile)profile.dataset.profileAvatarFrame=chosen;
+ document.querySelectorAll("[data-profile-avatar-frame]").forEach(button=>{
+  const active=button.dataset.profileAvatarFrame===chosen;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+ try{localStorage.setItem("tiknation-profile-avatar-frame",chosen)}catch{}
+ if(announce)toast("Avatar decoration updated.");
+}
+document.querySelectorAll("[data-profile-avatar-frame]").forEach(button=>{
+ button.addEventListener("click",()=>applyProfileAvatarFrame(button.dataset.profileAvatarFrame,true));
+});
+let savedProfileAvatarFrame="halo";
+try{savedProfileAvatarFrame=localStorage.getItem("tiknation-profile-avatar-frame")||"halo"}catch{}
+applyProfileAvatarFrame(savedProfileAvatarFrame);
 
 $("#settings-reset-password").addEventListener("click",async()=>{
   if(!currentUser||!currentUser.email){toast("Sign in before requesting a password reset.");openAuthDialog();return}
@@ -1182,6 +2161,83 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   status.textContent=founder?"Founder access verified · fresh two-step check complete for this visit.":"Founder Lock Room is locked. Sign in as the founder and complete a fresh authenticator check.";
   return founder;
  }
+ async function loadSafetyVolunteerReviewQueue(){
+  if(!await checkFounder())return;
+  const list=$("#safety-volunteer-review-list"),summary=$("#safety-volunteer-review-summary");
+  if(!list||!summary)return;
+  summary.textContent="Loading private volunteer applications…";
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_safety_volunteer_applications");
+  if(error){summary.textContent="The private application queue could not be loaded.";list.innerHTML='<p class="blocked-empty">Founder review is unavailable. Check the secure connection and try again.</p>';return}
+  const rows=Array.isArray(data)?data:[];
+  summary.textContent=rows.filter(r=>r.status==="pending").length+" awaiting review · "+rows.length+" total applications";
+  if(!rows.length){list.innerHTML='<p class="lock-empty">No volunteer applications yet.</p>';return}
+  list.innerHTML=rows.map(r=>`<article class="lock-case safety-volunteer-review-case" data-volunteer-application-id="${esc(r.id)}">
+    <div><b>Application ${esc(r.id.slice(0,8))}</b><small>${esc(r.status)} · ${esc(new Date(r.created_at).toLocaleString())}</small></div>
+    <p><b>Account ID:</b> ${esc(r.user_id)}</p>
+    <p><b>Adult self-attestation:</b> ${r.adult_attestation?"Yes":"No"} · <b>Participation consent:</b> ${r.participation_consent?"Yes":"No"}</p>
+    <p><b>Optional media interest:</b> ${r.media_consent?esc((r.media_types||[]).join(", ")||"Not specified"):"Not requested"} · <b>Purpose:</b> ${esc(r.media_purpose)}</p>
+    <p><b>Consent version:</b> ${esc(r.consent_version)}</p>
+    ${r.reviewer_note?`<p class="lock-note">Previous note: ${esc(r.reviewer_note)}</p>`:""}
+    ${r.status==="pending"?`<label>Private review note (minimum 12 characters)</label><textarea maxlength="2000" data-volunteer-review-note placeholder="Record the review decision and any follow-up required."></textarea><div class="lock-actions"><button type="button" data-volunteer-review="approved">Approve for next-stage review</button><button type="button" data-volunteer-review="rejected">Decline application</button></div>`:""}
+  </article>`).join("");
+ }
+ $("#safety-volunteer-review-refresh")?.addEventListener("click",loadSafetyVolunteerReviewQueue);
+ $("#safety-volunteer-review-list")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-volunteer-review]");
+  if(!button||!founder||busy)return;
+  const card=button.closest("[data-volunteer-application-id]"),note=card?.querySelector("[data-volunteer-review-note]")?.value.trim()||"";
+  if(note.length<12){toast("Add a private review note of at least 12 characters.");return}
+  if(!window.confirm(button.dataset.volunteerReview==="approved"?"Approve this application for a separate next-stage review? This does not authorise media use or operational activity.":"Decline this volunteer application?"))return;
+  busy=true;button.disabled=true;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_volunteer_application",{p_application_id:card.dataset.volunteerApplicationId,p_status:button.dataset.volunteerReview,p_reviewer_note:note});
+  busy=false;
+  if(error||data!==true){toast(error?.message||"The application was not updated.");button.disabled=false;return}
+  toast("Volunteer application review saved.");await loadSafetyVolunteerReviewQueue();
+ });
+ async function loadSafetyAgeVerificationQueue(){
+  if(!await checkFounder())return;
+  const list=$("#safety-age-review-list"),summary=$("#safety-age-review-summary");
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_safety_age_verifications");
+  if(error){summary.textContent="Age verification queue unavailable.";list.innerHTML="<p class='blocked-empty'>Could not load requests.</p>";return}
+  const rows=Array.isArray(data)?data:[];
+  summary.textContent=rows.length+" pending age-verification request(s).";
+  if(!rows.length){list.innerHTML="<p class='lock-empty'>No pending age checks.</p>";return}
+  list.innerHTML=rows.map(r=>'<article class="lock-case" data-age-verification-id="'+esc(r.id)+'"><b>Request '+esc(r.id.slice(0,8))+'</b><small>Application '+esc(r.application_id.slice(0,8))+' · '+esc(new Date(r.requested_at).toLocaleString())+'</small><p>Account ID: '+esc(r.user_id)+'</p><label>Verification method</label><select data-age-method><option value="in_person">In person</option><option value="trusted_third_party">Trusted third party</option><option value="independent_document_check">Independent document check (do not retain a copy)</option></select><label>Private review note (minimum 20 characters)</label><textarea maxlength="1200" data-age-note placeholder="Describe the independent process and outcome. Do not include date of birth or document numbers."></textarea><div class="lock-actions"><button type="button" data-age-decision="verified">Mark age verified</button><button type="button" data-age-decision="rejected">Decline</button></div></article>').join("");
+ }
+ $("#safety-age-review-refresh")?.addEventListener("click",loadSafetyAgeVerificationQueue);
+ $("#safety-age-review-list")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-age-decision]");if(!button||!founder||busy)return;
+  const card=button.closest("[data-age-verification-id]"),note=card.querySelector("[data-age-note]").value.trim(),method=card.querySelector("[data-age-method]").value;
+  if(note.length<20){toast("Add a private review note of at least 20 characters.");return}
+  if(!window.confirm("Record this independent age-verification decision? Do not store ID images or birth dates."))return;
+  busy=true;button.disabled=true;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_age_verification",{p_verification_id:card.dataset.ageVerificationId,p_status:button.dataset.ageDecision,p_method:method,p_reviewer_note:note});
+  busy=false;if(error||data!==true){toast(error?.message||"Age verification was not updated.");button.disabled=false;return}
+  toast("Age verification decision saved.");await loadSafetyAgeVerificationQueue();
+ });
+ async function loadSafetyMediaReleaseQueue(){
+  if(!await checkFounder())return;
+  const list=$("#safety-release-review-list"),summary=$("#safety-release-review-summary");
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_list_safety_media_release_requests");
+  if(error){summary.textContent="Media release queue unavailable.";list.innerHTML="<p class='blocked-empty'>Could not load requests.</p>";return}
+  const rows=Array.isArray(data)?data:[];
+  summary.textContent=rows.length+" pending asset-specific release request(s).";
+  if(!rows.length){list.innerHTML="<p class='lock-empty'>No pending release requests.</p>";return}
+  list.innerHTML=rows.map(r=>'<article class="lock-case" data-release-request-id="'+esc(r.id)+'"><b>'+esc(r.asset_label)+'</b><small>'+esc(r.status.replaceAll("_"," "))+' · '+esc(r.media_type)+' · '+esc(new Date(r.requested_at).toLocaleString())+'</small><p>Account ID: '+esc(r.user_id)+' · Application: '+esc(r.application_id.slice(0,8))+'</p><p>'+esc(r.asset_description)+'</p><p><b>Purpose:</b> '+esc(r.purpose)+' · <b>Audience:</b> '+esc(r.audience)+'</p><p><b>Placements:</b> '+esc((r.channels||[]).join(", "))+' · <b>Requested period:</b> '+esc(r.requested_start_date)+' to '+esc(r.requested_end_date)+'</p><label>Private note (minimum 20 characters)</label><textarea maxlength="2000" data-release-note placeholder="'+(r.status==="revocation_requested"?"For revocation, include: future use stopped.":"For recording, include: signed release reviewed. Confirm it matches this asset and scope.")+'"></textarea><div class="lock-actions">'+(r.status==="revocation_requested"?'<button type="button" data-release-decision="revoked">Confirm future use stopped</button>':'<button type="button" data-release-decision="release_recorded">Record signed release reviewed</button><button type="button" data-release-decision="rejected">Decline request</button>')+'</div></article>').join("");
+ }
+ $("#safety-release-review-refresh")?.addEventListener("click",loadSafetyMediaReleaseQueue);
+ $("#safety-release-review-list")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-release-decision]");if(!button||!founder||busy)return;
+  const card=button.closest("[data-release-request-id]"),note=card.querySelector("[data-release-note]").value.trim();
+  if(note.length<20){toast("Add a private review note of at least 20 characters.");return}
+  if(button.dataset.releaseDecision==="release_recorded"&&!note.toLowerCase().includes("signed release reviewed")){toast("Confirm that the signed release was reviewed.");return}
+  if(button.dataset.releaseDecision==="revoked"&&!note.toLowerCase().includes("future use stopped")){toast("Confirm that future use has stopped.");return}
+  if(!window.confirm(button.dataset.releaseDecision==="release_recorded"?"Confirm a separate signed release was reviewed for this exact asset and scope?":button.dataset.releaseDecision==="revoked"?"Confirm that future use of this asset has stopped?":"Decline this asset-specific release request?"))return;
+  busy=true;button.disabled=true;
+  const {data,error}=await supabaseClient.rpc("tiknation_founder_review_safety_media_release",{p_request_id:card.dataset.releaseRequestId,p_status:button.dataset.releaseDecision,p_reviewer_note:note});
+  busy=false;if(error||data!==true){toast(error?.message||"Release request was not updated.");button.disabled=false;return}
+  toast("Asset-specific release record updated.");await loadSafetyMediaReleaseQueue();
+ });
  async function loadVerifiedRecoveryQueue(){
   if(!await checkFounder())return;
   const {data,error}=await supabaseClient.rpc("tiknation_founder_list_verified_recovery_queue");
@@ -1337,7 +2393,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   await Promise.all([loadRecoveryCases(),loadAudit(),loadSecurityAudit()]);
  });
  $("#lock-recovery-cases-refresh")?.addEventListener("click",loadRecoveryCases);
- $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
+ $("#lock-room-refresh")?.addEventListener("click",async()=>{if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue()])});
  $("#lock-audit-refresh")?.addEventListener("click",loadAudit);
  $("#lock-security-audit-refresh")?.addEventListener("click",loadSecurityAudit);
  $("#lock-verified-recovery-refresh")?.addEventListener("click",loadVerifiedRecoveryQueue);
@@ -1372,7 +2428,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   button.disabled=false;out.textContent=error?(data?.error||error.message||"Request could not be submitted."):(data?.message||"Your private recovery request has been received. Do not send anyone your password or sign-in codes.");
   if(!error)e.target.reset();
  });
- window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])}};
+ window.TikNationFounderLockRoomRefresh=async()=>{if(await checkFounder()){await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])}};
 
  let founderFactorId="",founderChallengeId="";
  const accessStatus=$("#founder-access-status"),mfaPanel=$("#founder-mfa-panel"),mfaMessage=$("#founder-mfa-message");
@@ -1415,7 +2471,7 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
  }
  $("#founder-mfa-setup")?.addEventListener("click",startFounderMfa);
  $("#founder-access-open")?.addEventListener("click",async()=>{
-  if(await checkFounder()){accessStatus.textContent="Founder access confirmed.";room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(await checkFounder()){accessStatus.textContent="Founder access confirmed.";room.scrollIntoView({behavior:"smooth",block:"start"});await Promise.all([loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue()]);}
   else if(currentUser&&String(currentUser.email||"").toLowerCase()==="tiknationstudio@gmail.com"){accessStatus.textContent="Two-step verification is required. Use the authenticator setup button above.";await startFounderMfa();}
   else accessStatus.textContent="Sign in using TikNationStudio@gmail.com to continue.";
  });
@@ -1430,14 +2486,14 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   founderMfaVerifiedThisVisit=true;
   window.TikNationFounderFreshMfaVerified=true;
   const allowed=await checkFounder();
-  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
+  if(allowed){accessStatus.textContent="Two-step verification complete. Founder Lock Room is unlocked.";await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue(),window.TikNationVerificationReviewRefresh?.(),window.TikNationFounderReviewerManagerRefresh?.()]);room.scrollIntoView({behavior:"smooth",block:"start"});}
   else accessStatus.textContent="Authenticator verified. Refresh your session, then open Founder Lock Room.";
  });
  async function initializeLockRoom(){
   if(!supabaseClient){room.classList.add("hidden");return}
   const {data}=await supabaseClient.auth.getSession();
   if(data?.session)currentUser=data.session.user;
-  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()]);
+  if(await checkFounder())await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue(),loadSafetyAgeVerificationQueue(),loadSafetyMediaReleaseQueue()]);
  }
  initializeLockRoom();
  window.addEventListener("pagehide",()=>{founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;founder=false;room.classList.add("hidden");room.hidden=true;});
@@ -1447,6 +2503,6 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   if(session?.user) currentUser=session.user;
   else if(event==="SIGNED_OUT") currentUser=null;
   if(event==="SIGNED_IN"||event==="SIGNED_OUT"){founderMfaVerifiedThisVisit=false;window.TikNationFounderFreshMfaVerified=false;}
-  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases()])});
+  checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])});
  });
 })();

@@ -3,30 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111a27">
+  <meta name="theme-color" content="#f4f0ff">
   <meta name="description" content="TikNation — create, connect, explore Live Worlds, and share your creativity.">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles.css?v=20261214-following-feed-v1">
-  <title>TikNation — Make your mark.</title>
+  <link rel="apple-touch-icon" href="./tiknation-icon.svg">
+  <link rel="stylesheet" href="./styles.css?v=20261216-home-refresh-v1">
+  <link rel="stylesheet" href="./magic-world.css?v=20261216-rebuild-v1">
+  <title>TikNation — A World of Your Own</title>
 </head>
 <body>
+  <div class="magic-atmosphere" aria-hidden="true"><div class="magic-aurora"></div><div class="magic-moon"></div><div class="magic-motes" id="magic-motes"></div></div>
   <div class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="TikNation home"><span class="brand-mark">t</span><span>Tik<span>Nation</span></span></a>
       <div class="top-actions">
+        <button type="button" class="install-app-button hidden" id="install-app" aria-label="Install TikNation app">＋ Install</button>
+        <button type="button" class="magic-toggle" id="magic-toggle" aria-pressed="true" title="Toggle magical visual effects">✧ Magic on</button>
+        <button type="button" class="notification-open" id="notifications-open" aria-label="Notifications" aria-haspopup="dialog" aria-controls="notifications-dialog"><span aria-hidden="true">🔔</span><b id="notification-count" class="notification-count hidden">0</b></button>
+        <button type="button" class="inbox-open" id="messages-open" aria-haspopup="dialog" aria-controls="inbox-dialog"><span aria-hidden="true">✉</span><span>Inbox</span></button>
         <button type="button" class="auth-button" id="auth-open" aria-haspopup="dialog" aria-controls="auth-dialog">Sign in</button>
         <button class="icon-button" id="search-toggle" aria-label="Search">⌕</button>
         <button class="avatar avatar-small" id="profile-open" aria-label="Open profile">M</button>
       </div>
     </header>
+    <div class="connection-status hidden" id="connection-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="app-update-status hidden" id="app-update-status" role="status" aria-live="polite" aria-atomic="true"><span>✨ A TikNation update is ready.</span><button type="button" id="app-update-button">Update now</button></div>
     <div class="search-panel hidden" id="search-panel"><input id="search-input" type="search" placeholder="Search creators, videos, communities…" aria-label="Search TikNation"><button id="search-close">✕</button></div>
     <main id="main-content">
       <section class="page active" id="page-home">
         <div class="welcome-row">
           <div>
-            <p class="eyebrow">THE CREATOR NETWORK</p>
-            <h1>Make your <span>mark.</span></h1>
-            <p class="subcopy">A different kind of social space. Built for what you create.</p>
+            <p class="eyebrow">DREAM THE IMPOSSIBLE · THE CREATOR NETWORK</p>
+            <h1>Your creative <span>world.</span></h1>
+            <p class="subcopy">Find your people, share your ideas, and make something wonderful.</p>
             <div id="faith-trust-dust">✦ Faith <span>•</span> Trust <span>•</span> Pixie Dust ✦</div>
           </div>
           <div class="sparkle" aria-hidden="true">✦</div>
@@ -44,14 +53,62 @@
             <span class="hero-planet">✦</span>
           </div>
         </section>
-        <section class="home-recovery-card" aria-label="Account recovery help">
-          <div class="home-recovery-icon" aria-hidden="true">🛡️</div>
-          <div class="home-recovery-copy">
-            <p class="eyebrow">WE'RE HERE TO HELP</p>
-            <h2>Locked out of your account?</h2>
-            <p>If your account was hacked or your sign-in details were changed, you can contact TikNation without signing in.</p>
+        <nav class="quick-links" aria-label="Your TikNation shortcuts">
+          <button type="button" data-go="create"><span>✦</span> Create</button>
+          <button type="button" data-go="discover"><span>⌕</span> Discover</button>
+          <button type="button" data-go="community"><span>♡</span> Community</button>
+          <button type="button" data-go="live"><span>◉</span> Live Worlds</button>
+        </nav>
+        <div class="section-heading"><div><p class="eyebrow">HAPPENING NOW</p><h2>Live Worlds</h2><p class="section-subtitle">Step into something happening.</p></div><button class="text-button" data-go="live">Explore all ↗</button></div>
+        <div class="live-strip" id="home-live"></div>
+        <div class="section-heading feed-heading"><div><p class="eyebrow">FRESH FROM THE NATION</p><h2>Made by the community</h2><p class="section-subtitle">A little inspiration from your creative universe.</p></div><button class="text-button" data-go="discover">Discover ↗</button></div>
+        <div class="feed-switch" role="group" aria-label="Choose your home feed">
+          <button type="button" class="feed-switch-button is-active" data-feed-mode="for-you" aria-pressed="true">For You</button>
+          <button type="button" class="feed-switch-button" data-feed-mode="following" aria-pressed="false">Following</button>
+        </div>
+        <p class="feed-mode-status" id="feed-mode-status" role="status" aria-live="polite"></p>
+        <div class="feed" id="home-feed"></div>
+        <details class="home-more-drawer">
+          <summary><span class="home-more-summary-icon">✧</span><span><strong>Explore more from TikNation</strong><small>Creative sparks, quests, safety and special experiences</small></span><span class="home-more-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="home-more-content">
+        <section class="daily-spark-card" aria-labelledby="daily-spark-title">
+          <div class="daily-spark-art" aria-hidden="true"><span class="daily-spark-orbit"></span><span class="daily-spark-crystal">✦</span><span class="daily-spark-star spark-one">✧</span><span class="daily-spark-star spark-two">✦</span><span class="daily-spark-star spark-three">✧</span></div>
+          <div class="daily-spark-copy">
+            <div class="daily-spark-kicker"><span>✧ TODAY'S CREATIVE SPARK</span><span class="daily-spark-pill" id="daily-spark-category">ART & DESIGN</span></div>
+            <h2 id="daily-spark-title">Make something ordinary feel magical.</h2>
+            <p id="daily-spark-description">Turn a small everyday moment into a creation that makes someone smile.</p>
+            <div class="daily-spark-actions"><button type="button" class="daily-spark-use" id="daily-spark-use">✦ Use this spark</button><button type="button" class="daily-spark-refresh" id="daily-spark-refresh">↻ Surprise me</button></div>
+            <p class="daily-spark-note" id="daily-spark-status" role="status" aria-live="polite">A little idea can become something wonderful.</p>
           </div>
-          <button class="home-recovery-button" id="account-recovery-open" type="button">Get account help <span>↗</span></button>
+        </section>
+        <section class="creator-adventure" id="creator-adventure" aria-labelledby="creator-adventure-title">
+          <div class="creator-adventure-heading"><div><span class="eyebrow">YOUR NEXT LITTLE ADVENTURE</span><h2 id="creator-adventure-title">Creator <span>Adventure</span> ✨</h2><p>Small creative quests. Lovely surprises. Your world, your pace.</p></div><div class="adventure-level"><span>✦ YOUR SPARK SCORE</span><strong id="adventure-points">0</strong></div></div>
+          <div class="adventure-daily-head"><div><span class="eyebrow">TODAY'S QUESTS</span><strong>Three ways to make a little magic</strong></div><span id="adventure-daily-count">0 / 3 complete</span></div>
+          <div class="adventure-quest-grid" id="adventure-daily-quests">
+            <article class="adventure-quest" data-adventure-quest="discover"><span class="adventure-quest-icon">🧭</span><div><strong>Wander somewhere new</strong><p>Explore a creative world in Discover.</p><small>+10 SPARK POINTS</small></div><button type="button" data-adventure-action="discover">Explore</button></article>
+            <article class="adventure-quest" data-adventure-quest="idea"><span class="adventure-quest-icon">💡</span><div><strong>Catch a bright idea</strong><p>Save an idea in your private Idea Vault.</p><small>+10 SPARK POINTS</small></div><button type="button" data-adventure-action="idea">Open Studio</button></article>
+            <article class="adventure-quest" data-adventure-quest="post"><span class="adventure-quest-icon">🎨</span><div><strong>Share a little creation</strong><p>Publish a post for the Nation.</p><small>+10 SPARK POINTS</small></div><button type="button" data-adventure-action="post">Create</button></article>
+          </div>
+          <div class="adventure-weekly">
+            <div class="adventure-weekly-heading"><div><span class="eyebrow">THE WEEKLY WISH LIST</span><strong>Build your creative streak</strong></div><span id="adventure-week-label">THIS WEEK</span></div>
+            <div class="adventure-weekly-grid">
+              <div class="adventure-week-goal"><span>💡</span><div><strong>Save 3 ideas</strong><small id="adventure-week-ideas">0 / 3</small><i><b id="adventure-week-ideas-bar"></b></i></div></div>
+              <div class="adventure-week-goal"><span>📣</span><div><strong>Publish 2 posts</strong><small id="adventure-week-posts">0 / 2</small><i><b id="adventure-week-posts-bar"></b></i></div></div>
+              <div class="adventure-week-goal"><span>🌎</span><div><strong>Visit Discover 5 times</strong><small id="adventure-week-visits">0 / 5</small><i><b id="adventure-week-visits-bar"></b></i></div></div>
+            </div>
+          </div>
+          <div class="adventure-reward-row"><div class="adventure-reward-art" aria-hidden="true">🎁</div><div><span class="eyebrow">A LITTLE SURPRISE</span><strong id="adventure-reward-title">The Spark Chest</strong><p id="adventure-reward-copy">Complete all three daily quests to reveal a surprise profile title.</p></div><button type="button" id="adventure-reward-claim" disabled>Locked ✧</button></div>
+          <p class="adventure-footnote" id="adventure-status" role="status" aria-live="polite">Your progress and rewards are saved privately on this device.</p>
+        </section>
+        <section class="academy-home-nudge" aria-label="TikNation Safety Academy"><div class="academy-home-icon" aria-hidden="true">🛡️</div><div class="academy-home-copy"><span class="eyebrow">A SAFER NATION STARTS HERE</span><strong>Make confidence your superpower.</strong><p>Learn to spot scams, protect your accounts, and practise with interactive challenges.</p><div class="academy-home-tags"><span>8 MINI LESSONS</span><span>5 SCENARIOS</span><span>COMPLETION AWARD</span></div></div><button type="button" class="academy-home-cta" data-go="safety-academy">Explore Safety Academy <span aria-hidden="true">↗</span></button></section>
+        <section class="home-recovery-card" aria-label="Account recovery help">
+          <div class="home-recovery-icon" aria-hidden="true">🔐</div>
+          <div class="home-recovery-copy">
+            <p class="eyebrow">A REAL PERSON. A CLEAR NEXT STEP.</p>
+            <h2>Need help getting back in?</h2>
+            <p>If you are locked out or think someone accessed your account, find the account-recovery route—even without signing in.</p>
+          </div>
+          <button class="home-recovery-button" id="account-recovery-open" type="button">Visit account help <span aria-hidden="true">↗</span></button>
         </section>
         <section class="home-holo-card holo-nation-card" aria-label="TikNation HoloVision feature">
           <div class="home-holo-copy">
@@ -75,24 +132,28 @@
             <span class="nation-caption">ONE NATION · INFINITE POSSIBILITIES</span>
           </div>
         </section>
-        <div class="quick-links">
-          <button data-go="discover"><span>✧</span> Find inspiration</button>
-          <button data-go="community"><span>♡</span> Meet your people</button>
-          <button data-go="live"><span>◉</span> Explore Live Worlds</button>
-        </div>
-        <div class="section-heading"><div><p class="eyebrow">HAPPENING NOW</p><h2>Live Worlds</h2><p class="section-subtitle">Step into something happening.</p></div><button class="text-button" data-go="live">Explore all ↗</button></div>
-        <div class="live-strip" id="home-live"></div>
-        <div class="section-heading feed-heading"><div><p class="eyebrow">FRESH FROM THE NATION</p><h2>Made by the community</h2><p class="section-subtitle">A little inspiration from your creative universe.</p></div><button class="text-button" data-go="discover">Discover ↗</button></div>
-        <div class="feed-switch" role="group" aria-label="Choose your home feed">
-          <button type="button" class="feed-switch-button is-active" data-feed-mode="for-you" aria-pressed="true">For You</button>
-          <button type="button" class="feed-switch-button" data-feed-mode="following" aria-pressed="false">Following</button>
-        </div>
-        <p class="feed-mode-status" id="feed-mode-status" role="status" aria-live="polite"></p>
-        <div class="feed" id="home-feed"></div>
+          </div>
+        </details>
       </section>
       <section class="page" id="page-discover">
-        <div class="page-intro"><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next <span>favorite.</span></h1><p class="subcopy">Fresh ideas, new voices, and creators worth knowing.</p></div>
-        <div class="category-row"><button class="chip selected">Trending</button><button class="chip">Art & design</button><button class="chip">Gaming</button><button class="chip">Music</button><button class="chip">Comedy</button></div>
+        <div class="page-intro discover-intro"><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next <span>favorite.</span></h1><p class="subcopy">A little inspiration is waiting around every corner. Explore creations, meet new voices, and find your people.</p></div>
+        <div class="discover-explore-panel">
+          <label class="discover-search" for="discover-query"><span aria-hidden="true">⌕</span><input id="discover-query" type="search" placeholder="Search creators, creations, or ideas…" autocomplete="off"><kbd>EXPLORE</kbd></label>
+          <div class="discover-controls"><div class="discover-control-copy"><span class="eyebrow">PICK A PATH</span><strong>Explore creative worlds</strong></div><div class="discover-sort" role="group" aria-label="Sort creations"><button type="button" class="is-active" data-discover-sort="popular" aria-pressed="true">Popular</button><button type="button" data-discover-sort="newest" aria-pressed="false">Newest</button></div></div>
+          <div class="discover-worlds-heading"><div><span class="eyebrow">CHOOSE YOUR ADVENTURE</span><strong>Little worlds. Big inspiration.</strong><small>Pick a world or let curiosity choose for you.</small></div><button type="button" class="discover-surprise" id="discover-surprise">✧ Surprise me</button></div>
+          <div class="discover-world-grid discover-categories" role="group" aria-label="Explore creative categories">
+            <button type="button" class="discover-world-tile world-for-you selected" data-discover-category="all" aria-pressed="true"><span class="world-tile-icon">✨</span><span class="world-tile-name">For you</span><small>A little of everything</small></button>
+            <button type="button" class="discover-world-tile world-art" data-discover-category="art" aria-pressed="false"><span class="world-tile-icon">🎨</span><span class="world-tile-name">Art & design</span><small>Color your imagination</small></button>
+            <button type="button" class="discover-world-tile world-gaming" data-discover-category="gaming" aria-pressed="false"><span class="world-tile-icon">🎮</span><span class="world-tile-name">Gaming</span><small>Play beyond the ordinary</small></button>
+            <button type="button" class="discover-world-tile world-music" data-discover-category="music" aria-pressed="false"><span class="world-tile-icon">🎵</span><span class="world-tile-name">Music</span><small>Find your rhythm</small></button>
+            <button type="button" class="discover-world-tile world-comedy" data-discover-category="comedy" aria-pressed="false"><span class="world-tile-icon">😄</span><span class="world-tile-name">Comedy</span><small>Come for a giggle</small></button>
+            <button type="button" class="discover-world-tile world-film" data-discover-category="film" aria-pressed="false"><span class="world-tile-icon">🎬</span><span class="world-tile-name">Film & video</span><small>Stories in motion</small></button>
+            <button type="button" class="discover-world-tile world-learning" data-discover-category="learning" aria-pressed="false"><span class="world-tile-icon">📚</span><span class="world-tile-name">Learning</span><small>Curiosity lives here</small></button>
+            <button type="button" class="discover-world-tile world-lifestyle" data-discover-category="lifestyle" aria-pressed="false"><span class="world-tile-icon">🌿</span><span class="world-tile-name">Lifestyle</span><small>Little joys, shared</small></button>
+          </div>
+          <div class="discover-create-nudge"><span class="discover-nudge-icon" aria-hidden="true">✦</span><div><strong>Found a little inspiration?</strong><small>Bring your next idea to life in Creator Studio.</small></div><button type="button" data-go="create">Create something ↗</button></div>
+        </div>
+        <div class="discover-results-head"><div><span class="eyebrow">TREASURES FROM THE NATION</span><p id="discover-results-copy" role="status" aria-live="polite">Gathering inspiration for you…</p></div><span class="discover-sparkle" aria-hidden="true">✦</span></div>
         <div class="feed" id="discover-feed"></div>
       </section>
       <section class="page" id="page-live">
@@ -102,13 +163,25 @@
         <div class="live-grid" id="live-grid"></div>
       </section>
       <section class="page" id="page-create">
-        <div class="page-intro"><p class="eyebrow">MAKE IT YOURS</p><h1>What will you <span>make?</span></h1><p class="subcopy">Every great thing starts with sharing it.</p></div>
+        <div class="page-intro create-intro"><p class="eyebrow">YOUR IDEAS START HERE</p><h1>Welcome to your <span>studio.</span></h1><p class="subcopy">A thought, a tiny spark, a whole new world. Whatever you're making, there's a place for it here.</p></div>
+        <section class="create-studio-banner" aria-label="Create Studio introduction">
+          <div class="create-studio-copy"><span class="create-studio-kicker">✦ THE CREATOR WORKSHOP</span><h2>Dream it. Make it. <span>Share it.</span></h2><p>Choose your format and bring something new into the Nation.</p><div class="create-studio-promise"><span>✧ YOUR VOICE</span><i>·</i><span>YOUR VISION</span><i>·</i><span>YOUR SPACE</span></div></div>
+          <div class="create-studio-art" aria-hidden="true"><span class="studio-orbit orbit-a"></span><span class="studio-orbit orbit-b"></span><span class="studio-crystal">✦</span><span class="studio-art-dot dot-a">✧</span><span class="studio-art-dot dot-b">✦</span><span class="studio-art-caption">MAKE SOMETHING</span></div>
+        </section>
+        <div class="create-section-heading"><div><span class="eyebrow">CHOOSE YOUR CANVAS</span><h2>What are we creating today?</h2></div><span class="create-step-pill">01 <i> / </i> 03</span></div>
         <div class="create-options">
-          <button class="create-option" id="new-post"><span class="option-icon peach">✎</span><span><strong>Share a post</strong><small>A thought, photo, or moment.</small></span><b>↗</b></button>
-          <button class="create-option" id="new-video"><span class="option-icon lavender">▶</span><span><strong>Upload a video</strong><small>Show the Nation what you've made.</small></span><b>↗</b></button>
-          <button class="create-option" id="start-live"><span class="option-icon mint">◉</span><span><strong>Go live</strong><small>For approved creators, coming soon.</small></span><b>↗</b></button>
+          <button class="create-option create-option-post" id="new-post" type="button"><span class="option-icon peach">✎</span><span><strong>Write a post</strong><small>Share a thought, story, update, or idea.</small><em>TEXT · UP TO 500 CHARACTERS</em></span><b>↗</b></button>
+          <button class="create-option create-option-video" id="new-video" type="button"><span class="option-icon lavender">▶</span><span><strong>Publish a video</strong><small>Give your latest creation its moment.</small><em>MP4 · MOV · WEBM · UP TO 50 MB</em></span><b>↗</b></button>
+          <button class="create-option create-option-live" id="start-live" type="button"><span class="option-icon mint">◉</span><span><strong>Host a Live World</strong><small>Bring people together in real time.</small><em>INVITE-ONLY · APPROVED CREATORS</em></span><b>↗</b></button>
         </div>
-        <div class="creator-tip"><span>✦ CREATOR NOTE</span><p>Be original. Be kind. Make a space where others feel welcome to create, too.</p></div>
+        <section class="idea-vault-panel" aria-labelledby="idea-vault-title">
+          <div class="idea-vault-heading"><div><span class="eyebrow">YOUR IDEAS, KEPT CLOSE</span><h2 id="idea-vault-title">The Idea Vault <span>✧</span></h2><p>Save unfinished thoughts on this device and come back when inspiration strikes.</p></div><span class="idea-vault-count" id="idea-vault-count">0 / 20 SAVED</span></div>
+          <div class="idea-vault-empty" id="idea-vault-empty"><span aria-hidden="true">✧</span><div><strong>A little space for big ideas.</strong><p>Start a post, then choose “Save to Idea Vault” to keep it here.</p></div></div>
+          <div class="idea-vault-list" id="idea-vault-list" aria-live="polite"></div>
+          <p class="idea-vault-note">Private to this browser on this device. Vault ideas are not published or synced to your account.</p>
+        </section>
+        <section class="create-guidance-grid" aria-label="Creator tips"><article><span>✧ 01</span><strong>Start with a spark</strong><p>It doesn't need to be perfect. Share what you're excited about.</p></article><article><span>♡ 02</span><strong>Make room for others</strong><p>Keep it original, welcoming, and respectful.</p></article><article><span>☼ 03</span><strong>Let it find its people</strong><p>Your creation joins the community once you publish it.</p></article></section>
+        <div class="creator-tip create-tip-refresh"><span>✦ A LITTLE CREATOR MAGIC</span><p>Every creator starts somewhere. Your next idea could be the one that inspires somebody else.</p></div>
       </section>
       <section class="page" id="page-community">
         <div class="page-intro"><p class="eyebrow">BETTER TOGETHER</p><h1>Find your <span>people.</span></h1><p class="subcopy">Communities built around the things you love.</p></div>
@@ -121,7 +194,10 @@
         <div class="community-footer"><strong>Good things grow together.</strong><p>Find your people. Share what you love. Make room for others.</p></div>
       </section>
       <section class="page" id="page-profile">
-        <div class="profile-banner"></div>
+        <div class="profile-banner" aria-label="Creator profile banner">
+          <div class="profile-banner-copy"><span id="profile-banner-kicker">✦ YOUR CREATOR PASSPORT</span><strong>A little world, all your own.</strong><small id="profile-banner-tagline">BRIGHT IDEAS · WARM BEGINNINGS</small></div>
+          <div class="profile-banner-orbit" aria-hidden="true"><i>✧</i><b>✦</b><em>✧</em></div>
+        </div>
         <div class="profile-head"><div class="avatar avatar-large" id="profile-avatar">M</div><div><h2 id="profile-display-name">MattOnLive</h2><div id="profile-verification-badges" class="profile-verification-badges" aria-label="TikNation verification badges"></div><p id="profile-username">@MattOnLive · Creator</p></div><button class="outline-button" id="edit-profile">Edit profile</button></div>
         <p class="profile-bio" id="profile-bio">Making things, meeting people, and creating the impossible. ✨</p>
         <section class="creator-signal" aria-label="Creator identity">
@@ -132,8 +208,8 @@
         </section>
         <div class="profile-account-actions"><button class="outline-button" data-go="settings">⚙ Settings</button><button class="outline-button hidden" id="sign-out">Sign out</button></div>
         <section class="creator-dashboard" aria-label="Creator dashboard"><div class="creator-dashboard-head"><div><span class="eyebrow">YOUR CREATOR SPACE</span><h3>Creator dashboard</h3><p>A quick look at your publishing activity.</p></div><button type="button" class="creator-dashboard-refresh" id="creator-dashboard-refresh" aria-label="Refresh creator activity">↻</button></div><div class="creator-dashboard-metrics"><article><span>FOLLOWERS</span><strong id="creator-dashboard-followers">—</strong><small>Current followers</small></article><article><span>LIKES</span><strong id="creator-dashboard-likes">—</strong><small>Across your latest 30 posts</small></article><article><span>VIEWS</span><strong id="creator-dashboard-views">—</strong><small>View tracking not available yet</small></article><article><span>PUBLISHED</span><strong id="creator-dashboard-published">—</strong><small>All-time creations</small></article><article><span>RECENT WORK</span><strong id="creator-dashboard-recent">—</strong><small>Latest 30 shown below</small></article><article><span>CONTENT MIX</span><strong id="creator-dashboard-mix">—</strong><small>Videos · images · posts</small></article></div><div class="creator-dashboard-latest" id="creator-dashboard-latest" aria-live="polite">Sign in to view your publishing activity.</div><div class="creator-dashboard-actions"><button type="button" data-go="create">＋ Create something</button><button type="button" data-profile-tab="creations">View my creations ↗</button></div></section>
-        <section class="achievement-center" aria-label="Creator achievements"><div class="achievement-center-head"><div><span class="eyebrow">MILESTONES & MOMENTUM</span><h3>Creator achievements</h3><p>Celebrate the creations you publish and see what milestone is next.</p></div><span class="achievement-spark">✦</span></div><div class="achievement-progress" id="achievement-progress" aria-live="polite">Sign in to see your milestone progress.</div><div class="achievement-grid" id="achievement-grid"><article class="achievement-card"><span>✦</span><strong>Your first creation</strong><small>Milestones will appear here.</small></article></div></section>
-        <div class="stats"><div><strong>5</strong><span>Creations</span></div><div><strong>1</strong><span>Followers</span></div><div><strong>1</strong><span>Following</span></div><div><strong>200</strong><span>Test coins</span></div></div>
+        <section class="achievement-center" aria-label="Creator achievements"><div class="achievement-center-head"><div><span class="eyebrow">MILESTONES & MOMENTUM</span><h3>Creator achievements</h3><p>Celebrate the creations you publish and see what milestone is next.</p></div><span class="achievement-spark">✦</span></div><div class="achievement-progress" id="achievement-progress" aria-live="polite">Sign in to see your milestone progress.</div><section class="achievement-showcase" aria-label="Featured achievements"><div class="achievement-showcase-heading"><strong>✧ Featured on your profile</strong><span>UP TO 3</span></div><div id="achievement-showcase" aria-live="polite"><p class="achievement-showcase-empty">Your profile showcase is waiting for its first milestone. Feature an earned achievement below.</p></div></section><div class="achievement-filter-row" role="group" aria-label="Filter achievements"><button type="button" data-achievement-filter="all" aria-pressed="true" class="is-active">All milestones</button><button type="button" data-achievement-filter="earned" aria-pressed="false">Earned</button><button type="button" data-achievement-filter="locked" aria-pressed="false">Still to unlock</button></div><div class="achievement-grid" id="achievement-grid"><article class="achievement-card"><span>✦</span><strong>Your first creation</strong><small>Milestones will appear here.</small></article></div></section>
+        <div class="stats" aria-label="Creator statistics"><div><strong id="profile-stat-creations">—</strong><span>Creations</span></div><div><strong id="profile-stat-followers">—</strong><span>Followers</span></div><div><strong id="profile-stat-following">—</strong><span>Following</span></div><div><strong id="profile-stat-coins">Not available</strong><span>Coins</span></div></div>
         <section class="creator-badges" aria-label="Creator badges">
           <div class="creator-badges-heading"><span>CREATOR BADGES</span><span>YOUR PROFILE, YOUR STORY</span></div>
           <div class="creator-badge-list">
@@ -151,11 +227,31 @@
             <button type="button" class="profile-theme-choice" data-profile-theme="ocean" aria-pressed="false"><i class="theme-swatch swatch-ocean"></i><span>Ocean</span></button>
             <button type="button" class="profile-theme-choice" data-profile-theme="orchid" aria-pressed="false"><i class="theme-swatch swatch-orchid"></i><span>Orchid</span></button>
             <button type="button" class="profile-theme-choice" data-profile-theme="meadow" aria-pressed="false"><i class="theme-swatch swatch-meadow"></i><span>Meadow</span></button>
+            <button type="button" class="profile-theme-choice" data-profile-theme="candy" aria-pressed="false"><i class="theme-swatch swatch-candy"></i><span>Candy</span></button>
+            <button type="button" class="profile-theme-choice" data-profile-theme="starlight" aria-pressed="false"><i class="theme-swatch swatch-starlight"></i><span>Starlight</span></button>
+          </div>
+          <div class="profile-banner-style-picker">
+            <span class="profile-banner-style-label">Banner atmosphere</span>
+            <div class="profile-banner-style-options" role="group" aria-label="Profile banner decoration">
+              <button type="button" class="profile-banner-style-choice" data-profile-banner-style="sparkle" aria-pressed="true"><i class="banner-style-swatch banner-swatch-sparkle"></i><span>Stardust</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-banner-style="aurora" aria-pressed="false"><i class="banner-style-swatch banner-swatch-aurora"></i><span>Aurora</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-banner-style="confetti" aria-pressed="false"><i class="banner-style-swatch banner-swatch-confetti"></i><span>Confetti</span></button>
+            </div>
+          </div>
+          <div class="profile-avatar-frame-picker">
+            <span class="profile-banner-style-label">Avatar decoration</span>
+            <div class="profile-banner-style-options" role="group" aria-label="Avatar decoration">
+              <button type="button" class="profile-banner-style-choice" data-profile-avatar-frame="none" aria-pressed="false"><i class="avatar-frame-swatch frame-swatch-none"></i><span>Classic</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-avatar-frame="halo" aria-pressed="true"><i class="avatar-frame-swatch frame-swatch-halo"></i><span>Halo</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-avatar-frame="bloom" aria-pressed="false"><i class="avatar-frame-swatch frame-swatch-bloom"></i><span>Bloom</span></button>
+              <button type="button" class="profile-banner-style-choice" data-profile-avatar-frame="orbit" aria-pressed="false"><i class="avatar-frame-swatch frame-swatch-orbit"></i><span>Orbit</span></button>
+            </div>
           </div>
         </section>
         <div class="profile-tabs" role="tablist" aria-label="Creator profile sections"><button class="selected" type="button" data-profile-tab="creations" role="tab" aria-selected="true">Creations</button><button type="button" data-profile-tab="about" role="tab" aria-selected="false">About</button></div>
         <section class="portfolio-panel" aria-label="Creator portfolio">
           <div class="portfolio-heading"><div><span class="eyebrow">THE CREATOR PORTFOLIO</span><h3>Made by you.</h3></div><span class="portfolio-count" id="portfolio-count">YOUR WORK</span></div>
+          <section class="featured-creation hidden" id="featured-creation" aria-label="Featured creator work" aria-live="polite"></section>
           <div class="portfolio-empty" id="portfolio-empty"><div class="portfolio-empty-art"><span>✦</span><i></i><i></i></div><div><h4>Your next creation belongs here.</h4><p>Share a post from Create and it can become part of your public creative story.</p><button class="portfolio-create" type="button" data-go="create">Start creating <span>↗</span></button></div></div>
           <div class="portfolio-grid hidden" id="portfolio-grid" aria-live="polite"></div>
         </section>
@@ -167,6 +263,81 @@
             <div><span>ACCOUNT</span><strong id="profile-about-account">Preview profile</strong></div>
           </div>
         </section>
+      </section>
+      <section class="page" id="page-safety-academy">
+        <div class="page-intro safety-academy-intro"><p class="eyebrow">TIKNATION · LEARN TO STAY SAFE</p><h1>The Safety <span>Academy.</span></h1><p class="subcopy">Understand online threats, protect your accounts, and learn what to do when something feels wrong. No technical experience needed.</p><div class="academy-intro-tags"><span>🛡️ DEFEND YOURSELF</span><span>✦ LEARN AT YOUR PACE</span><span>🌈 BEGINNER FRIENDLY</span></div></div>
+        <section class="academy-progress-card" aria-labelledby="academy-progress-title"><div class="academy-progress-top"><div><span class="eyebrow">YOUR LEARNING JOURNEY</span><h2 id="academy-progress-title">Small steps. Stronger safety.</h2></div><span class="academy-progress-count" id="academy-progress-count">0 / 8 lessons</span></div><div class="academy-progress-track" role="progressbar" aria-label="Safety lessons completed" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="academy-progress-bar"><i id="academy-progress-fill"></i></div><p id="academy-progress-note">Your lesson progress is saved only in this browser on this device.</p></section>
+        <section class="academy-certificate-panel" id="academy-certificate" aria-labelledby="academy-certificate-title">
+          <div class="academy-certificate-lock" id="academy-certificate-lock">
+            <span class="academy-certificate-icon" aria-hidden="true">🏅</span>
+            <div><span class="eyebrow">YOUR LEARNING MILESTONE</span><h2 id="academy-certificate-title">Safety Academy Completion Award</h2><p>Complete all 8 lessons and score at least 4 out of 5 in the Cyber Safety Challenge to unlock your printable award.</p></div>
+            <div class="academy-certificate-checklist"><span id="academy-certificate-lessons">○ 0 / 8 lessons complete</span><span id="academy-certificate-challenge">○ Challenge pass: 4 / 5 needed</span></div>
+            <p class="academy-certificate-note">This is a personal learning completion award, not an accredited qualification. Progress and award eligibility are stored only in this browser on this device.</p>
+          </div>
+          <div class="academy-certificate-earned hidden" id="academy-certificate-earned">
+            <div class="academy-certificate-art" aria-hidden="true">✦ 🛡️ ✦</div>
+            <span class="academy-certificate-kicker">TIKNATION · SAFETY ACADEMY</span>
+            <h2>Certificate of Completion</h2>
+            <p class="academy-certificate-subtitle">This award recognizes the completion of the TikNation online safety learning path.</p>
+            <div class="academy-certificate-presented">PRESENTED TO</div>
+            <div class="academy-certificate-name-line" aria-label="Space to write your name"></div>
+            <p class="academy-certificate-recognition">For completing all eight safety lessons and passing the five-scenario Cyber Safety Challenge.</p>
+            <div class="academy-certificate-footer"><span>COMPLETED <strong id="academy-certificate-date">—</strong></span><span>LEARN · PAUSE · VERIFY</span></div>
+            <p class="academy-certificate-disclaimer">Personal learning award · Not an accredited or professional certification · Completion record stored on this device only.</p>
+            <button type="button" class="academy-certificate-print" id="academy-certificate-print">Print / Save as PDF ↗</button>
+          </div>
+        </section>
+        <div class="academy-section-heading"><div><span class="eyebrow">01 · KNOW THE LANDSCAPE</span><h2>Different kinds of hackers</h2><p>“Hacker” describes a person’s technical skill—not automatically whether they are good or bad. Permission and intent matter.</p></div></div>
+        <div class="academy-hacker-grid">
+          <article class="academy-hacker-card academy-good"><span>🟢</span><div><h3>White-hat hackers</h3><p>Authorized security testers who help an owner find and fix weaknesses. They work within written permission and agreed boundaries.</p><button type="button" class="academy-complete-button" data-academy-lesson="hacker-types">Mark lesson complete ✓</button><small>THE DEFENDERS · AUTHORIZED</small></div></article>
+          <article class="academy-hacker-card academy-bad"><span>🔴</span><div><h3>Black-hat hackers</h3><p>People who break into systems or misuse access for theft, disruption, spying, extortion, or other unauthorized harm.</p><small>UNAUTHORIZED · HARMFUL</small></div></article>
+          <article class="academy-hacker-card academy-caution"><span>🟡</span><div><h3>Grey-hat hackers</h3><p>People who may probe systems without permission but do not necessarily intend harm. Good intentions do not make unauthorized access okay.</p><small>NO PERMISSION · STILL A PROBLEM</small></div></article>
+          <article class="academy-hacker-card academy-purple"><span>📣</span><div><h3>Hacktivists</h3><p>People who use digital intrusions or disruption to promote a political or social cause. Motives vary; actions can still be illegal and harmful.</p><small>CAUSE-DRIVEN · MAY CAUSE HARM</small></div></article>
+          <article class="academy-hacker-card academy-orange"><span>💳</span><div><h3>Cybercriminals</h3><p>People or groups who use technology for fraud, account theft, identity theft, extortion, or selling stolen information.</p><small>FINANCIAL OR PERSONAL GAIN</small></div></article>
+          <article class="academy-hacker-card academy-blue"><span>🏛️</span><div><h3>State-sponsored groups</h3><p>Groups supported or directed by a government to conduct espionage, intelligence gathering, or disruptive operations.</p><small>GOVERNMENT-LINKED OPERATIONS</small></div></article>
+          <article class="academy-hacker-card academy-pink"><span>🎮</span><div><h3>“Script kiddies”</h3><p>A dismissive slang term for people who use tools made by others with limited understanding. Their actions can still cause real damage.</p><small>SKILL LEVEL DOES NOT REMOVE RISK</small></div></article>
+          <article class="academy-hacker-card academy-slate"><span>🪪</span><div><h3>Insider threats</h3><p>Someone with legitimate access—a worker, contractor, or partner—who misuses it intentionally or accidentally.</p><small>ACCESS FROM THE INSIDE</small></div></article>
+        </div>
+        <section class="academy-safety-basics"><div class="academy-section-heading"><div><span class="eyebrow">02 · YOUR EVERYDAY DEFENSE</span><h2>Eight habits that make a difference</h2></div></div><div class="academy-habit-grid">
+          <article><b>🔑</b><strong>Use unique passwords</strong><p>Use a different, long password for every important account. A reputable password manager can help.</p><button type="button" class="academy-complete-button" data-academy-lesson="passwords">Mark lesson complete ✓</button></article>
+          <article><b>📲</b><strong>Turn on MFA</strong><p>Use multifactor authentication, preferably a passkey or authenticator app where available. Never share a sign-in code.</p><button type="button" class="academy-complete-button" data-academy-lesson="mfa">Mark lesson complete ✓</button></article>
+          <article><b>🎣</b><strong>Pause on suspicious messages</strong><p>Check the sender and destination independently. Urgency, threats, prizes, and unexpected attachments are warning signs.</p><button type="button" class="academy-complete-button" data-academy-lesson="phishing">Mark lesson complete ✓</button></article>
+          <article><b>🔄</b><strong>Update devices and apps</strong><p>Install updates from the device or app’s official settings—not from a random message or pop-up.</p><button type="button" class="academy-complete-button" data-academy-lesson="updates">Mark lesson complete ✓</button></article>
+          <article><b>🧭</b><strong>Check the real website</strong><p>Type a known address yourself or use a trusted bookmark. A padlock alone does not prove a site is legitimate.</p></article>
+          <article><b>🫥</b><strong>Share less personal information</strong><p>Limit public details such as your location, school, workplace, routine, phone number, and travel plans.</p><button type="button" class="academy-complete-button" data-academy-lesson="privacy">Mark lesson complete ✓</button></article>
+          <article><b>📶</b><strong>Be careful on shared networks</strong><p>Avoid sensitive activity on networks you do not trust. Keep device sharing turned off when you do not need it.</p></article>
+          <article><b>💾</b><strong>Keep a separate backup</strong><p>Back up important files regularly. A backup can help you recover from device loss or ransomware.</p><button type="button" class="academy-complete-button" data-academy-lesson="backups">Mark lesson complete ✓</button></article>
+        </div></section>
+        <section class="academy-video-section"><div class="academy-section-heading"><div><span class="eyebrow">03 · WATCH & LEARN</span><h2>Video classroom</h2><p>These links lead to established cybersecurity educators and public agencies. Videos open on their original platforms.</p></div></div><div class="academy-video-grid">
+          <a class="academy-video-card" href="https://www.youtube.com/watch?v=sg0kQYvTlnc" target="_blank" rel="noopener noreferrer"><span class="academy-video-thumb thumb-phish">▶<small>SHORT VIDEO</small></span><strong>How to Avoid Phishing</strong><p>CISA explains how to spot and report suspicious messages.</p><em>Watch on YouTube ↗</em></a>
+          <a class="academy-video-card" href="https://www.staysafeonline.org/resources/online-safety-and-privacy/videos" target="_blank" rel="noopener noreferrer"><span class="academy-video-thumb thumb-learn">▶<small>VIDEO LIBRARY</small></span><strong>Online safety how-to videos</strong><p>National Cybersecurity Alliance videos on privacy, updates, phishing, and more.</p><em>Explore the library ↗</em></a>
+          <a class="academy-video-card" href="https://www.staysafeonline.org/articles/security-awareness-episodes" target="_blank" rel="noopener noreferrer"><span class="academy-video-thumb thumb-lock">▶<small>8 EPISODES</small></span><strong>Security Awareness Episodes</strong><p>Short lessons covering passwords, phishing, ransomware, Wi-Fi, and downloads.</p><em>Watch the series ↗</em></a>
+          <a class="academy-video-card" href="https://www.cisa.gov/secure-our-world" target="_blank" rel="noopener noreferrer"><span class="academy-video-thumb thumb-cisa">✦<small>OFFICIAL GUIDANCE</small></span><strong>CISA · Secure Our World</strong><p>Practical advice for protecting accounts, devices, and families.</p><em>Visit CISA ↗</em></a>
+        </div><p class="academy-video-note">TikNation links to these resources; it does not host or control third-party videos. Availability and captions are provided by each publisher.</p></section>
+        <section class="academy-quiz-panel" aria-labelledby="academy-quiz-title"><div class="academy-section-heading"><div><span class="eyebrow">04 · CHECK WHAT YOU KNOW</span><h2 id="academy-quiz-title">Quick safety quiz</h2><p>Choose an answer to get instant feedback and a plain-language explanation.</p></div><span class="academy-quiz-count" id="academy-quiz-count">QUESTION 1 OF 6</span></div><div id="academy-quiz" class="academy-quiz" aria-live="polite"><p class="academy-quiz-question" id="academy-question">A message says your account will be deleted unless you sign in using its link. What should you do?</p><div class="academy-answers" id="academy-answers"><button type="button" data-academy-answer="0">Click quickly so you do not lose access.</button><button type="button" data-academy-answer="1">Do not use the link. Open the official app or website yourself to check.</button><button type="button" data-academy-answer="2">Reply with your password and ask if it is real.</button></div><p class="academy-feedback" id="academy-feedback" role="status"></p><button type="button" class="academy-next hidden" id="academy-next">Next question ↗</button></div><div class="academy-quiz-result hidden" id="academy-quiz-result" aria-live="polite"></div></section>
+        <section class="academy-challenge-panel" aria-labelledby="academy-challenge-title">
+          <div class="academy-section-heading"><div><span class="eyebrow">05 · THE REAL-WORLD SIMULATOR</span><h2 id="academy-challenge-title">Cyber Safety Challenge</h2><p>Five fictional situations. Can you spot the warning signs and choose the safest next step?</p></div><span class="academy-challenge-level">LEVEL 1 · BEGINNER</span></div>
+          <div class="academy-challenge-card" id="academy-challenge-card" aria-live="polite">
+            <div class="academy-challenge-top"><span id="academy-challenge-type">MESSAGE CHECK</span><span id="academy-challenge-progress">SCENARIO 1 OF 5</span></div>
+            <div class="academy-sim-message" id="academy-sim-message"><span class="academy-sim-avatar">?</span><div><strong id="academy-sim-sender">Unknown sender</strong><small id="academy-sim-detail">Practice scenario · fictional</small><p id="academy-sim-copy">Your parcel is waiting. Pay a small fee now to release it.</p></div></div>
+            <p class="academy-challenge-prompt" id="academy-challenge-prompt">What is the safest response?</p>
+            <div class="academy-challenge-answers" id="academy-challenge-answers"><button type="button" data-challenge-answer="0">Pay the fee right away.</button><button type="button" data-challenge-answer="1">Use the delivery company’s official app or website to check independently.</button><button type="button" data-challenge-answer="2">Reply and ask the sender to prove it.</button></div>
+            <div class="academy-red-flags hidden" id="academy-red-flags"><strong>🚩 Warning signs to notice</strong><ul id="academy-red-flag-list"></ul></div>
+            <p class="academy-challenge-feedback" id="academy-challenge-feedback" role="status"></p>
+            <button type="button" id="academy-challenge-next" class="academy-next hidden">Next scenario ↗</button>
+          </div>
+          <div class="academy-challenge-result hidden" id="academy-challenge-result" aria-live="polite"></div>
+          <p class="academy-challenge-disclaimer">All messages and names in this simulator are made up for education. Never test suspicious links or contact real senders.</p>
+        </section>
+        <section class="academy-incident-section"><div class="academy-section-heading"><div><span class="eyebrow">06 · IF SOMETHING GOES WRONG</span><h2>Quick response guides</h2><p>Stay calm. Save relevant evidence safely. Use official recovery and reporting channels.</p><button type="button" class="academy-complete-button" data-academy-lesson="recovery">Mark lesson complete ✓</button></div></div><div class="academy-incident-grid">
+          <details><summary>🔐 I think my account was hacked</summary><ol><li>Use the official app or type the service’s address yourself.</li><li>Change the password from a trusted device; change it anywhere else you reused it.</li><li>Sign out other sessions, review recovery email/phone, and turn on MFA.</li><li>Contact the service through its official account-recovery page if locked out.</li></ol></details>
+          <details><summary>🎣 I clicked a suspicious link</summary><ol><li>Close the page. Do not enter information or download anything else.</li><li>If you entered a password, change it from a trusted device and enable MFA.</li><li>If you installed a file or app, stop using it and run trusted security checks; get help if needed.</li><li>If you entered payment details, contact your bank using the number on your card or official app.</li></ol></details>
+          <details><summary>🎭 Someone is impersonating me</summary><ol><li>Save the profile URL and screenshots without engaging or sharing private information.</li><li>Report the account through the platform’s official impersonation process.</li><li>Tell friends through a trusted channel if the account is contacting them.</li><li>If money or identity documents are involved, contact your bank or relevant authority.</li></ol></details>
+          <details><summary>🧨 I received a threat or blackmail message</summary><ol><li>Do not pay, argue, threaten back, or send more images or information.</li><li>Keep evidence if it is safe to do so, then block and report the account.</li><li>Tell a trusted person. If there is immediate danger, contact local emergency services.</li><li>Never forward or repost intimate images—especially images involving minors.</li></ol></details>
+          <details><summary>🪪 My personal information was exposed</summary><ol><li>Remove public posts or details you control and tighten privacy settings.</li><li>Change affected passwords and secure your email account first.</li><li>Watch for unusual account activity and contact relevant providers.</li><li>If identity or financial information was exposed, use official identity-theft guidance.</li></ol></details>
+          <details><summary>💸 I may have been scammed</summary><ol><li>Stop contact and do not send more money, gift cards, codes, or documents.</li><li>Contact your bank or payment provider immediately using a trusted channel.</li><li>Change any exposed passwords and report the scam to the platform.</li><li>In the U.S., report fraud at <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">ReportFraud.ftc.gov</a>.</li></ol></details>
+        </div></section>
+        <section class="academy-boundary-note"><span>🛡️</span><div><strong>Learn to defend—not to break in.</strong><p>TikNation teaches recognition, prevention, and recovery. We do not provide instructions for breaking into accounts, bypassing security, stealing data, or targeting real people or systems.</p></div></section>
       </section>
       <section class="page" id="page-settings">
         <div class="page-intro"><p class="eyebrow">YOUR SPACE, YOUR WAY</p><h1>Studio <span>settings.</span></h1><p class="subcopy">Make TikNation feel right for you.</p></div>
@@ -197,6 +368,8 @@
             <button type="button" class="profile-theme-choice" data-profile-theme="ocean" aria-pressed="false"><i class="theme-swatch swatch-ocean"></i><span>Ocean</span></button>
             <button type="button" class="profile-theme-choice" data-profile-theme="orchid" aria-pressed="false"><i class="theme-swatch swatch-orchid"></i><span>Orchid</span></button>
             <button type="button" class="profile-theme-choice" data-profile-theme="meadow" aria-pressed="false"><i class="theme-swatch swatch-meadow"></i><span>Meadow</span></button>
+            <button type="button" class="profile-theme-choice" data-profile-theme="candy" aria-pressed="false"><i class="theme-swatch swatch-candy"></i><span>Candy</span></button>
+            <button type="button" class="profile-theme-choice" data-profile-theme="starlight" aria-pressed="false"><i class="theme-swatch swatch-starlight"></i><span>Starlight</span></button>
           </div>
         </div>
         <div class="settings-group">
@@ -355,6 +528,9 @@
         <section class="settings-group lock-room hidden" id="founder-lock-room">
           <div class="lock-room-heading"><div><p class="eyebrow">FOUNDER ONLY · TWO-STEP AUTH REQUIRED</p><h2>🔐 TikNation Founder Lock Room</h2><p class="settings-group-copy">Verification, account enforcement, badge control, and account recovery triage. Every administrative action is recorded.</p></div><span class="lock-room-seal">✦</span></div>
           <div class="lock-room-toolbar"><span id="lock-room-status">Founder access is being checked…</span><button class="settings-action" id="lock-room-refresh" type="button">Refresh room ↻</button></div>
+          <div class="lock-room-panel safety-volunteer-review-panel"><div class="lock-room-panel-head"><div><h3>🛡️ Safety volunteer applications</h3><p>Founder-only review. An approval means an application may proceed to a separate project-specific consent process; it does not authorise investigations or media use.</p></div><button class="settings-action" id="safety-volunteer-review-refresh" type="button">Refresh applications ↻</button></div><p id="safety-volunteer-review-summary" class="settings-save-status" role="status">Loading private applications…</p><div id="safety-volunteer-review-list" aria-live="polite"><p class="blocked-empty">Applications appear here after a volunteer submits.</p></div></div>
+          <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>🔐 Independent age verification queue</h3><p>Verify age through a controlled independent process. Do not retain identity-document images or dates of birth in TikNation.</p></div><button class="settings-action" id="safety-age-review-refresh" type="button">Refresh age checks ↻</button></div><p id="safety-age-review-summary" class="settings-save-status" role="status"></p><div id="safety-age-review-list" aria-live="polite"><p class="blocked-empty">No pending age checks loaded.</p></div></div>
+          <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>✦ Asset-specific media release queue</h3><p>Mark a release recorded only after reviewing a separate signed release that matches the exact asset, purpose, audience, channels, and date range.</p></div><button class="settings-action" id="safety-release-review-refresh" type="button">Refresh release requests ↻</button></div><p id="safety-release-review-summary" class="settings-save-status" role="status"></p><div id="safety-release-review-list" aria-live="polite"><p class="blocked-empty">No pending release requests loaded.</p></div></div>
           <div class="lock-room-panel"><h3>Find an account</h3><form id="lock-account-search"><label for="lock-account-query">Username or display name</label><input id="lock-account-query" minlength="3" maxlength="80" placeholder="Search TikNation accounts" required><button class="settings-action" type="submit">Search accounts ↗</button></form><div id="lock-account-results" aria-live="polite"><p class="blocked-empty">Search for an account to manage its status or badge.</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Account takeover requests · No sign-in required</h3><p>Private requests submitted from the sign-in screen. Review evidence carefully; marking a case verified does not change login credentials or restore access.</p></div><button class="settings-action" id="lock-recovery-cases-refresh" type="button">Refresh ↻</button></div><div id="lock-recovery-cases-list" aria-live="polite"><p class="blocked-empty">Loading account takeover requests…</p></div></div>
           <div class="lock-room-panel"><div class="lock-room-panel-head"><div><h3>Verified recovery approvals</h3><p>Review the existing secure recovery workflow. Approval requires independently verified ownership and a confirmed recovery channel.</p></div><button class="settings-action" id="lock-verified-recovery-refresh" type="button">Refresh ↻</button></div><div id="lock-verified-recovery-list" aria-live="polite"><p class="blocked-empty">Loading account recovery applications…</p></div></div>
@@ -366,12 +542,12 @@
       </section>
     </main>
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" data-page="home"><span>⌂</span><small>Home</small></button>
-      <button class="nav-item" data-page="discover"><span>⌕</span><small>Discover</small></button>
-      <button class="nav-create" data-page="create" aria-label="Create"><span>＋</span></button>
-      <button class="nav-item" data-page="live"><span class="live-nav-icon">◉</span><small>Live</small></button>
-      <button class="nav-item" data-page="community"><span>♡</span><small>Community</small></button>
-      <button class="nav-item" data-page="settings" aria-label="Settings"><span>⚙</span><small>Settings</small></button>
+      <button type="button" class="nav-item active" data-page="home" aria-current="page"><span aria-hidden="true">⌂</span><small>Home</small></button>
+      <button type="button" class="nav-item" data-page="discover"><span aria-hidden="true">⌕</span><small>Discover</small></button>
+      <button type="button" class="nav-create" data-page="create" aria-label="Create"><span aria-hidden="true">＋</span></button>
+      <button type="button" class="nav-item" data-page="live"><span class="live-nav-icon" aria-hidden="true">◉</span><small>Live</small></button>
+      <button type="button" class="nav-item" data-page="community"><span aria-hidden="true">♡</span><small>Community</small></button>
+      <button type="button" class="nav-item" data-page="settings" aria-label="Settings"><span aria-hidden="true">⚙</span><small>Settings</small></button>
     </nav>
   </div>
   <dialog id="auth-dialog">
@@ -442,6 +618,271 @@
     <div class="safety-content">
       <div class="dialog-head"><div><p class="eyebrow">TIKNATION · COMMUNITY CARE</p><h2 id="safety-title">Safety Center</h2></div><button type="button" class="close-button" id="safety-close" aria-label="Close Safety Center">✕</button></div>
       <p class="safety-intro">A creative community works best when people feel respected, safe, and in control.</p>
+      <section class="safety-card safety-education-card" aria-labelledby="online-safety-learning-title">
+        <p class="eyebrow">LEARN · RECOGNISE · REPORT</p>
+        <h3 id="online-safety-learning-title">🛡️ Understanding online child safety</h3>
+        <div class="safety-lesson">
+          <h4>What does “decoy” mean?</h4>
+          <p>In online-safety discussions, a <strong>decoy</strong> can mean an adult or authorised investigator who presents a controlled identity to see whether someone believed to be targeting children attempts harmful contact. This work can carry serious safety, privacy, and legal risks and belongs only with properly authorised professionals operating under formal procedures.</p>
+          <p><strong>TikNation is not a decoy sting service.</strong> We do not recruit people to pretend to be children, contact suspected offenders, arrange meetings, bait people, gather evidence through confrontation, or livestream accusations. Our volunteer program is for education, awareness media, and clearly fictional training scenarios only.</p>
+        </div>
+        <div class="safety-lesson">
+          <h4>What is child sexual exploitation or predation?</h4>
+          <p>It is abuse or attempted abuse in which someone seeks to sexually exploit a child. Online offenders may use fake identities, attention, flattery, gifts, promises, secrecy, or emotional pressure to build trust. <strong>Grooming</strong> is a process of building trust or influence to make exploitation easier. It can happen through social media, livestreams, games, and private messages.</p>
+          <p>Warning signs can include an adult pushing a child into private chats, asking for secrecy, moving conversations to another app, requesting sexual images, sending sexual content, offering gifts or money, threatening exposure, or trying to arrange an in-person meeting. One sign alone does not prove a crime; take concerns seriously and report them safely.</p>
+        </div>
+        <div class="safety-lesson safety-danger-lesson">
+          <h4>Why is it dangerous?</h4>
+          <ul>
+            <li>A child may be manipulated into sharing private information or images.</li>
+            <li>Threats or blackmail can cause fear, shame, isolation, and ongoing coercion.</li>
+            <li>Someone may try to identify a child's school, home, routine, or location—or arrange an unsafe meeting.</li>
+            <li>Publicly confronting or naming a suspected person can endanger children, expose private information, interfere with an investigation, and misidentify someone.</li>
+          </ul>
+        </div>
+        <div class="safety-lesson">
+          <h4>What should you do if you are worried?</h4>
+          <ol>
+            <li>Stay calm, listen, and reassure the child they are not to blame.</li>
+            <li>Do not reply as a decoy, threaten anyone, arrange a meeting, or investigate.</li>
+            <li>Keep relevant account names, URLs, dates, and messages where safe. Do not download, copy, or forward suspected child sexual abuse images or videos.</li>
+            <li>Report the account and content through the platform. Tell a trusted adult or safeguarding professional.</li>
+            <li>If a child is in immediate danger, contact emergency services. In the U.S., report suspected online child exploitation to the <a href="https://report.cybertip.org/" target="_blank" rel="noopener noreferrer">NCMEC CyberTipline</a>.</li>
+          </ol>
+        </div>
+        <div class="safety-video-resources">
+          <h4>Educational videos from trusted child-safety organisations</h4>
+          <p>These are external educational resources—not TikNation-produced videos. Choose age-appropriate material and watch with a trusted adult when appropriate.</p>
+          <a href="https://www.ncmec.org/netsmartz/videos" target="_blank" rel="noopener noreferrer">▶ NCMEC NetSmartz videos · online safety for children and teens</a>
+          <a href="https://www.ncmec.org/theissues/onlineenticement" target="_blank" rel="noopener noreferrer">▶ NCMEC · understanding online enticement and warning signs</a>
+          <a href="https://www.dhs.gov/know2protect" target="_blank" rel="noopener noreferrer">▶ U.S. Department of Homeland Security · Know2Protect</a>
+        </div>
+      </section>
+      <section class="safety-card safety-education-card" aria-labelledby="trafficking-learning-title">
+        <p class="eyebrow">LEARN THE SIGNS · SUPPORT PEOPLE · REPORT SAFELY</p>
+        <h3 id="trafficking-learning-title">🦋 Understanding human trafficking</h3>
+        <p>Human trafficking is the exploitation of a person through force, fraud, or coercion for labor or commercial sex. When a minor is induced to engage in a commercial sex act, federal law does not require proof of force, fraud, or coercion. Trafficking can affect people of any age, gender, background, or community.</p>
+        <div class="safety-lesson"><h4>Different forms of exploitation</h4><ul>
+          <li><strong>Sex trafficking:</strong> someone is made to take part in a commercial sex act through force, fraud, or coercion; any commercial sex act involving a minor is treated differently under federal law.</li>
+          <li><strong>Labor trafficking:</strong> someone is forced, defrauded, or coerced into work or services, including domestic work, agriculture, hospitality, construction, or other jobs.</li>
+          <li><strong>Online recruitment and grooming:</strong> a person may use fake job offers, romantic attention, gifts, threats, debt, blackmail, or promises of housing or travel to gain control.</li>
+        </ul></div>
+        <div class="safety-lesson"><h4>Warning signs worth taking seriously</h4><ul>
+          <li>A job or travel offer that changes after arrival, demands upfront fees, or withholds wages or identity documents.</li>
+          <li>Someone else controls a person's phone, money, travel, documents, or ability to leave.</li>
+          <li>Threats against the person or their family, debt pressure, isolation, or being monitored.</li>
+          <li>Someone appears fearful, cannot speak freely, or is coached on what to say.</li>
+        </ul><p><strong>Important:</strong> no single sign proves trafficking. Do not profile people based on appearance, language, job, location, or immigration status. Focus on behavior and circumstances, and let trained responders assess concerns.</p></div>
+        <div class="safety-lesson"><h4>How to respond safely</h4><ol>
+          <li>If someone may be in immediate danger, call 911 in the U.S.</li>
+          <li>Do not confront a suspected trafficker, alert them, follow anyone, or attempt a rescue.</li>
+          <li>Do not pressure a person to disclose details. Offer choices, listen without judgment, and respect their safety and autonomy.</li>
+          <li>For confidential help in the U.S., call the National Human Trafficking Hotline at <a href="tel:18883737888">1-888-373-7888</a> or text <strong>HELP</strong> or <strong>INFO</strong> to <strong>233733</strong>. To report suspected trafficking to federal law enforcement, call <a href="tel:18663472423">1-866-347-2423</a>.</li>
+        </ol></div>
+        <div class="safety-video-resources"><h4>Watch trusted trafficking-awareness videos</h4>
+          <a href="https://www.dhs.gov/blue-campaign" target="_blank" rel="noopener noreferrer">▶ DHS Blue Campaign · awareness videos and how to get help</a>
+          <a href="https://www.youtube.com/watch?v=alUSG3R3jSI" target="_blank" rel="noopener noreferrer">▶ DHS · What Does Human Trafficking Look Like?</a>
+          <a href="https://cops.usdoj.gov/labor_trafficking" target="_blank" rel="noopener noreferrer">▶ U.S. DOJ · labor trafficking video lessons</a>
+        </div>
+        <div class="safety-quiz" data-quiz="trafficking"><h4>✦ Check what you learned</h4>
+          <article class="safety-quiz-question" data-correct="b" data-explanation="Correct. Trafficking can involve forced labor as well as commercial sexual exploitation."><p>1. Which statement is true?</p><button type="button" data-quiz-answer="a">A. Trafficking only happens across international borders.</button><button type="button" data-quiz-answer="b">B. Trafficking can involve forced labor or commercial sexual exploitation.</button><button type="button" data-quiz-answer="c">C. Only children can be trafficked.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="c" data-explanation="Correct. A single indicator is not proof. Avoid assumptions and report specific safety concerns through appropriate channels."><p>2. Does one warning sign prove someone is being trafficked?</p><button type="button" data-quiz-answer="a">A. Yes, always.</button><button type="button" data-quiz-answer="b">B. Only if the person looks frightened.</button><button type="button" data-quiz-answer="c">C. No. It may be a reason for concern, but it is not proof.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="a" data-explanation="Correct. Do not confront or attempt a rescue. Prioritize immediate safety and contact trained responders."><p>3. What should you do if you suspect trafficking?</p><button type="button" data-quiz-answer="a">A. Avoid confrontation and contact appropriate help.</button><button type="button" data-quiz-answer="b">B. Follow the suspected person and investigate.</button><button type="button" data-quiz-answer="c">C. Livestream the situation to identify them.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+        </div>
+      </section>
+      <section class="safety-card safety-education-card" aria-labelledby="scam-learning-title">
+        <p class="eyebrow">PAUSE · VERIFY · PROTECT YOURSELF</p>
+        <h3 id="scam-learning-title">🎭 Recognising online scams</h3>
+        <p>Scams are designed to create trust, excitement, fear, or urgency so someone sends money, shares a password, reveals a verification code, or gives away personal information. Scammers may impersonate friends, creators, employers, banks, government agencies, romantic partners, or platform support.</p>
+        <div class="safety-lesson"><h4>Common scams to recognise</h4><ul>
+          <li><strong>Phishing and fake support:</strong> messages or links that imitate TikNation, a bank, or another service to steal login details or one-time codes.</li>
+          <li><strong>Romance and friendship scams:</strong> someone builds an online relationship and later asks for money, gift cards, crypto, or help with an emergency.</li>
+          <li><strong>Job and task scams:</strong> fake jobs promise easy money but ask you to pay fees, deposit checks, buy equipment from a named seller, or put your own money into tasks.</li>
+          <li><strong>Investment and crypto scams:</strong> guaranteed returns, pressure to act quickly, fake dashboards, or demands for more money to withdraw supposed profits.</li>
+          <li><strong>Giveaway, prize, and impersonation scams:</strong> a fake creator or support account says you won, then asks for a fee, password, or verification code.</li>
+          <li><strong>Marketplace and payment scams:</strong> fake payment confirmations, overpayment stories, suspicious links, or pressure to move off-platform.</li>
+        </ul></div>
+        <div class="safety-lesson safety-danger-lesson"><h4>🎁 Gift card scams: gift cards are for gifts, not payments</h4>
+          <p>A caller, text, email, social-media account, or even someone pretending to be your boss may claim you owe taxes, a fine, a bill, or a fee—or that a loved one is in trouble. They may tell you exactly which gift card to buy, keep you on the phone, and demand the numbers and PIN from the back. <strong>That is a scam.</strong> No legitimate government agency or business will demand gift cards as payment.</p>
+          <ul>
+            <li>Never buy gift cards to pay a government agency, utility, tech-support caller, stranger, online romantic partner, or supposed prize fee.</li>
+            <li>Never send a photo of the card, its number, or its PIN. Treat those details like cash.</li>
+            <li>Check the card packaging and PIN covering for tampering before buying a gift card for someone you know.</li>
+            <li>If you already shared the numbers, contact the gift-card issuer immediately using its official website or the number on the card. Keep the card and receipt, ask whether funds can be frozen or refunded, and report it to the FTC.</li>
+          </ul>
+          <p><strong>Remember:</strong> a familiar logo, caller ID, or urgent story does not prove who contacted you.</p>
+        </div>
+        <div class="safety-lesson safety-danger-lesson"><h4>🗣️ AI voice-cloning and family-emergency scams</h4>
+          <p>Scammers can use a short audio clip—sometimes taken from a public video or social post—to create a computer-generated voice that sounds like a relative, friend, boss, or other familiar person. They may claim there has been an accident, arrest, kidnapping, or urgent problem and demand money immediately. The voice can sound convincing; it is not proof of identity.</p>
+          <ol>
+            <li>Pause and end the call. Do not send money, gift cards, crypto, or codes while under pressure.</li>
+            <li>Call the person back using a number already saved in your contacts—not a number the caller gives you.</li>
+            <li>Contact another trusted family member or colleague to verify the story independently.</li>
+            <li>Agree on a private family check phrase or verification routine in advance. Do not share it publicly.</li>
+            <li>If someone claims to be your boss or a coworker, confirm the request through a separate, known workplace channel.</li>
+          </ol>
+          <p>Do not rely on voice, caller ID, a video clip, or a message alone. AI can imitate familiar voices, and scammers may combine several impersonation tricks.</p>
+        </div>
+        <div class="safety-lesson"><h4>More scams to watch for</h4><ul>
+          <li><strong>Fake check and overpayment scams:</strong> someone sends a check for too much and asks you to return the difference. A deposited check can appear available before the bank discovers it is fake.</li>
+          <li><strong>Tech-support and remote-access scams:</strong> a pop-up or caller claims your device is infected and asks you to install remote-control software or pay to fix a made-up problem.</li>
+          <li><strong>Account takeover and verification-code scams:</strong> someone tricks you into sharing a one-time code or approving a sign-in so they can take over your account.</li>
+          <li><strong>Rental and ticket scams:</strong> fake listings or tickets ask for deposits or payment before you can verify the property, seller, or ticket.</li>
+          <li><strong>Fake charity and disaster-relief scams:</strong> an emotional story pressures you to donate through an unverified link or payment account.</li>
+          <li><strong>Sextortion and blackmail scams:</strong> someone threatens to share private material unless you pay. Do not pay or send more material; save non-explicit account details and seek trusted help. If a minor is involved, report through appropriate child-protection channels.</li>
+          <li><strong>Recovery scams:</strong> after a loss, a stranger promises to get your money back for an upfront fee. That may be another scam.</li>
+        </ul></div>
+        <div class="safety-video-resources"><h4>Specific gift-card and AI voice-clone guidance</h4>
+          <a href="https://www.ftc.gov/media/video-0171-report-gift-cards-used-scam" target="_blank" rel="noopener noreferrer">▶ FTC video · Report gift cards used in a scam</a>
+          <a href="https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes" target="_blank" rel="noopener noreferrer">↗ FTC · How scammers use AI to clone a loved one's voice</a>
+          <a href="https://consumer.ftc.gov/articles/avoiding-and-reporting-gift-card-scams" target="_blank" rel="noopener noreferrer">↗ FTC · Avoiding and reporting gift-card scams</a>
+        </div>
+        <div class="safety-lesson"><h4>Five ways to protect yourself</h4><ol>
+          <li>Pause. Urgency, secrecy, threats, and guaranteed rewards are warning signs.</li>
+          <li>Verify using a contact method or website you find independently—not the link or number in the message.</li>
+          <li>Never share passwords, one-time passcodes, recovery codes, or remote access to your device.</li>
+          <li>Do not pay to receive a prize, unlock a job, recover money, or prove trust. Be especially cautious with gift cards, crypto, wire transfers, and payment apps.</li>
+          <li>Save relevant messages and transaction details, block the account, report it, and contact your bank or payment provider promptly if money or account access was lost.</li>
+        </ol></div>
+        <div class="safety-video-resources"><h4>Watch scam-awareness videos</h4>
+          <a href="https://www.fbi.gov/how-we-can-help-you/common-frauds-and-scams" target="_blank" rel="noopener noreferrer">▶ FBI · fraud and scam warning videos</a>
+          <a href="https://consumer.ftc.gov/features/pass-it" target="_blank" rel="noopener noreferrer">▶ FTC · scam-prevention videos and shareable lessons</a>
+          <a href="https://www.ftc.gov/about-ftc/biographies/all/videos" target="_blank" rel="noopener noreferrer">▶ FTC · video library, including imposter scams</a>
+          <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">↗ Report fraud to the Federal Trade Commission</a>
+          <a href="https://www.ic3.gov/" target="_blank" rel="noopener noreferrer">↗ Report internet crime to the FBI Internet Crime Complaint Center</a>
+        </div>
+        <div class="safety-quiz" data-quiz="scams"><h4>✦ Check what you learned</h4>
+          <article class="safety-quiz-question" data-correct="c" data-explanation="Correct. A legitimate support team should not ask for your password or one-time code."><p>1. A support account asks you to send your one-time login code. What should you do?</p><button type="button" data-quiz-answer="a">A. Send it if the logo looks real.</button><button type="button" data-quiz-answer="b">B. Send it, then change your password.</button><button type="button" data-quiz-answer="c">C. Do not share it; verify support through the official app or website.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="a" data-explanation="Correct. Paying to unlock a prize or job is a common scam warning sign."><p>2. You are told to pay a fee before receiving a prize or starting a job. What is safest?</p><button type="button" data-quiz-answer="a">A. Stop and verify independently; do not pay.</button><button type="button" data-quiz-answer="b">B. Pay a small amount first.</button><button type="button" data-quiz-answer="c">C. Send a gift card instead.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="c" data-explanation="Correct. Gift cards are for gifts, not payments. Contact the card issuer immediately if you shared the number or PIN, then report the scam."><p>4. A caller says you must buy gift cards to pay a fine. What should you do?</p><button type="button" data-quiz-answer="a">A. Buy the cards if the caller knows your name.</button><button type="button" data-quiz-answer="b">B. Send only one card to test the request.</button><button type="button" data-quiz-answer="c">C. Stop. Do not pay; verify independently and report the demand.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="a" data-explanation="Correct. A familiar-sounding voice can be cloned. Hang up and verify using a trusted number or another family member."><p>5. Someone who sounds exactly like your relative says they are in danger and need gift cards now. What is safest?</p><button type="button" data-quiz-answer="a">A. Hang up and verify the emergency through a number you already know.</button><button type="button" data-quiz-answer="b">B. Trust the voice and send the cards quickly.</button><button type="button" data-quiz-answer="c">C. Ask the caller to text you a gift-card barcode.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="b" data-explanation="Correct. Contact your bank or payment provider promptly, secure affected accounts, and report the scam."><p>3. You already sent money to a suspected scammer. What next?</p><button type="button" data-quiz-answer="a">A. Pay a recovery agent who messages you.</button><button type="button" data-quiz-answer="b">B. Contact your bank or payment provider immediately and report it.</button><button type="button" data-quiz-answer="c">C. Delete every message and do nothing.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+        </div>
+      </section>
+      <section class="safety-card safety-reporting-card" aria-labelledby="scam-reporting-title">
+        <p class="eyebrow">YOU ARE NOT ALONE · REPORT · SAVE RECORDS · GET HELP</p>
+        <h3 id="scam-reporting-title">🧭 Where to report scams and get help</h3>
+        <div class="safety-lesson safety-handbook-promo">
+          <h4>📘 Your TikNation Safety Handbook</h4>
+          <p>A practical, printable guide to scam warning signs, official reporting contacts, child online safety, trafficking awareness, and safe decoy-volunteer boundaries.</p>
+          <a class="safety-handbook-link" href="./safety-handbook.html">Open the Safety Handbook ↗</a>
+          <p><small>Use the handbook's Print / Save as PDF button to keep a copy. For emergencies, call 911.</small></p>
+        </div>
+        <p>Choose the report destination that matches what happened. You can report even if you are unsure whether a crime occurred. Reporting does not guarantee that money will be recovered or that an investigation will be opened. If someone is in immediate danger, call 911.</p>
+        <div class="safety-lesson"><h4>Start here: common scam reports</h4>
+          <ul>
+            <li><strong>Most consumer scams, gift-card demands, fake prizes, romance scams, and impersonation:</strong> report to the <a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener noreferrer">Federal Trade Commission (FTC)</a>. If gift-card numbers or PINs were shared, contact the gift-card company immediately using its official contact page, keep the card and receipt, and ask whether funds can be stopped or refunded.</li>
+            <li><strong>AI voice-clone calls, online fraud, fake investment offers, phishing, hacked accounts, and other internet-enabled crime:</strong> file a report with the <a href="https://www.ic3.gov/" target="_blank" rel="noopener noreferrer">FBI Internet Crime Complaint Center (IC3)</a>. You can also report consumer fraud to the FTC.</li>
+            <li><strong>Identity theft or stolen personal information:</strong> use <a href="https://www.identitytheft.gov/" target="_blank" rel="noopener noreferrer">IdentityTheft.gov</a> for a recovery plan and identity-theft report.</li>
+            <li><strong>Fake IRS or Treasury messages:</strong> follow the <a href="https://www.irs.gov/help/report-fraud/report-fake-irs-treasury-or-tax-related-emails-and-messages" target="_blank" rel="noopener noreferrer">IRS reporting instructions</a>. Suspicious IRS emails can be forwarded to phishing@irs.gov following the IRS instructions.</li>
+            <li><strong>Scams involving U.S. Mail, mailed checks, or postal deliveries:</strong> report to the <a href="https://www.uspis.gov/report" target="_blank" rel="noopener noreferrer">U.S. Postal Inspection Service</a>.</li>
+            <li><strong>Online child sexual exploitation or enticement:</strong> report to the <a href="https://report.cybertip.org/" target="_blank" rel="noopener noreferrer">NCMEC CyberTipline</a>. Do not download, copy, forward, or repost sexual images of a minor. If a child is in immediate danger, call 911.</li>
+            <li><strong>Suspected human trafficking:</strong> contact the U.S. National Human Trafficking Hotline at <a href="tel:18883737888">1-888-373-7888</a> or text HELP/INFO to 233733. For immediate danger, call 911. Do not confront a suspected trafficker.</li>
+            <li><strong>Threats, extortion, or money lost to a scam:</strong> contact your bank/payment provider immediately, report to local law enforcement when appropriate, and submit an IC3 report for internet-enabled crime. Keep the case number.</li>
+          </ul>
+        </div>
+        <div class="safety-lesson"><h4>Pennsylvania reporting options</h4>
+          <p>TikNation includes Pennsylvania resources as a local starting point. If you live elsewhere, use your own state or territory's consumer-protection agency.</p>
+          <ul>
+            <li><strong>Consumer complaints and scam concerns:</strong> <a href="https://www.pa.gov/consumer" target="_blank" rel="noopener noreferrer">Pennsylvania consumer help</a> or call <a href="tel:18667226675">1-866-722-6675</a> (1-866-PA-COMPLAINT).</li>
+            <li><strong>Cybercrime:</strong> Pennsylvania State Police advises victims to report to local law enforcement; if money was lost through cybercrime, also report to the FBI IC3. <a href="https://www.pa.gov/agencies/psp/programs/pa-cybercom/cybercrime-reporting-resources-pa-residents" target="_blank" rel="noopener noreferrer">Read Pennsylvania cybercrime reporting guidance</a>.</li>
+          </ul>
+        </div>
+        <div class="safety-lesson"><h4>Before you submit a report</h4>
+          <ol>
+            <li>Save messages, usernames, phone numbers, email addresses, website links, dates, receipts, gift-card packaging, and transaction IDs.</li>
+            <li>Write down what happened in your own words and when it happened.</li>
+            <li>Contact your bank, card issuer, payment app, or gift-card company quickly if money or payment details were shared.</li>
+            <li>Change compromised passwords from a trusted device, sign out other sessions if possible, and turn on multifactor authentication.</li>
+            <li>Do not pay anyone who promises guaranteed recovery. Recovery offers sent after a scam are often another scam.</li>
+          </ol>
+          <p><strong>Privacy:</strong> report directly to the official agency website. TikNation does not collect scam evidence, investigate suspects, or submit reports on your behalf. Never post private evidence, account numbers, addresses, or accusations publicly in the app.</p>
+        </div>
+        <div class="safety-video-resources safety-pdf-resources"><h4>📄 Printable guides and official PDFs</h4>
+          <p>These documents are hosted by government agencies. Open the resource to read, print, or save a copy. Some guides are intended for specific audiences and may not cover every current scam.</p>
+          <a href="https://www.ic3.gov/Content/PDF/Elder_Fraud_Tri-fold.pdf" target="_blank" rel="noopener noreferrer">📄 FBI IC3 · Protect Yourself: Elder Fraud brochure (PDF)</a>
+          <a href="https://www.pa.gov/content/dam/copapwp-pagov/en/dobs/documents/publications/scams%20booklet.pdf" target="_blank" rel="noopener noreferrer">📄 Pennsylvania Department of Banking and Securities · Scams: Protect Yourself, Protect Your Money (PDF; older edition)</a>
+          <a href="https://www.dhs.gov/blue-campaign" target="_blank" rel="noopener noreferrer">📄 DHS Blue Campaign · trafficking awareness materials and printable resources</a>
+          <a href="https://www.ncmec.org/netsmartz" target="_blank" rel="noopener noreferrer">📄 NCMEC NetSmartz · online-safety resources for families and educators</a>
+        </div>
+        <div class="safety-quiz" data-quiz="reporting"><h4>✦ Check what you learned about reporting</h4>
+          <article class="safety-quiz-question" data-correct="b" data-explanation="Correct. Contact the gift-card company immediately and report the scam to the FTC. Keep the card and receipt."><p>1. You gave a scammer the numbers from a gift card. What should you do first?</p><button type="button" data-quiz-answer="a">A. Throw away the card and receipt.</button><button type="button" data-quiz-answer="b">B. Contact the gift-card company immediately and report it to the FTC.</button><button type="button" data-quiz-answer="c">C. Pay a recovery service to get the balance back.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="a" data-explanation="Correct. IC3 is the FBI's reporting center for internet-enabled crime."><p>2. Where can you report an online scam or AI voice-clone fraud?</p><button type="button" data-quiz-answer="a">A. FBI Internet Crime Complaint Center (IC3).</button><button type="button" data-quiz-answer="b">B. A public livestream naming the suspect.</button><button type="button" data-quiz-answer="c">C. An unverified recovery account.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="c" data-explanation="Correct. Report suspected online child sexual exploitation to NCMEC's CyberTipline. Call 911 for immediate danger."><p>3. Where should suspected online child sexual exploitation be reported?</p><button type="button" data-quiz-answer="a">A. In a public comment thread.</button><button type="button" data-quiz-answer="b">B. To a volunteer decoy group.</button><button type="button" data-quiz-answer="c">C. NCMEC CyberTipline.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+        </div>
+      </section>
+      <section class="safety-card decoy-volunteer-card" aria-labelledby="decoy-volunteer-title">
+        <p class="eyebrow">OPTIONAL · ADULT VOLUNTEERS ONLY</p>
+        <h3 id="decoy-volunteer-title">✦ Decoy &amp; Safety Media Volunteers</h3>
+        <p>Adults can express interest in helping TikNation create safety-awareness materials and fictionalized training simulations. Participation and permission to use your likeness are two separate choices.</p>
+        <div class="safety-lesson"><h4>Learn about decoys responsibly</h4>
+          <p>In some authorised investigations, trained professionals may use a controlled identity or scenario as part of a formally approved operation. Rules, authority, evidence handling, and safeguarding requirements vary by jurisdiction. This is not a do-it-yourself activity, and an online suspicion does not establish guilt.</p>
+          <p>TikNation's education is about understanding the term, recognising online manipulation, and knowing how to report concerns. Our volunteers may help with clearly fictional awareness videos or role-play scenarios only. They will never be asked to pose as minors online, contact suspected offenders, arrange meetings, collect evidence, or conduct investigations.</p>
+        </div>
+        <div class="safety-video-resources"><h4>Watch a related child-safety awareness video</h4>
+          <a href="https://www.dhs.gov/know2protect" target="_blank" rel="noopener noreferrer">▶ DHS Know2Protect · “Not Everyone Online Is Who They Say They Are” and other PSAs</a>
+          <a href="https://www.ncmec.org/theissues/onlineenticement" target="_blank" rel="noopener noreferrer">▶ NCMEC · online enticement, grooming, and prevention</a>
+        </div>
+        <div class="safety-quiz" data-quiz="decoys"><h4>✦ Check what you learned about decoys</h4>
+          <article class="safety-quiz-question" data-correct="b" data-explanation="Correct. Real-world decoy operations belong to properly authorised and trained professionals under formal procedures."><p>1. Who should conduct real-world decoy operations?</p><button type="button" data-quiz-answer="a">A. Any adult who is concerned about a profile.</button><button type="button" data-quiz-answer="b">B. Properly authorised professionals following formal procedures.</button><button type="button" data-quiz-answer="c">C. Volunteers livestreaming from home.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="c" data-explanation="Correct. TikNation volunteers can support education and fictional scenarios only—not contact, bait, confront, or investigate real people."><p>2. What can a TikNation safety volunteer do?</p><button type="button" data-quiz-answer="a">A. Pretend to be a child and message suspicious adults.</button><button type="button" data-quiz-answer="b">B. Arrange a meeting to collect evidence.</button><button type="button" data-quiz-answer="c">C. Help create approved awareness materials and fictional training scenes.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+          <article class="safety-quiz-question" data-correct="a" data-explanation="Correct. Report concerns safely. Do not bait, confront, expose, or investigate the person yourself."><p>3. You suspect someone is targeting a child online. What is the safest response?</p><button type="button" data-quiz-answer="a">A. Preserve safe, non-explicit details and report through appropriate channels.</button><button type="button" data-quiz-answer="b">B. Create a fake child profile to test them.</button><button type="button" data-quiz-answer="c">C. Publish their name and screenshots to warn everyone.</button><p class="safety-quiz-feedback" aria-live="polite"></p></article>
+        </div>
+        <div class="decoy-boundaries"><strong>What this is — and is not</strong><ul>
+          <li>This is not a sting operation, investigation team, or invitation to contact suspected offenders.</li>
+          <li>TikNation will not ask volunteers to pose as minors, bait or confront anyone, or conduct real-world investigations.</li>
+          <li>No photo or video is published or used just because you apply. Any actual media use requires a separate, specific release describing the asset, purpose, audience, and duration.</li>
+          <li>You may withdraw your application or future permission. Withdrawal cannot recall copies already lawfully distributed.</li>
+        </ul></div>
+        <p class="safety-volunteer-status" id="safety-volunteer-status" role="status" aria-live="polite">Sign in to submit a private volunteer application.</p>
+        <button type="button" class="outline-button safety-volunteer-refresh" id="safety-volunteer-refresh">Refresh application status</button>
+        <form id="safety-volunteer-form" class="safety-volunteer-form">
+          <label class="safety-consent-row"><input id="safety-volunteer-adult" type="checkbox" required><span>I confirm that I am 18 or older.</span></label>
+          <label class="safety-consent-row"><input id="safety-volunteer-participation" type="checkbox" required><span>I voluntarily agree to be considered for approved safety-awareness projects or fictionalized training simulations. I understand this does not authorise investigations or contact with suspected offenders.</span></label>
+          <div class="decoy-media-choice"><strong>Would you also like to offer photo/video permission?</strong><p>This is optional. Select only the media types you may later choose to submit.</p>
+            <label class="safety-consent-row"><input type="checkbox" name="safety-media-type" value="photo"><span>Photographs</span></label>
+            <label class="safety-consent-row"><input type="checkbox" name="safety-media-type" value="video"><span>Video clips</span></label>
+            <label class="safety-consent-row"><input id="safety-volunteer-media-consent" type="checkbox"><span>If I later submit selected media, I agree to discuss a separate, specific written release before TikNation uses it. This application alone does not grant permission to publish or reuse my likeness.</span></label>
+          </div>
+          <label for="safety-volunteer-purpose">Intended use if a separate release is later signed</label>
+          <select id="safety-volunteer-purpose"><option value="safety_awareness">Safety-awareness education</option><option value="fictionalized_training">Fictionalized training simulations</option></select>
+          <button class="primary-button auth-submit" id="safety-volunteer-submit" type="submit">Submit private volunteer application ↗</button>
+          <button class="outline-button hidden" id="safety-volunteer-withdraw" type="button">Withdraw my application</button>
+          <small class="safety-note">Applications are private. The founder reviews applications in the two-step-protected Lock Room. Approval only advances an application to a separate project review; it does not authorise participation, publication, or media use. Adult age is currently self-attested and must be independently verified before any project involvement.</small>
+        </form>
+      </section>
+      <section class="safety-card safety-workflow-card hidden" id="safety-age-verification-card" aria-labelledby="safety-age-verification-title">
+        <p class="eyebrow">PRIVATE REVIEW · ADULT VOLUNTEERS</p>
+        <h3 id="safety-age-verification-title">🔐 Independent age verification</h3>
+        <p>After your volunteer application is approved, you can request an independent age check. A reviewer records only the outcome and method—not your date of birth or identity-document image.</p>
+        <p class="safety-note">Never upload an ID, passport, birth certificate, or selfie to this form or send documents in chat. No project participation is allowed until age verification and a separate project approval are complete.</p>
+        <p id="safety-age-verification-status" class="safety-volunteer-status" role="status" aria-live="polite">Your verification status will appear here.</p>
+        <form id="safety-age-verification-form"><button class="primary-button auth-submit" type="submit">Request private age verification ↗</button></form>
+      </section>
+      <section class="safety-card safety-workflow-card hidden" id="safety-media-release-card" aria-labelledby="safety-media-release-title">
+        <p class="eyebrow">ONE ASSET · ONE PURPOSE · ONE RELEASE</p>
+        <h3 id="safety-media-release-title">✦ Request an individual media release</h3>
+        <p>Only after independent age verification, you can request a written release for one specific photo or video. Describe exactly what it is, where it may appear, who may see it, and the requested usage period.</p>
+        <p class="safety-note">This form does not upload media and does not grant permission. TikNation must review a separate signed written release for that exact asset before any use. Do not submit private, intimate, or child-related imagery.</p>
+        <p id="safety-media-release-status" class="safety-volunteer-status" role="status" aria-live="polite">Your individual release requests will appear here.</p>
+        <form id="safety-media-release-form" class="safety-volunteer-form">
+          <label for="safety-release-asset-label">Asset name / reference</label><input id="safety-release-asset-label" maxlength="120" required placeholder="Example: Safety explainer introduction clip">
+          <label for="safety-release-media-type">Asset type</label><select id="safety-release-media-type"><option value="photo">Photograph</option><option value="video">Video clip</option></select>
+          <label for="safety-release-description">Describe this exact asset</label><textarea id="safety-release-description" minlength="10" maxlength="1000" rows="3" required placeholder="Describe the specific image or clip. Do not include sensitive personal details."></textarea>
+          <label for="safety-release-purpose">Specific purpose</label><select id="safety-release-purpose"><option value="safety_awareness">Safety-awareness education</option><option value="fictionalized_training">Fictionalized training simulation</option></select>
+          <label for="safety-release-audience">Intended audience</label><select id="safety-release-audience"><option value="tiknation_only">TikNation members only</option><option value="public_web">Public website</option><option value="social_channels">TikNation social channels</option></select>
+          <fieldset class="safety-release-channels"><legend>Requested placements (select all that apply)</legend>
+            <label class="safety-consent-row"><input type="checkbox" name="safety-release-channel" value="safety_center"><span>Safety Center</span></label>
+            <label class="safety-consent-row"><input type="checkbox" name="safety-release-channel" value="educational_video"><span>Educational video</span></label>
+            <label class="safety-consent-row"><input type="checkbox" name="safety-release-channel" value="training_simulation"><span>Training simulation</span></label>
+            <label class="safety-consent-row"><input type="checkbox" name="safety-release-channel" value="social_post"><span>Social post</span></label>
+          </fieldset>
+          <div class="safety-release-dates"><label for="safety-release-start">Requested start date</label><input id="safety-release-start" type="date" required><label for="safety-release-end">Requested end date</label><input id="safety-release-end" type="date" required></div>
+          <label class="safety-consent-row"><input id="safety-release-consent" type="checkbox" required><span>I request preparation of a separate written release for this asset and understand this form itself does not grant usage rights or permission to publish.</span></label>
+          <button class="primary-button auth-submit" id="safety-release-submit" type="submit">Submit asset-specific release request ↗</button>
+        </form>
+        <div id="safety-media-release-history" aria-live="polite"></div>
+      </section>
       <section class="safety-card"><h3>Be kind. Keep it safe.</h3><ul><li>Respect other creators. Harassment, threats, hate, and bullying have no place here.</li><li>Do not share private information, passwords, or someone else's personal details.</li><li>Only share content you own or have permission to use.</li><li>Be cautious with links, requests for money, and people you do not know.</li></ul></section>
       <section class="safety-card"><h3>Live Worlds age rules</h3><p>Viewers must be at least 13. Broadcasting is restricted to approved creators who are at least 18, have a verified email and profile photo, and are in good standing. Live access remains invite-only during beta.</p></section>
       <section class="safety-card"><h3>🛡️ Protecting children and teens</h3><p>Never share a child’s location, school, contact details, passwords, or private images. Be cautious if an adult asks a minor to keep secrets, move to another app, send images, or meet in person.</p><ul><li>Use the Report control on the post involved and choose the child-safety option that best fits.</li><li>Block the account and do not confront, threaten, bait, or publicly expose the person.</li><li>Keep relevant messages and account details. Do not download, forward, or redistribute sexual images of minors.</li><li>Tell a trusted adult. If a child is in immediate danger, contact emergency services.</li></ul><p><strong>Reports are reviewed by authorized TikNation safety staff.</strong> A report is not a finding of guilt, and TikNation does not conduct vigilante investigations.</p></section>
@@ -450,17 +891,19 @@
       <p class="safety-note">TikNation is in beta. These guidelines describe the intended community standards; they are not a substitute for emergency help. If someone is in immediate danger, contact local emergency services.</p>
     </div>
   </dialog>
-  <dialog id="post-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">YOUR VOICE MATTERS</p><h2>Create a post</h2></div><button class="close-button" aria-label="Close">✕</button></div><textarea id="post-text" maxlength="500" placeholder="What's on your mind?"></textarea><div class="dialog-bottom"><span id="char-count">0 / 500</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
+  <dialog id="post-dialog" class="create-composer-dialog"><form method="dialog" id="post-form"><div class="dialog-head"><div><p class="eyebrow">✦ YOUR VOICE MATTERS</p><h2>Put your idea into words.</h2><p class="composer-intro">A little thought can travel a long way.</p></div><button class="close-button" type="button" aria-label="Close" onclick="document.getElementById('post-dialog').close()">✕</button></div><label class="composer-field-label" for="post-category">WHAT KIND OF CREATION IS THIS?</label><select id="post-category" class="create-category-select"><option value="general">✨ General</option><option value="art">🎨 Art & design</option><option value="gaming">🎮 Gaming</option><option value="music">🎵 Music</option><option value="comedy">😄 Comedy</option><option value="film">🎬 Film & video</option><option value="learning">📚 Learning</option><option value="lifestyle">🌿 Lifestyle</option></select><label class="composer-field-label" for="post-text">YOUR POST</label><textarea id="post-text" maxlength="500" placeholder="What's on your mind? Share a thought, a story, or something you're excited about…" aria-describedby="post-compose-hint char-count"></textarea><div class="composer-footer"><span id="post-compose-hint">Keep it kind. Keep it yours. ✧</span><span id="char-count" aria-live="polite">0 / 500</span></div><div class="post-draft-tools"><span id="post-draft-status" role="status" aria-live="polite">Drafts stay on this device until you publish or clear them.</span><button type="button" id="save-idea-to-vault">✧ Save to Idea Vault</button><button type="button" id="clear-post-draft">Clear draft</button></div><div class="composer-preview" id="post-preview" aria-live="polite"><span>YOUR PREVIEW</span><p id="post-preview-copy">Your words will appear here as you write…</p></div><div class="dialog-bottom"><span>Ready when you are ✨</span><button class="primary-button" id="publish-post" value="publish">Share with the Nation ↗</button></div></form></dialog>
   <dialog id="public-creator-dialog" class="public-creator-dialog" aria-labelledby="public-creator-name">
     <div class="public-creator-shell">
-      <div class="public-creator-top"><span class="eyebrow">TIKNATION CREATOR PROFILE</span><button type="button" class="close-button" id="public-creator-close" aria-label="Close creator profile">✕</button></div>
-      <div class="public-creator-identity"><div class="avatar avatar-large" id="public-creator-avatar">T</div><div><h2 id="public-creator-name">Creator</h2><p id="public-creator-username">@creator</p></div></div>
-      <div class="public-creator-actions"><span class="public-creator-followers"><b id="public-creator-followers">—</b> followers</span><button type="button" class="public-creator-follow-button" id="public-creator-follow">＋ Follow</button></div>
+      <div class="public-creator-banner"><div class="public-creator-banner-copy"><span>✦ TIKNATION CREATOR SPACE</span><strong>YOUR CREATOR WORLD</strong><small>Every creation tells a little story.</small></div><i aria-hidden="true"></i></div>
+      <div class="public-creator-top"><span class="eyebrow">A CREATOR IN THE NATION</span><button type="button" class="close-button" id="public-creator-close" aria-label="Close creator profile">✕</button></div>
+      <div class="public-creator-identity"><div class="avatar avatar-large" id="public-creator-avatar">T</div><div class="public-creator-title"><h2 id="public-creator-name">Creator</h2><p id="public-creator-username">@creator</p><div id="public-creator-badges" class="public-creator-badges" aria-label="Creator verification badges"></div></div></div>
+      <div class="public-creator-actions"><span class="public-creator-followers"><b id="public-creator-followers">—</b> followers</span><div class="public-creator-action-buttons"><button type="button" class="public-creator-follow-button" id="public-creator-follow">＋ Follow</button><button type="button" class="public-creator-message-button" id="public-creator-message">✉ Message</button></div></div>
       <p class="public-creator-bio" id="public-creator-bio"></p>
-      <div class="public-creator-section-head"><div><span class="eyebrow">THE VIDEO GALLERY</span><h3>Videos by this creator</h3></div><span class="public-creator-count"><b id="public-creator-video-count">—</b> VIDEOS</span></div>
+      <div class="public-creator-section-head"><div><span class="eyebrow">THE CREATOR PORTFOLIO</span><h3>Made by this creator</h3></div><span class="public-creator-count"><b id="public-creator-video-count">—</b> CREATIONS</span></div>
+      <div class="public-creator-featured hidden" id="public-creator-featured" aria-label="Featured creator creation"></div>
       <p class="public-creator-status" id="public-creator-status" role="status" aria-live="polite">Loading…</p>
       <div class="public-creator-grid hidden" id="public-creator-grid"></div>
-      <div class="public-creator-empty hidden" id="public-creator-empty"><span>▶</span><strong>No videos published yet.</strong><p>When this creator shares a video, it will appear here.</p></div>
+      <div class="public-creator-empty hidden" id="public-creator-empty"><span>✦</span><strong>No creations published yet.</strong><p>When this creator shares something, it will appear here.</p></div>
     </div>
   </dialog>
   <dialog id="video-dialog" class="video-upload-dialog">
@@ -469,8 +912,14 @@
       <label class="video-file-picker" for="video-file"><span>▶</span><strong>Choose a video</strong><small>MP4, MOV, or WebM · Up to 50 MB</small></label>
       <input id="video-file" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" required>
       <p id="video-file-name" class="video-file-name">No video selected</p>
-      <label class="video-caption-label" for="video-caption">Caption (optional)</label>
-      <textarea id="video-caption" maxlength="500" placeholder="Tell the Nation about your video…"></textarea>
+      <div class="video-preview-stage" id="video-preview-stage" aria-live="polite">
+        <video id="video-preview-player" controls playsinline preload="metadata" hidden></video>
+        <div class="video-preview-empty" id="video-preview-empty"><span>✧</span><strong>Your video preview will appear here</strong><small>Choose a clip to check it before sharing.</small></div>
+      </div>
+      <p class="video-preview-meta" id="video-preview-meta" hidden aria-live="polite"></p>
+      <label class="video-caption-label" for="video-category">CHOOSE A CATEGORY</label><select id="video-category" class="create-category-select"><option value="general">✨ General</option><option value="art">🎨 Art & design</option><option value="gaming">🎮 Gaming</option><option value="music">🎵 Music</option><option value="comedy">😄 Comedy</option><option value="film">🎬 Film & video</option><option value="learning">📚 Learning</option><option value="lifestyle">🌿 Lifestyle</option></select><label class="video-caption-label" for="video-caption">Give your video a caption <span>(optional)</span></label>
+      <textarea id="video-caption" maxlength="500" placeholder="What's the story behind this creation?…" aria-describedby="video-caption-count"></textarea>
+      <div class="composer-footer video-caption-footer"><span>A few words help people discover your work.</span><span id="video-caption-count" aria-live="polite">0 / 500</span></div>
       <p id="video-upload-message" class="video-upload-message" role="status" aria-live="polite"></p>
       <div class="dialog-bottom"><button type="button" class="outline-button" onclick="document.getElementById('video-dialog').close()">Cancel</button><button class="primary-button" id="publish-video" type="submit">Publish video ↗</button></div>
     </form>
@@ -500,7 +949,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="./supabase-config.js"></script>
   <script src="./vendor/supabase.js?v=20261213-global-name-fix"></script>
-  <script src="./app.js?v=20261214-signin-validation-fix-v1"></script>
+  <script src="./app.js?v=20261216-home-buttons-fix-v1"></script>
 <script>
 /* Keep the header sign-in entry point working even if an earlier app module fails. */
 (function () {
@@ -613,5 +1062,113 @@
   });
 })();
 </script>
+<script>
+(function(){
+  var host=document.getElementById("magic-motes"),toggle=document.getElementById("magic-toggle");
+  if(host){var count=window.matchMedia&&window.matchMedia("(max-width: 600px)").matches?18:34;for(var i=0;i<count;i++){var mote=document.createElement("span");mote.className="magic-mote";mote.style.setProperty("--x",(Math.random()*100)+"%");mote.style.setProperty("--delay",(-Math.random()*24)+"s");mote.style.setProperty("--duration",(14+Math.random()*20)+"s");mote.style.setProperty("--drift",((Math.random()-.5)*100)+"px");mote.style.setProperty("--size",(2+Math.random()*4)+"px");host.appendChild(mote);}}
+  if(toggle){toggle.addEventListener("click",function(){var off=document.body.classList.toggle("magic-effects-off");toggle.setAttribute("aria-pressed",String(!off));toggle.textContent=off?"✧ Magic off":"✧ Magic on";});}
+})();
+</script>
+
+<script>
+(function(){
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var colors=["#55d9d0","#8c9cff","#d99bea","#ffabc9","#f5d58d"];
+  document.addEventListener("pointerdown",function(e){
+    if(e.target.closest("input,textarea,select,[contenteditable=true]"))return;
+    var burst=document.createElement("span");burst.className="magic-burst";
+    burst.style.left=e.clientX+"px";burst.style.top=e.clientY+"px";
+    for(var i=0;i<7;i++){
+      var star=document.createElement("i");var angle=(Math.PI*2*i/7)+(Math.random()*.22);
+      var distance=22+Math.random()*28;
+      star.textContent=i%3===0?"✧":"✦";
+      star.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+      star.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+      star.style.setProperty("--spark-color",colors[i%colors.length]);
+      star.style.setProperty("--spark-delay",i*16+"ms");
+      burst.appendChild(star);
+    }
+    document.body.appendChild(burst);
+    burst.addEventListener("animationend",function(){burst.remove();},{once:true});
+  },{passive:true});
+})();
+</script>
+
+  <dialog id="notifications-dialog" class="notifications-dialog" aria-labelledby="notifications-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">THE LATEST FROM YOUR WORLD</span><h2 id="notifications-title">Notifications</h2><p id="notification-status">Your creator activity, all in one place.</p></div>
+      <button type="button" class="dialog-close" id="notifications-close" aria-label="Close notifications">×</button>
+    </div>
+    <div class="notifications-toolbar"><span id="notification-unread-label">You're all caught up.</span><button type="button" id="notifications-mark-all" class="notifications-mark-all">Mark all read</button></div>
+    <div id="notifications-list" class="notifications-list" aria-live="polite"><p class="subcopy">Sign in to see your notifications.</p></div>
+  </dialog>
+  <dialog id="inbox-dialog" class="inbox-dialog" aria-labelledby="inbox-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">YOUR CREATOR CONNECTIONS</span><h2 id="inbox-title">Your inbox</h2><p>Private conversations with creators.</p></div>
+      <button type="button" class="dialog-close" id="inbox-close" aria-label="Close inbox">×</button>
+    </div>
+    <div id="inbox-list" class="inbox-list" aria-live="polite"><p class="subcopy">Sign in to see your conversations.</p></div>
+  </dialog>
+  <dialog id="message-thread-dialog" class="message-thread-dialog" aria-labelledby="message-thread-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">PRIVATE CREATOR CHAT</span><h2 id="message-thread-title">Conversation</h2><p id="message-thread-status" role="status" aria-live="polite">Loading conversation…</p></div>
+      <button type="button" class="dialog-close" id="message-thread-close" aria-label="Close conversation">×</button>
+    </div>
+    <div id="message-thread-list" class="message-thread-list" aria-live="polite"></div>
+    <form id="message-form" class="message-form">
+      <label for="message-input">Your message</label>
+      <div class="message-compose-row"><textarea id="message-input" maxlength="2000" rows="2" placeholder="Write a kind message…" required></textarea><button type="submit" class="primary-button" id="message-send">Send ↗</button></div>
+      <small>Keep it kind. You can only message creators who accept messages.</small>
+    </form>
+  </dialog>
+  <dialog id="comment-dialog" class="comment-dialog" aria-labelledby="comment-dialog-title">
+    <div class="comment-dialog-header">
+      <div><span class="eyebrow">THE COMMUNITY</span><h2 id="comment-dialog-title">Comments</h2><p>Join the conversation.</p></div>
+      <button type="button" class="dialog-close" id="comment-close" aria-label="Close comments">×</button>
+    </div>
+    <div id="comment-post-list" class="comment-post-list" aria-live="polite"><p class="subcopy">Comments will appear here.</p></div>
+    <form id="comment-form" class="comment-form">
+      <label for="comment-input">Add a comment</label>
+      <textarea id="comment-input" maxlength="1000" rows="3" placeholder="Write something kind…" required></textarea>
+      <div class="comment-form-footer"><small>Up to 1,000 characters.</small><button type="submit" class="primary-button" id="comment-submit">Post comment</button></div>
+    </form>
+  </dialog>
+<script>
+(function(){
+  var prompts=[
+    {category:"ART & DESIGN",value:"art",title:"Give an everyday object a magical makeover.",description:"Choose something ordinary nearby and redesign it as if it belongs in a fantasy world."},
+    {category:"GAMING",value:"gaming",title:"Invent a world with one impossible rule.",description:"Imagine a game world where gravity, time, or sound works differently. What would players discover?"},
+    {category:"MUSIC",value:"music",title:"Create the soundtrack to a perfect moment.",description:"Pick a feeling—wonder, courage, nostalgia, or mischief—and describe the sound that brings it to life."},
+    {category:"COMEDY",value:"comedy",title:"Turn a tiny inconvenience into an epic story.",description:"Give an everyday mishap a dramatic title, an unexpected twist, and a ridiculous ending."},
+    {category:"FILM & VIDEO",value:"film",title:"Tell a story without saying a single word.",description:"Plan a short visual scene using only expressions, movement, setting, and sound."},
+    {category:"LEARNING",value:"learning",title:"Explain something tricky like it is pure magic.",description:"Choose a skill or idea you know and make it easy, friendly, and fun for a beginner."},
+    {category:"LIFESTYLE",value:"lifestyle",title:"Show the little thing that makes your day brighter.",description:"Share a place, ritual, object, or moment that brings a bit of joy into your everyday life."},
+    {category:"GENERAL",value:"general",title:"Create a postcard from a place that does not exist.",description:"Give your imaginary destination a name, a feeling, and one detail visitors would never forget."},
+    {category:"ART & DESIGN",value:"art",title:"Design a creature inspired by the weather.",description:"Would a thunderstorm become a gentle giant, a tiny trickster, or something nobody has seen before?"},
+    {category:"FILM & VIDEO",value:"film",title:"Open your story with a mysterious sound.",description:"Imagine the first five seconds of a film. What do we hear, what do we see, and what question pulls us in?"}
+  ];
+  var title=document.getElementById("daily-spark-title"),description=document.getElementById("daily-spark-description"),category=document.getElementById("daily-spark-category"),status=document.getElementById("daily-spark-status"),refresh=document.getElementById("daily-spark-refresh"),use=document.getElementById("daily-spark-use");
+  if(!title||!description||!category||!refresh||!use)return;
+  var day=Math.floor(Date.now()/86400000),index=day%prompts.length;
+  function showPrompt(next,announcement){
+    index=(next+prompts.length)%prompts.length;
+    var item=prompts[index];title.textContent=item.title;description.textContent=item.description;category.textContent=item.category;
+    if(status)status.textContent=announcement||"A little idea can become something wonderful.";
+  }
+  showPrompt(index);
+  refresh.addEventListener("click",function(){var next=index;while(next===index)next=Math.floor(Math.random()*prompts.length);showPrompt(next,"Fresh spark unlocked. Make it your own! ✨");});
+  use.addEventListener("click",function(){
+    var item=prompts[index];
+    try{localStorage.setItem("tiknation-post-draft-v1",JSON.stringify({text:item.title+" "+item.description,category:item.value,updatedAt:Date.now()}));}
+    catch(error){if(status)status.textContent="Your spark is ready—open Create Studio to start your post.";return;}
+    var createTab=document.querySelector('[data-go="create"]');
+    if(createTab)createTab.click();
+    var composer=document.getElementById("new-post");
+    if(composer)composer.click();
+    if(status)status.textContent="Your spark is in the composer. Shape it into your own creation! ✨";
+  });
+})();
+</script>
+
 </body>
 </html>

@@ -1,18 +1,40 @@
-const CACHE = "tiknation-shell-v83";
-const CORE = ["./", "./index.html", "./styles.css", "./manifest.json"];
+const CACHE = "tiknation-shell-v131";
+const CORE = [
+  "./",
+  "./index.html",
+  "./safety-handbook.html",
+  "./styles.css",
+  "./magic-world.css?v=20261216-rebuild-v1",
+  "./app.js",
+  "./supabase-config.js",
+  "./vendor/supabase.js?v=20261213-global-name-fix",
+  "./manifest.json",
+  "./tiknation-icon.svg"
+];
+
+self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(CORE))
-      .then(() => self.skipWaiting())
+      .then(cache => Promise.allSettled(CORE.map(asset => cache.add(asset))))
+      .then(results => {
+        const failed = results.filter(result => result.status === "rejected").length;
+        if (failed) console.warn(`[TikNation] ${failed} optional shell asset(s) could not be cached.`);
+        return self.skipWaiting();
+      })
   );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys.filter(key => key.startsWith("tiknation-shell-") && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -31,12 +53,10 @@ self.addEventListener("fetch", event => {
     path.endsWith("/tiknation");
   const isAppScript = path.endsWith("/app.js") || path.endsWith("/holovision.js") ||
     path.endsWith("/supabase-config.js");
+  const isStylesheet = path.endsWith("/styles.css") || path.endsWith("/magic-world.css");
 
-  const isStylesheet = path.endsWith("/styles.css");
-
-  // Always check the deployed stylesheet first so visual updates cannot be
-  // hidden behind an older cache entry. Keep a cached copy for offline use.
-  if (isStylesheet) {
+  // Prefer the newest deployed app shell, while keeping the last good copy offline.
+  if (isStylesheet || isHtml || isAppScript) {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then(response => {
@@ -46,22 +66,12 @@ self.addEventListener("fetch", event => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("./styles.css")))
-    );
-    return;
-  }
-
-  if (isHtml || isAppScript) {
-    event.respondWith(
-      fetch(request, { cache: "no-store" })
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+        .catch(() => caches.match(request, { ignoreSearch: true }).then(cached => {
+          if (cached) return cached;
+          if (isStylesheet) return caches.match("./styles.css");
+          if (isAppScript) return caches.match("./app.js");
+          return caches.match("./index.html");
+        }))
     );
     return;
   }

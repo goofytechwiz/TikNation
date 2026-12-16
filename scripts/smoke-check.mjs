@@ -1,0 +1,129 @@
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+const root = new URL("../", import.meta.url);
+const [html, sw, manifestText] = await Promise.all([
+  readFile(new URL("index.html", root), "utf8"),
+  readFile(new URL("sw.js", root), "utf8"),
+  readFile(new URL("manifest.json", root), "utf8")
+]);
+
+const localAssets = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
+  .map(match => match[1])
+  .filter(value => value.startsWith("./") && !value.startsWith("./#"));
+for (const asset of localAssets) {
+  const cleanPath = decodeURIComponent(asset.split("?")[0].split("#")[0]);
+  try {
+    await readFile(new URL(cleanPath, root));
+  } catch {
+    assert.fail(`HTML references a missing local asset: ${asset}`);
+  }
+}
+
+const elementIds = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const duplicateIds = elementIds.filter((id, index) => elementIds.indexOf(id) !== index);
+assert.deepEqual([...new Set(duplicateIds)], [], "HTML element IDs must be unique");
+
+const pageIds = new Set([...html.matchAll(/<section[^>]*\bid=["']page-([^"']+)["']/g)].map(match => match[1]));
+const navigationTargets = [...html.matchAll(/\bdata-page=["']([^"']+)["']/g)].map(match => match[1]);
+for (const target of navigationTargets) {
+  assert.ok(pageIds.has(target), `Navigation points to a missing page: ${target}`);
+}
+assert.ok(pageIds.has("profile"), "Creator profile page must remain available");
+assert.ok(html.includes('id="profile-stat-creations"') && html.includes('id="profile-stat-followers"') && html.includes('id="profile-stat-following"'), "Creator profile statistics must use data-bound elements");
+const profileStats = html.match(/<div class="stats"[^>]*>[\s\S]*?<\/div>/)?.[0] || "";
+assert.doesNotMatch(profileStats, /<strong>\s*\d+\s*<\/strong>/, "Profile statistics must not contain fabricated hardcoded numbers");
+
+const app = await readFile(new URL("app.js", root), "utf8");
+assert.ok(app.includes('else if (currentUser)') && app.includes('Profile unavailable'), "Signed-in users without a loaded profile must not be shown the demo profile");
+assert.ok(app.includes('currentProfile.id === currentUser.id'), "Authenticated profile data must belong to the active user");
+assert.ok(app.includes('authStateRevision'), "Startup session restoration must guard against stale auth events");
+assert.ok(app.includes('creatorPortfolioError') && app.includes('"Unavailable"'), "Creator metrics must distinguish unavailable data from real zero counts");
+
+const privacyMigration = await readFile(new URL("supabase/migrations/20261214213000_remove_legacy_public_follow_read_policy.sql", root), "utf8");
+assert.match(privacyMigration, /drop policy if exists "Enable read access for all users" on public\.follows/i, "Follow privacy migration must remove the legacy unconditional public-read policy");
+
+const profileGrantsMigration = await readFile(new URL("supabase/migrations/20261214213500_restrict_profiles_client_column_privileges.sql", root), "utf8");
+assert.ok(profileGrantsMigration.includes("revoke select, insert, update on table public.profiles from anon, authenticated"), "Profile migration must remove broad client table privileges");
+assert.ok(profileGrantsMigration.includes("grant select (id, username, display_name, bio, avatar_url)"), "Anonymous profile access must be limited to public fields");
+assert.ok(profileGrantsMigration.includes("grant update (display_name, bio, avatar_url)"), "Signed-in profile updates must be limited to editable public fields");
+
+const groupDiscussionMigration = await readFile(new URL("supabase/migrations/20261214221500_revoke_anon_group_discussion_access.sql", root), "utf8");
+assert.ok(groupDiscussionMigration.includes("revoke all privileges on table public.community_discussion_posts from anon"), "Group discussion posts must not grant anonymous table access");
+assert.ok(groupDiscussionMigration.includes("revoke all privileges on table public.community_discussion_comments from anon"), "Group discussion comments must not grant anonymous table access");
+
+
+
+
+
+
+const volunteerMigration = await readFile(new URL("supabase/migrations/20261214233000_create_safety_media_volunteer_applications.sql", root), "utf8");
+assert.match(volunteerMigration, /enable row level security/i, "Volunteer applications must enforce RLS");
+assert.match(volunteerMigration, /revoke all privileges on table public\.safety_media_volunteer_applications from anon, authenticated/i, "Volunteer application table must revoke broad client privileges");
+assert.match(volunteerMigration, /using \(\(select auth\.uid\(\)\) = user_id\)/i, "Volunteer application reads must be owner-only");
+assert.match(volunteerMigration, /status = 'withdrawn'/i, "Volunteers must be able to withdraw their own application");
+assert.ok(html.includes('id="safety-volunteer-form"') && html.includes('id="safety-volunteer-media-consent"'), "Safety Center must expose the volunteer form and separate media consent");
+assert.ok(app.includes('safety_media_volunteer_applications') && app.includes('media_consent:mediaConsent'), "Volunteer consent choices must be saved to the private application table");
+assert.ok(app.includes('loadSafetyVolunteerStatus()'), "Safety Center must load the signed-in user's volunteer application status");
+assert.ok(html.includes('id="safety-volunteer-refresh"') && app.includes('addEventListener("click",loadSafetyVolunteerStatus)'), "Volunteers must be able to refresh their private application status");
+assert.ok(!app.includes("review workflow is not live yet"), "Application receipt must not claim the connected founder review workflow is unavailable");
+const safetyWorkflows = await readFile(new URL("supabase/migrations/20261215010000_add_safety_volunteer_age_and_asset_release_workflows.sql", root), "utf8");
+assert.match(safetyWorkflows, /enable row level security/gi, "Age and release tables must enforce RLS");
+assert.match(safetyWorkflows, /moderator_private\.assert_tiknation_founder\(\)/, "Age and release review RPCs must require founder authorization");
+assert.match(safetyWorkflows, /revoke all on function public\.tiknation_founder_review_safety_media_release/, "Asset release review RPC must not be public");
+assert.ok(html.includes('id="safety-age-verification-form"') && html.includes('id="safety-media-release-form"'), "Safety Center must expose age verification and asset-specific release request forms");
+assert.ok(app.includes('tiknation_founder_review_safety_age_verification') && app.includes('tiknation_founder_review_safety_media_release'), "Founder Lock Room must review age and asset release requests");
+const mediaChannelMigration = await readFile(new URL("supabase/migrations/20261215010500_constrain_safety_media_release_channels.sql", root), "utf8");
+assert.match(mediaChannelMigration, /channels <@ array/i, "Media release placements must be restricted to approved channel choices");
+assert.ok(app.includes('data-release-action') && app.includes('update({status:nextStatus})'), "Volunteers must be able to withdraw or request stop-use for their asset-specific releases");
+const releaseRevocationMigration = await readFile(new URL("supabase/migrations/20261215011000_add_media_release_revocation_workflow.sql", root), "utf8");
+assert.match(releaseRevocationMigration, /cascade_safety_volunteer_withdrawal/, "Withdrawing a volunteer application must cascade to pending media requests");
+assert.ok(app.includes('data-release-action="revoke"') && app.includes('revocation_requested'), "Volunteers must be able to request that future use of a recorded asset stop");
+assert.ok(!html.includes('type="file" id="safety'), "Safety volunteer flow must not accept identity documents or media uploads");
+const ageCancellationMigration = await readFile(new URL("supabase/migrations/20261215013500_cancel_age_checks_when_volunteer_application_closes.sql", root), "utf8");
+assert.match(ageCancellationMigration, /status = 'cancelled'/i, "Closing a volunteer application must cancel pending age checks");
+assert.match(ageCancellationMigration, /new\.status in \('withdrawn'\s*,\s*'rejected'\)/i, "Age-check cancellation must cover both withdrawn and rejected applications");
+assert.ok(app.includes('age.data.status==="cancelled"') && app.includes('row?.status==="rejected"'), "Volunteer status UI must explain cancelled age checks and rejected applications");
+
+
+const safetyVolunteerReviewMigration = await readFile(new URL("supabase/migrations/20261215001500_add_founder_review_for_safety_volunteers.sql", root), "utf8");
+assert.match(safetyVolunteerReviewMigration, /moderator_private\.assert_tiknation_founder\(\)/, "Volunteer review RPCs must require founder authorization");
+assert.match(safetyVolunteerReviewMigration, /revoke all on function public\.tiknation_founder_list_safety_volunteer_applications\(\) from public, anon/i, "Volunteer review queue must not be public");
+assert.ok(html.includes('id="online-safety-learning-title"') && html.includes("NCMEC NetSmartz videos"), "Safety Center must include child-safety education and trusted video resources");
+assert.ok(html.includes('id="trafficking-learning-title"') && html.includes('National Human Trafficking Hotline') && html.includes('DHS Blue Campaign'), "Safety Center must teach trafficking awareness and link to trusted help and videos");
+assert.ok(html.includes('id="scam-learning-title"') && html.includes('FTC · scam-prevention videos') && html.includes('FBI · fraud and scam warning videos'), "Safety Center must cover common online scams with trusted video resources");
+assert.ok(html.includes('data-quiz="trafficking"') && html.includes('data-quiz="scams"') && html.includes('data-quiz="decoys"'), "Safety Center must include knowledge checks for all three learning paths");
+assert.ok(html.includes("Gift card scams: gift cards are for gifts, not payments") && html.includes("FTC video · Report gift cards used in a scam"), "Scam lessons must cover gift-card scams and link to an official FTC video");
+assert.ok(html.includes("AI voice-cloning and family-emergency scams") && html.includes("verify the emergency through a number you already know"), "Scam lessons must teach safe verification of AI voice-clone emergencies");
+assert.ok(html.includes("Fake check and overpayment scams") && html.includes("Recovery scams"), "Scam lessons must cover additional common fraud patterns");
+assert.ok(html.includes('id="scam-reporting-title"') && html.includes("Report fraud to the Federal Trade Commission") && html.includes("FBI Internet Crime Complaint Center (IC3)"), "Safety Center must include a scam reporting directory");
+assert.ok(html.includes("NCMEC CyberTipline") && html.includes("National Human Trafficking Hotline") && html.includes("Pennsylvania consumer help"), "Reporting directory must include child-safety, trafficking, and Pennsylvania routes");
+assert.ok(html.includes("Elder_Fraud_Tri-fold.pdf") && html.includes("scams%20booklet.pdf"), "Safety Center must link to official printable scam-awareness PDFs");
+assert.ok(html.includes('data-quiz="reporting"'), "Safety Center must include a reporting knowledge check");
+assert.ok((html.match(/data-quiz-answer=/g) || []).length >= 33, "Safety Center must retain and expand interactive quiz questions");
+assert.ok(app.includes('closest("[data-quiz-answer]")') && app.includes("quiz-correct"), "Safety Center quiz answers must be interactive and provide feedback");
+
+assert.ok(html.includes('id="safety-volunteer-review-list"'), "Founder Lock Room must include the private volunteer review queue");
+assert.ok(app.includes('tiknation_founder_list_safety_volunteer_applications') && app.includes('tiknation_founder_review_safety_volunteer_application'), "Founder review UI must call the protected review RPCs");
+
+const requiredIds = [
+  "main-content",
+  "connection-status",
+  "app-update-status",
+  "app-update-button",
+  "notifications-dialog",
+  "inbox-dialog",
+  "auth-dialog"
+];
+for (const id of requiredIds) {
+  assert.match(html, new RegExp(`id=["']${id}["']`), `Missing required app element: #${id}`);
+}
+
+const manifest = JSON.parse(manifestText);
+assert.ok(manifest.name && manifest.short_name, "PWA manifest needs name and short_name");
+assert.ok(manifest.start_url && manifest.display, "PWA manifest needs start_url and display mode");
+assert.match(sw, /const CACHE = ["']tiknation-shell-v\d+["']/, "Service worker cache version is missing");
+assert.match(sw, /SKIP_WAITING/, "Service worker update handoff is missing");
+
+console.log(`TikNation smoke checks passed: ${localAssets.length} local asset references, ${requiredIds.length} core UI anchors, valid PWA manifest, and service-worker update hooks.`);
