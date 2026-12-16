@@ -2278,3 +2278,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(max-width:760px){.academy-habit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.academy-video-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.academy-home-nudge{align-items:flex-start;flex-wrap:wrap}.academy-home-nudge>div{min-width:calc(100% - 60px)}.academy-home-nudge button{width:100%}.academy-hacker-grid,.academy-incident-grid{grid-template-columns:1fr}.academy-hacker-card{padding:12px}.academy-progress-top{display:grid}.academy-progress-count{justify-self:start}.academy-video-thumb{min-height:80px}}
 @media(prefers-reduced-motion:reduce){.academy-progress-track i,.academy-video-card{transition:none}.academy-video-card:hover{transform:none}}
+
+.academy-complete-button{display:inline-flex;align-self:flex-start;margin-top:9px;padding:7px 9px;border:1px solid #d9e7e3;border-radius:999px;background:#f2fbf6;color:#4c806a;font-size:9px;font-weight:900;cursor:pointer}.academy-complete-button:hover{background:#e7f8ef}.academy-complete-button:focus-visible{outline:3px solid #9ccbf4;outline-offset:2px}
