@@ -971,7 +971,59 @@
     });
   })();
   </script>
-  <script src="./app.js?v=20261216-auth-session-verify-v4"></script>
+  
+
+
+
+
+
+
+
+
+
+  <dialog id="notifications-dialog" class="notifications-dialog" aria-labelledby="notifications-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">THE LATEST FROM YOUR WORLD</span><h2 id="notifications-title">Notifications</h2><p id="notification-status">Your creator activity, all in one place.</p></div>
+      <button type="button" class="dialog-close" id="notifications-close" aria-label="Close notifications">×</button>
+    </div>
+    <div class="notifications-toolbar"><span id="notification-unread-label">You're all caught up.</span><button type="button" id="notifications-mark-all" class="notifications-mark-all">Mark all read</button></div>
+    <div id="notifications-list" class="notifications-list" aria-live="polite"><p class="subcopy">Sign in to see your notifications.</p></div>
+  </dialog>
+  <dialog id="inbox-dialog" class="inbox-dialog" aria-labelledby="inbox-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">YOUR CREATOR CONNECTIONS</span><h2 id="inbox-title">Your inbox</h2><p>Private conversations with creators.</p></div>
+      <button type="button" class="dialog-close" id="inbox-close" aria-label="Close inbox">×</button>
+    </div>
+    <div id="inbox-list" class="inbox-list" aria-live="polite"><p class="subcopy">Sign in to see your conversations.</p></div>
+  </dialog>
+  <dialog id="message-thread-dialog" class="message-thread-dialog" aria-labelledby="message-thread-title">
+    <div class="message-dialog-head">
+      <div><span class="eyebrow">PRIVATE CREATOR CHAT</span><h2 id="message-thread-title">Conversation</h2><p id="message-thread-status" role="status" aria-live="polite">Loading conversation…</p></div>
+      <button type="button" class="dialog-close" id="message-thread-close" aria-label="Close conversation">×</button>
+    </div>
+    <div id="message-thread-list" class="message-thread-list" aria-live="polite"></div>
+    <form id="message-form" class="message-form">
+      <label for="message-input">Your message</label>
+      <div class="message-compose-row"><textarea id="message-input" maxlength="2000" rows="2" placeholder="Write a kind message…" required></textarea><button type="submit" class="primary-button" id="message-send">Send ↗</button></div>
+      <small>Keep it kind. You can only message creators who accept messages.</small>
+    </form>
+  </dialog>
+  <dialog id="comment-dialog" class="comment-dialog" aria-labelledby="comment-dialog-title">
+    <div class="comment-dialog-header">
+      <div><span class="eyebrow">THE COMMUNITY</span><h2 id="comment-dialog-title">Comments</h2><p>Join the conversation.</p></div>
+      <button type="button" class="dialog-close" id="comment-close" aria-label="Close comments">×</button>
+    </div>
+    <div id="comment-post-list" class="comment-post-list" aria-live="polite"><p class="subcopy">Comments will appear here.</p></div>
+    <form id="comment-form" class="comment-form">
+      <label for="comment-input">Add a comment</label>
+      <textarea id="comment-input" maxlength="1000" rows="3" placeholder="Write something kind…" required></textarea>
+      <div class="comment-form-footer"><small>Up to 1,000 characters.</small><button type="submit" class="primary-button" id="comment-submit">Post comment</button></div>
+    </form>
+  </dialog>
+
+
+
+<script src="./app.js?v=20261216-startup-order-v5"></script>
 <script>
 /* Independent sign-in fallback: used only if app.js failed before binding auth. */
 (function () {
@@ -1068,8 +1120,6 @@
   });
 })();
 </script>
-
-
 <script>
 (function(){
   var stage=document.getElementById("holo-stage");
@@ -1158,7 +1208,6 @@
   if(toggle){toggle.addEventListener("click",function(){var off=document.body.classList.toggle("magic-effects-off");toggle.setAttribute("aria-pressed",String(!off));toggle.textContent=off?"✧ Magic off":"✧ Magic on";});}
 })();
 </script>
-
 <script>
 (function(){
   if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -1182,46 +1231,6 @@
   },{passive:true});
 })();
 </script>
-
-  <dialog id="notifications-dialog" class="notifications-dialog" aria-labelledby="notifications-title">
-    <div class="message-dialog-head">
-      <div><span class="eyebrow">THE LATEST FROM YOUR WORLD</span><h2 id="notifications-title">Notifications</h2><p id="notification-status">Your creator activity, all in one place.</p></div>
-      <button type="button" class="dialog-close" id="notifications-close" aria-label="Close notifications">×</button>
-    </div>
-    <div class="notifications-toolbar"><span id="notification-unread-label">You're all caught up.</span><button type="button" id="notifications-mark-all" class="notifications-mark-all">Mark all read</button></div>
-    <div id="notifications-list" class="notifications-list" aria-live="polite"><p class="subcopy">Sign in to see your notifications.</p></div>
-  </dialog>
-  <dialog id="inbox-dialog" class="inbox-dialog" aria-labelledby="inbox-title">
-    <div class="message-dialog-head">
-      <div><span class="eyebrow">YOUR CREATOR CONNECTIONS</span><h2 id="inbox-title">Your inbox</h2><p>Private conversations with creators.</p></div>
-      <button type="button" class="dialog-close" id="inbox-close" aria-label="Close inbox">×</button>
-    </div>
-    <div id="inbox-list" class="inbox-list" aria-live="polite"><p class="subcopy">Sign in to see your conversations.</p></div>
-  </dialog>
-  <dialog id="message-thread-dialog" class="message-thread-dialog" aria-labelledby="message-thread-title">
-    <div class="message-dialog-head">
-      <div><span class="eyebrow">PRIVATE CREATOR CHAT</span><h2 id="message-thread-title">Conversation</h2><p id="message-thread-status" role="status" aria-live="polite">Loading conversation…</p></div>
-      <button type="button" class="dialog-close" id="message-thread-close" aria-label="Close conversation">×</button>
-    </div>
-    <div id="message-thread-list" class="message-thread-list" aria-live="polite"></div>
-    <form id="message-form" class="message-form">
-      <label for="message-input">Your message</label>
-      <div class="message-compose-row"><textarea id="message-input" maxlength="2000" rows="2" placeholder="Write a kind message…" required></textarea><button type="submit" class="primary-button" id="message-send">Send ↗</button></div>
-      <small>Keep it kind. You can only message creators who accept messages.</small>
-    </form>
-  </dialog>
-  <dialog id="comment-dialog" class="comment-dialog" aria-labelledby="comment-dialog-title">
-    <div class="comment-dialog-header">
-      <div><span class="eyebrow">THE COMMUNITY</span><h2 id="comment-dialog-title">Comments</h2><p>Join the conversation.</p></div>
-      <button type="button" class="dialog-close" id="comment-close" aria-label="Close comments">×</button>
-    </div>
-    <div id="comment-post-list" class="comment-post-list" aria-live="polite"><p class="subcopy">Comments will appear here.</p></div>
-    <form id="comment-form" class="comment-form">
-      <label for="comment-input">Add a comment</label>
-      <textarea id="comment-input" maxlength="1000" rows="3" placeholder="Write something kind…" required></textarea>
-      <div class="comment-form-footer"><small>Up to 1,000 characters.</small><button type="submit" class="primary-button" id="comment-submit">Post comment</button></div>
-    </form>
-  </dialog>
 <script>
 (function(){
   var prompts=[
@@ -1258,6 +1267,5 @@
   });
 })();
 </script>
-
 </body>
 </html>
