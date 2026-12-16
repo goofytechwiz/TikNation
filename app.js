@@ -57,10 +57,26 @@ function renderDiscoverFeed(){
  if(copy)copy.textContent=query?found.length+" result"+(found.length===1?"":"s")+" for “"+discoverQuery.trim()+"”":found.length+" creation"+(found.length===1?"":"s")+" to explore";
  host.innerHTML=found.length?found.map(postCard).join(""):'<div class="discover-empty"><span>✧</span><strong>No creations found just yet.</strong><p>Try another search or choose a different creative world.</p><button type="button" class="discover-reset" id="discover-reset">Show me everything ↗</button></div>';
 }
+function renderDiscoverCreators(){
+ const host=$("#discover-creators-grid");if(!host)return;
+ const unique=new Map();
+ posts.filter(post=>post&&post.remote&&post.user_id).forEach(post=>{
+  const id=String(post.user_id);if(!unique.has(id))unique.set(id,{id,name:post.name||"TikNation creator",initial:post.initial||"T",count:0,latest:post.created_at||"",category:post.category||"Creator"});
+  const creator=unique.get(id);creator.count++;
+  if(post.created_at&&(!creator.latest||new Date(post.created_at)>new Date(creator.latest))){creator.latest=post.created_at;creator.category=post.category||"Creator"}
+ });
+ const creators=Array.from(unique.values()).sort((a,b)=>b.count-a.count||new Date(b.latest||0)-new Date(a.latest||0)).slice(0,8);
+ if(!creators.length){
+  host.innerHTML='<div class="discover-creators-empty"><span>✧</span><strong>Your next favorite creator is waiting.</strong><p>As creators share public posts, their profiles will appear here. No made-up accounts or activity.</p></div>';
+  return;
+ }
+ host.innerHTML=creators.map((creator,index)=>'<article class="discover-creator-card creator-tone-'+(index%4)+'"><div class="discover-creator-card-top"><span class="discover-creator-avatar">'+escaped(String(creator.initial).slice(0,1).toUpperCase())+'</span><span class="discover-creator-spark" aria-hidden="true">✦</span></div><strong class="discover-creator-name">'+escaped(creator.name)+'</strong><small class="discover-creator-meta">'+escaped(creator.category)+' · '+creator.count+' public '+(creator.count===1?'creation':'creations')+'</small><button type="button" class="discover-creator-open" data-view-creator="'+escaped(creator.id)+'" data-creator-username="'+escaped(creator.name)+'">Meet creator ↗</button></article>').join("");
+}
 function renderPosts(){
  const feed=$("#home-feed");
  if(feed)feed.innerHTML=posts.length?posts.map(postCard).join(""):'<div class="feed-empty"><span>✦</span><strong>The community is just getting started.</strong><p>Real creator posts will appear here as people share them. No demo posts or made-up activity.</p><button type="button" class="primary-button" id="feed-create-first">Share your first creation ↗</button></div>';
  $("#feed-create-first")?.addEventListener("click",()=>{if(!currentUser){openAuthDialog();setAuthMode("signin");return}$("#new-post")?.click()});
+ renderDiscoverCreators();
  renderDiscoverFeed();
 }
 
