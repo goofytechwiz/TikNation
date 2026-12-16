@@ -196,3 +196,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 #page-home .section-heading .eyebrow{color:#65518a!important}
 #page-home .live-strip,#page-home .home-more-drawer{background:linear-gradient(110deg,#ffe0e9,#fff0cb 48%,#d9f8f1)!important}
 @media(max-width:700px){#page-home .welcome-row .subcopy{font-size:14px}#page-home .hero-copy p{font-size:14px}}
+
+
+/* HOME WORLD CONTINUATION — richer lower sections, readable cards */
+#page-home .live-strip{background:linear-gradient(115deg,#d8f8f1,#dce4ff 52%,#ffe0ec)!important;border:1px solid #fff!important;color:#2f3b58!important}
+#page-home .feed-switch{background:linear-gradient(100deg,#ffd2e2,#e2d9ff,#c9f4e8)!important;border:1px solid #fff!important}
+#page-home .feed-switch-button{color:#4b426e!important;font-weight:750!important}
+#page-home .feed-switch-button.is-active{background:#fff!important;color:#6d43b5!important;box-shadow:0 4px 14px #59408035!important}
+#page-home .feed-mode-status{color:#465674!important}
+#page-home .feed .post-card{background:linear-gradient(145deg,#fff 0%,#fff7fb 48%,#f1faff 100%)!important;border:1px solid #e9dcff!important;color:#303a56!important;box-shadow:0 12px 28px #57447d20!important}
+#page-home .home-more-drawer{background:linear-gradient(115deg,#ffdce8 0%,#ffedc9 38%,#e4ddff 72%,#d0f7ed 100%)!important;border:1px solid #fff!important}
+#page-home .home-more-drawer>summary{color:#35405d!important;font-weight:800!important}
+#page-home .home-more-drawer>summary small{color:#53617d!important}
+#page-home .daily-spark-card{background:linear-gradient(120deg,#ffcfdf 0%,#ffe7b2 48%,#d8d1ff 100%)!important;color:#303653!important}
+#page-home .daily-spark-copy h2,#page-home .daily-spark-copy p,#page-home .daily-spark-copy strong{color:#303653!important}
+#page-home .daily-spark-actions button{box-shadow:0 6px 16px #604b8b25!important}
+#page-home .creator-adventure{background:linear-gradient(125deg,#d8f8f1 0%,#e0e3ff 48%,#ffdbe9 100%)!important;color:#303653!important}
+#page-home .creator-adventure h2,#page-home .creator-adventure p,#page-home .creator-adventure strong,#page-home .creator-adventure .eyebrow{color:#303653!important}
+#page-home .adventure-quest{background:#ffffffd9!important;border:1px solid #fff!important;box-shadow:0 7px 18px #54447b18!important;color:#303653!important}
+#page-home .adventure-quest p,#page-home .adventure-quest small{color:#53617d!important}
+#page-home .adventure-quest button,#page-home .adventure-reward-row button{background:linear-gradient(110deg,#e95b9a,#8061d8)!important;color:#fff!important}
+#page-home .academy-home-nudge{background:linear-gradient(115deg,#d4f6ee,#dce4ff 52%,#ffe0ed)!important;color:#303653!important}
+#page-home .academy-home-copy strong,#page-home .academy-home-copy p,#page-home .academy-home-copy .eyebrow{color:#303653!important}
+#page-home .academy-home-cta{background:linear-gradient(110deg,#17a895,#6e6add)!important;color:#fff!important}
+#page-home .home-recovery-card{background:linear-gradient(115deg,#ffe3c1,#ffd7e8 52%,#e4ddff)!important;color:#303653!important}
+#page-home .home-recovery-copy h2,#page-home .home-recovery-copy p,#page-home .home-recovery-copy .eyebrow{color:#303653!important}
+#page-home .home-holo-card{background:linear-gradient(135deg,#d1f7ed,#dcd9ff 48%,#ffcfe2)!important;color:#303653!important}
+#page-home .home-holo-card h2,#page-home .home-holo-card p,#page-home .home-holo-card .eyebrow{color:#303653!important}
+#page-home .daily-spark-art,#page-home .adventure-reward-art{filter:saturate(1.3)!important}
+@media(max-width:700px){#page-home .daily-spark-card,#page-home .creator-adventure,#page-home .academy-home-nudge,#page-home .home-recovery-card{border-radius:22px!important}#page-home .adventure-quest{padding:13px!important}}
