@@ -2421,3 +2421,50 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(max-width:650px){.adventure-quest-grid{grid-template-columns:1fr}.adventure-quest{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}.adventure-quest p{min-height:0}.adventure-quest button{grid-column:auto;min-width:78px}.adventure-weekly-grid{grid-template-columns:1fr;gap:11px}.adventure-reward-row{grid-template-columns:auto minmax(0,1fr)}.adventure-reward-row button{grid-column:1/-1;width:100%}}
 @media(max-width:390px){.creator-adventure-heading{align-items:flex-start}.adventure-level{min-width:82px;padding:8px}.adventure-quest{grid-template-columns:auto minmax(0,1fr)}.adventure-quest button{grid-column:1/-1;width:100%}}
 @media(prefers-reduced-motion:reduce){.adventure-week-goal i b{transition:none}}
+
+
+/* Home refresh: put creators and the community feed before secondary features. */
+#page-home>.welcome-row{margin:2px 0 16px;padding:18px 22px;border-radius:22px}
+#page-home>.welcome-row .subcopy{margin-top:7px}
+#page-home>.hero-card{min-height:260px;border-radius:25px}
+#page-home>.hero-card .hero-art{min-height:260px}
+#page-home>.quick-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 25px}
+#page-home>.quick-links button{display:flex;align-items:center;gap:9px;min-height:58px;padding:11px 13px;border-radius:16px;background:linear-gradient(145deg,#fff,#fff8fc 65%,#f2fffb);font-size:12px;box-shadow:0 7px 20px #70568c12}
+#page-home>.quick-links button span{flex:0 0 31px;width:31px;height:31px;margin:0;border-radius:11px;font-size:17px}
+#page-home>.section-heading{margin-top:27px}
+#page-home>.feed-heading{margin-top:31px}
+#page-home>.feed{margin-bottom:24px}
+.home-more-drawer{margin:30px 0 18px;border:1px solid #e8def1;border-radius:22px;background:linear-gradient(135deg,#fffafd,#f5fffc);box-shadow:0 10px 28px #6e5b8810;overflow:hidden}
+.home-more-drawer>summary{display:flex;align-items:center;gap:13px;min-height:76px;padding:15px 18px;cursor:pointer;list-style:none}
+.home-more-drawer>summary::-webkit-details-marker{display:none}
+.home-more-summary-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#ffe0e9,#e8e0ff 55%,#dffff3);color:#8b65b7;font-size:22px}
+.home-more-drawer>summary>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.home-more-drawer>summary strong{color:#3d3859;font-size:13px}
+.home-more-drawer>summary small{color:#85819a;font-size:10px;line-height:1.4}
+.home-more-chevron{margin-left:auto;color:#8e78bd;font-size:23px;transition:transform .2s}
+.home-more-drawer[open] .home-more-chevron{transform:rotate(180deg)}
+.home-more-content{padding:0 17px 17px;border-top:1px solid #eee6f3}
+.home-more-content>.daily-spark-card,.home-more-content>.creator-adventure,.home-more-content>.academy-home-nudge,.home-more-content>.home-recovery-card,.home-more-content>.home-holo-card{margin-top:18px;margin-bottom:18px}
+.home-more-drawer:focus-within{outline:2px solid #a58be8;outline-offset:3px}
+@media(max-width:700px){
+ #page-home>.hero-card{grid-template-columns:1fr .72fr;min-height:230px}
+ #page-home>.hero-card .hero-art{min-height:230px}
+ #page-home>.hero-card .hero-copy{padding:22px}
+ #page-home>.quick-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #page-home>.quick-links button{min-height:54px;font-size:11px}
+}
+@media(max-width:480px){
+ #page-home>.welcome-row{padding:16px;border-radius:18px}
+ #page-home>.welcome-row h1{font-size:clamp(28px,8vw,37px)}
+ #page-home>.hero-card{grid-template-columns:1fr;min-height:0}
+ #page-home>.hero-card .hero-copy{padding:23px 21px 20px}
+ #page-home>.hero-card .hero-copy h2{font-size:31px;margin:14px 0 8px}
+ #page-home>.hero-card .hero-art{min-height:125px}
+ #page-home>.hero-card .hero-art:before{width:105px;height:105px}
+ #page-home>.hero-card .hero-art:after{width:165px;height:62px}
+ #page-home>.hero-card .hero-note{bottom:8%;left:8%;font-size:9px}
+ #page-home>.hero-card .hero-star{top:8%;right:18%;font-size:26px}
+ #page-home>.hero-card .hero-planet{right:16%;bottom:8%;font-size:23px}
+ .home-more-content{padding:0 11px 12px}
+ .home-more-drawer>summary{padding:13px}
+}
