@@ -954,7 +954,7 @@
 /* Keep the sign-in dialog from navigating/reloading if the app handler is late. */
 (function(){var f=document.getElementById("auth-form");if(!f)return;f.addEventListener("submit",function(e){e.preventDefault();},{capture:true});})();
 </script>
-  <script src="./app.js?v=20261216-auth-session-verify-v3"></script>
+  <script src="./app.js?v=20261216-auth-session-verify-v4"></script>
 <script>
 /* Independent sign-in fallback: used only if app.js failed before binding auth. */
 (function () {
@@ -998,9 +998,20 @@
         const result = await client.auth.signInWithPassword({ email, password });
         if (result.error) throw result.error;
       }
-      message.textContent = "Signed in! Loading your TikNation account…";
-      document.getElementById("auth-dialog").close();
-      window.location.reload();
+      const saved = await client.auth.getSession();
+      if (saved.error) throw saved.error;
+      if (!saved.data?.session?.user) {
+        throw new Error("Your sign-in was accepted, but TikNation could not save the session on this device. Please allow site storage and try again.");
+      }
+      window.__TIKNATION_AUTH_FALLBACK_SESSION = saved.data.session;
+      const accountButton = document.getElementById("auth-open");
+      if (accountButton) accountButton.textContent = "Sign out";
+      message.textContent = "Your account session is saved. TikNation's main app did not finish initializing, so please refresh the page once to finish loading your account.";
+      message.classList.remove("error");
+      button.textContent = "Refresh TikNation ↻";
+      button.disabled = false;
+      button.onclick = function () { window.location.reload(); };
+      return;
     } catch (error) {
       message.textContent = error && error.message ? error.message : "We couldn't complete sign-in. Please try again.";
       message.classList.add("error");
