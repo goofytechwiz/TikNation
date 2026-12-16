@@ -374,6 +374,42 @@ function clearPostDraft(showMessage=true){
  const status=$("#post-draft-status");
  if(status)status.textContent=showMessage?"Draft cleared from this device.":"Drafts stay on this device until you publish or clear them.";
 }
+
+const IDEA_VAULT_KEY="tiknation-idea-vault-v1";
+const IDEA_CATEGORIES=["general","art","gaming","music","comedy","film","learning","lifestyle"];
+function readIdeaVault(){
+ try{const rows=JSON.parse(localStorage.getItem(IDEA_VAULT_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&typeof row.id==="string"&&typeof row.text==="string").slice(0,20):[]}catch{return []}
+}
+function renderIdeaVault(){
+ const list=$("#idea-vault-list"),count=$("#idea-vault-count"),empty=$("#idea-vault-empty");
+ if(!list)return;
+ const rows=readIdeaVault().sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0));
+ if(count)count.textContent=rows.length+" / 20 SAVED";
+ if(empty)empty.classList.toggle("hidden",rows.length>0);
+ list.innerHTML=rows.map(row=>{
+  const stamp=Number(row.updatedAt),date=Number.isFinite(stamp)&&stamp>0?new Date(stamp).toLocaleDateString([],{month:"short",day:"numeric"}):"Saved idea";
+  const category=IDEA_CATEGORIES.includes(row.category)?row.category:"general";
+  const preview=escaped(row.text.slice(0,150))+(row.text.length>150?"…":"");
+  return "<article class='idea-vault-card'><div class='idea-vault-card-copy'><span>"+escaped(category)+" · "+escaped(date)+"</span><p>"+preview+"</p></div><div class='idea-vault-actions'><button type='button' data-open-idea='"+escaped(row.id)+"'>Open idea</button><button type='button' class='idea-vault-delete' data-delete-idea='"+escaped(row.id)+"' aria-label='Delete saved idea'>Delete</button></div></article>";
+ }).join("");
+}
+function saveCurrentIdea(){
+ const text=$("#post-text")?.value.trim()||"",category=$("#post-category")?.value||"general";
+ if(!text){toast("Add a few words before saving an idea.");return}
+ const rows=readIdeaVault(),existing=rows.find(row=>row.text===text&&row.category===category);
+ if(existing){existing.updatedAt=Date.now();try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("That idea is already saved. Its place in your vault is refreshed.");}catch{toast("TikNation could not save to your Idea Vault on this device.");}return}
+ if(rows.length>=20){toast("Your Idea Vault is full. Delete an old idea to make room.");return}
+ rows.unshift({id:(globalThis.crypto?.randomUUID?.()||("idea-"+Date.now()+"-"+Math.random().toString(36).slice(2))),text:text.slice(0,500),category:IDEA_CATEGORIES.includes(category)?category:"general",updatedAt:Date.now()});
+ try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("Saved to your Idea Vault ✨");}
+ catch{toast("TikNation could not save to your Idea Vault on this device.");}
+}
+$("#save-idea-to-vault")?.addEventListener("click",saveCurrentIdea);
+$("#idea-vault-list")?.addEventListener("click",event=>{
+ const open=event.target.closest("[data-open-idea]"),remove=event.target.closest("[data-delete-idea]");
+ if(open){const row=readIdeaVault().find(item=>item.id===open.dataset.openIdea);if(!row)return;$("#post-text").value=row.text.slice(0,500);$("#post-category").value=IDEA_CATEGORIES.includes(row.category)?row.category:"general";updatePostComposerPreview();savePostDraft();$("#post-dialog").showModal();return}
+ if(remove){const rows=readIdeaVault().filter(item=>item.id!==remove.dataset.deleteIdea);try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("Idea removed from your vault.");}catch{toast("TikNation could not update your Idea Vault.");}}
+});
+renderIdeaVault();
 $("#new-post").addEventListener("click",()=>{
  const draft=readPostDraft();
  if(draft){
