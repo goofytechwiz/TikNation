@@ -1328,6 +1328,7 @@ $("#auth-open").addEventListener("click", async () => {
 $("#auth-open").dataset.tiknationAuthBound = "true";
 $("#auth-close").addEventListener("click", () => $("#auth-dialog").close());
 $("#auth-switch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
+$("#auth-form").dataset.tiknationSubmitBound = "true";
 $("#auth-form").addEventListener("submit", async event => {
   event.__tiknationAuthHandled = true;
   event.preventDefault();
