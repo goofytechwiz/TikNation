@@ -53,7 +53,6 @@ function postCard(p,i){
  return '<article class="post-card post-card-'+kind.toLowerCase()+'" data-post-id="'+escaped(p.id||"")+'"><div class="post-media-stage">'+media+'<span class="post-kind-badge">'+kindIcon+' '+kind+'</span></div><div class="post-body"><div class="post-card-meta"><div class="post-author">'+creator+'</div><div class="post-meta-trail">'+category+(date?'<time>'+escaped(date)+'</time>':"")+'</div></div><p>'+escaped(p.caption)+'</p><div class="post-actions"><button type="button" class="post-action-button post-like-button" data-post-action="like" aria-pressed="'+(p.liked?"true":"false")+'" '+(!p.id?'aria-label="Like preview post"':'')+'>'+(p.liked?"♥":"♡")+' <span class="post-like-count">'+escaped(p.likes??0)+'</span></button><button type="button" class="post-action-button" data-post-action="comment">◌ Comment <span class="post-comment-count">'+escaped(p.comments??0)+'</span></button><button type="button" class="post-action-button" data-post-action="share">↗ Share</button></div>'+safety+'</div></article>'
 }
 document.body.dataset.currentPage="home";
-initSafetyAcademy();
 let discoverCategory="all",discoverSort="popular",discoverQuery="";
 const discoverTopics={art:["art","design","draw","doodle","illustration","painting","photo"],gaming:["game","gaming","pixel","stream","console"],music:["music","song","acoustic","sing","band"],comedy:["comedy","funny","joke","humor","sketch"],film:["film","video","movie","cinema","animation"],learning:["learn","lesson","teach","tutorial","education","how"],lifestyle:["life","travel","food","fashion","fitness","daily"]};
 function renderDiscoverFeed(){
@@ -488,6 +487,8 @@ function initSafetyAcademy(){
   const lesson=event.target.closest("[data-academy-lesson]");if(lesson){markAcademyLesson(lesson.dataset.academyLesson)}
  });
 }
+
+initSafetyAcademy();
 
 function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
