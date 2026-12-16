@@ -1,11 +1,5 @@
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-const samples = [
- {name:"LunaCreates",initial:"L",caption:"A little color for a cloudy kind of day. 🌈",emoji:"🎨",art:"art-a",likes:128},
- {name:"PixelPilot",initial:"P",caption:"Built this tiny world from a very big idea.",emoji:"🪐",art:"art-b",likes:86},
- {name:"MiaMakesMusic",initial:"M",caption:"Late night melodies. What are you listening to?",emoji:"🎧",art:"art-c",likes:204},
- {name:"TheDailyDoodle",initial:"D",caption:"Reminder: progress is still progress. ✨",emoji:"✏️",art:"art-d",likes:63}
-];
 const live = [
  {name:"The Cozy Corner",host:"by LunaCreates",emoji:"☕",bg:"#f5d6bf",viewers:"1.2k watching"},
  {name:"Pixel Playground",host:"by PixelPilot",emoji:"🕹️",bg:"#d8d1ff",viewers:"846 watching"},
@@ -22,7 +16,7 @@ const communityStyles = {
  technology:{icon:"💡",color:"#dcecff"},
  ideas:{icon:"✨",color:"#f0e1ff"}
 };
-let posts = [...samples];
+let posts = [];
 let creatorWorks = [];
 let creatorPublishedTotal = 0;
 let creatorFollowerTotal = 0;
@@ -69,7 +63,12 @@ function renderDiscoverFeed(){
  if(copy)copy.textContent=query?found.length+" result"+(found.length===1?"":"s")+" for “"+discoverQuery.trim()+"”":found.length+" creation"+(found.length===1?"":"s")+" to explore";
  host.innerHTML=found.length?found.map(postCard).join(""):'<div class="discover-empty"><span>✧</span><strong>No creations found just yet.</strong><p>Try another search or choose a different creative world.</p><button type="button" class="discover-reset" id="discover-reset">Show me everything ↗</button></div>';
 }
-function renderPosts(){const feedHtml=posts.map(postCard).join("");$("#home-feed").innerHTML=feedHtml;renderDiscoverFeed()}
+function renderPosts(){
+ const feed=$("#home-feed");
+ if(feed)feed.innerHTML=posts.length?posts.map(postCard).join(""):'<div class="feed-empty"><span>✦</span><strong>The community is just getting started.</strong><p>Real creator posts will appear here as people share them. No demo posts or made-up activity.</p><button type="button" class="primary-button" id="feed-create-first">Share your first creation ↗</button></div>';
+ $("#feed-create-first")?.addEventListener("click",()=>{if(!currentUser){openAuthDialog();setAuthMode("signin");return}$("#new-post")?.click()});
+ renderDiscoverFeed();
+}
 
 function renderPublicCreatorProfile(profile,works,verification){
  const name=profile?.display_name||profile?.username||"TikNation creator";
@@ -1236,11 +1235,15 @@ async function loadFollowingFeed(){
   $("#feed-discover")?.addEventListener("click",()=>go("discover"));
 }
 async function loadRemotePosts() {
-  if (!supabaseClient) return;
-  const result = await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,content_category,creative_realm").eq("status", "published").order("created_at", { ascending:false }).limit(12);
-  if (result.error) { console.warn("TikNation feed could not load:", result.error.message); return; }
-  if (result.data && result.data.length) {
-    posts = result.data.map(mapRemotePost).concat(samples);
+  if (!supabaseClient) {
+    posts=[];
+    if(homeFeedMode==="for-you")renderPosts();
+    return;
+  }
+  try {
+    const result = await supabaseClient.from("creator_posts").select("id,created_at,user_id,username,title,description,media_url,media_type,content_category,creative_realm").eq("status", "published").order("created_at", { ascending:false }).limit(30);
+    if (result.error) throw result.error;
+    posts=(result.data||[]).map(mapRemotePost);
     const ids=posts.filter(p=>p.remote&&p.id).map(p=>p.id);
     if(ids.length){
       const [likes,comments]=await Promise.all([
@@ -1252,8 +1255,15 @@ async function loadRemotePosts() {
       if(!comments.error)(comments.data||[]).forEach(row=>commentCounts.set(row.post_id,(commentCounts.get(row.post_id)||0)+1));
       posts.forEach(p=>{if(p.remote&&p.id){if(!likes.error){p.likes=likeCounts.get(p.id)||0;p.liked=mine.has(p.id)}if(!comments.error)p.comments=commentCounts.get(p.id)||0}});
     }
-    if(homeFeedMode==="for-you")$("#home-feed").innerHTML=posts.map(postCard).join("");
-    renderDiscoverFeed();
+    if(homeFeedMode==="for-you")renderPosts();
+    else renderDiscoverFeed();
+  } catch(error) {
+    console.warn("TikNation community feed could not load:",error?.message||error);
+    posts=[];
+    const message='<div class="feed-empty"><span>☁</span><strong>The community feed could not load.</strong><p>Check your connection and try again. Your account and saved posts have not been changed.</p><button type="button" class="outline-button" id="feed-retry">Try again ↻</button></div>';
+    if(homeFeedMode==="for-you")$("#home-feed").innerHTML=message;
+    $("#discover-feed").innerHTML=message;
+    $("#feed-retry")?.addEventListener("click",loadRemotePosts);
   }
 }
 async function logFounderSessionEnd() {
