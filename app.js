@@ -1568,6 +1568,26 @@ let savedProfileTheme="sunrise";
 try{savedProfileTheme=localStorage.getItem("tiknation-profile-theme")||"sunrise"}catch{}
 applyProfileTheme(savedProfileTheme);
 
+const PROFILE_BANNER_STYLES=["sparkle","aurora","confetti"];
+function applyProfileBannerStyle(style,announce=false){
+ const chosen=PROFILE_BANNER_STYLES.includes(style)?style:"sparkle";
+ const profile=$("#page-profile");
+ if(profile)profile.dataset.profileBannerStyle=chosen;
+ document.querySelectorAll("[data-profile-banner-style]").forEach(button=>{
+  const active=button.dataset.profileBannerStyle===chosen;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+ try{localStorage.setItem("tiknation-profile-banner-style",chosen)}catch{}
+ if(announce)toast("Banner atmosphere updated.");
+}
+document.querySelectorAll("[data-profile-banner-style]").forEach(button=>{
+ button.addEventListener("click",()=>applyProfileBannerStyle(button.dataset.profileBannerStyle,true));
+});
+let savedProfileBannerStyle="sparkle";
+try{savedProfileBannerStyle=localStorage.getItem("tiknation-profile-banner-style")||"sparkle"}catch{}
+applyProfileBannerStyle(savedProfileBannerStyle);
+
 $("#settings-reset-password").addEventListener("click",async()=>{
   if(!currentUser||!currentUser.email){toast("Sign in before requesting a password reset.");openAuthDialog();return}
   if(!supabaseClient){toast("Account security is temporarily unavailable. Please try again.");return}
