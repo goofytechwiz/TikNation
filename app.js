@@ -185,6 +185,15 @@ function renderCreatorAchievements(){
  if(!currentUser){progress.textContent="Sign in to see your milestone progress.";grid.innerHTML="<p class='subcopy'>Your achievements will appear here.</p>";return}
  const earned=new Set(creatorAchievementAwards.map(item=>item.achievement_code));
  const defs=[...creatorAchievementDefinitions].filter(item=>item&&typeof item.code==="string").sort((a,b)=>Number(a.threshold)-Number(b.threshold));
+ const featuredKey=currentUser?.id?"tiknation:featured-achievements:"+currentUser.id:"";
+ let featuredCodes=[];try{const stored=featuredKey?JSON.parse(localStorage.getItem(featuredKey)||"[]"):[];featuredCodes=Array.isArray(stored)?stored.filter(code=>typeof code==="string"&&earned.has(code)).slice(0,3):[]}catch{}
+ const featuredDefs=featuredCodes.map(code=>defs.find(item=>item.code===code)).filter(Boolean);
+ const showcase=$("#achievement-showcase");
+ if(showcase){
+  showcase.innerHTML=featuredDefs.length
+   ?"<div class='achievement-showcase-list'>"+featuredDefs.map(item=>"<span class='achievement-showcase-chip'><b>"+escaped(item.icon||"✦")+"</b><span>"+escaped(item.title||"Milestone")+"</span></span>").join("")+"</div><small class='achievement-showcase-note'>Your featured milestones · saved on this device</small>"
+   :"<p class='achievement-showcase-empty'>Your profile showcase is waiting for its first milestone. Feature an earned achievement below.</p>";
+ }
  const earnedCount=defs.filter(item=>earned.has(item.code)).length;
  const next=defs.find(item=>!earned.has(item.code));
  const published=Math.max(0,Number(creatorPublishedTotal)||0);
@@ -200,9 +209,24 @@ function renderCreatorAchievements(){
  grid.innerHTML=visible.map(item=>{
   const isEarned=earned.has(item.code),threshold=Math.max(1,Number(item.threshold)||1),pct=Math.min(100,Math.round(published/threshold*100));
   const icon=escaped(item.icon||"✦"),title=escaped(item.title||"Creator milestone"),description=escaped(item.description||"Keep creating to reach this milestone.");
-  return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon' aria-hidden='true'>"+icon+"</span><div class='achievement-card-copy'><strong>"+title+"</strong><small>"+description+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+(!isEarned?"<div class='achievement-mini-track' role='progressbar' aria-label='Progress toward "+title+"' aria-valuemin='0' aria-valuemax='"+threshold+"' aria-valuenow='"+Math.min(published,threshold)+"'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
+  const isFeatured=featuredCodes.includes(item.code),featureButton=isEarned?"<button type='button' class='achievement-feature-button "+(isFeatured?"is-featured":"")+"' data-feature-achievement='"+escaped(item.code)+"' aria-pressed='"+String(isFeatured)+"'>"+(isFeatured?"★ Featured · Remove":"☆ Feature on profile")+"</button>":"";
+  return "<article class='achievement-card "+(isEarned?"is-earned":"is-locked")+"'><span class='achievement-icon' aria-hidden='true'>"+icon+"</span><div class='achievement-card-copy'><strong>"+title+"</strong><small>"+description+"</small></div><b class='achievement-status'>"+(isEarned?"✓ EARNED":pct+"%")+"</b>"+featureButton+(!isEarned?"<div class='achievement-mini-track' role='progressbar' aria-label='Progress toward "+title+"' aria-valuemin='0' aria-valuemax='"+threshold+"' aria-valuenow='"+Math.min(published,threshold)+"'><i style='width:"+pct+"%'></i></div>":"")+"</article>";
  }).join("")||(achievementFilter==="earned"?"<p class='subcopy'>Your next achievement is waiting. Keep creating!</p>":"<p class='subcopy'>You've unlocked every milestone currently available. ✨</p>");
 }
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-feature-achievement]");
+ if(!button||!currentUser)return;
+ const code=button.dataset.featureAchievement;
+ const key="tiknation:featured-achievements:"+currentUser.id;
+ const earned=new Set(creatorAchievementAwards.map(item=>item.achievement_code));
+ if(!earned.has(code))return;
+ let codes=[];try{const stored=JSON.parse(localStorage.getItem(key)||"[]");codes=Array.isArray(stored)?stored.filter(value=>typeof value==="string"&&earned.has(value)).slice(0,3):[]}catch{}
+ const index=codes.indexOf(code);
+ if(index>=0)codes.splice(index,1);
+ else if(codes.length>=3){toast("Your profile can feature up to three earned milestones.");return}
+ else codes.push(code);
+ try{localStorage.setItem(key,JSON.stringify(codes));renderCreatorAchievements();toast(index>=0?"Milestone removed from your showcase.":"Milestone featured on your profile!")}catch{toast("TikNation could not save your showcase on this device.")}
+});
 document.addEventListener("click",event=>{
  const button=event.target.closest("[data-achievement-filter]");
  if(!button)return;
