@@ -489,7 +489,7 @@ function initSafetyAcademy(){
  });
 }
 
-function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.addEventListener("click",event=>{const trigger=event.target.closest?.("[data-go]");if(!trigger)return;event.preventDefault();go(trigger.dataset.go)});
 $("#profile-open").addEventListener("click",()=>go("profile"));
@@ -539,6 +539,49 @@ function clearPostDraft(showMessage=true){
  if(status)status.textContent=showMessage?"Draft cleared from this device.":"Drafts stay on this device until you publish or clear them.";
 }
 
+/* TikNation Creator Adventure — real actions, local progress, and cosmetic rewards. */
+const TIKNATION_CREATOR_ADVENTURE_V1="tiknation:creator-adventure:v1";
+const ADVENTURE_DAILY=[{id:"discover",label:"Wander somewhere new"},{id:"idea",label:"Catch a bright idea"},{id:"post",label:"Share a little creation"}];
+const ADVENTURE_REWARDS=["Stardust Starter","Wonder Wanderer","Creative Comet","Nation Dreamer"];
+function readAdventure(){
+ try{const value=JSON.parse(localStorage.getItem(TIKNATION_CREATOR_ADVENTURE_V1)||"{}");return value&&Array.isArray(value.events)?value:{events:[],claimed:[]}}catch{return {events:[],claimed:[]}}
+}
+function adventureSave(state){try{localStorage.setItem(TIKNATION_CREATOR_ADVENTURE_V1,JSON.stringify(state));return true}catch{return false}}
+function adventureDay(stamp=Date.now()){const d=new Date(stamp);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function adventureWeekStart(stamp=Date.now()){const d=new Date(stamp);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return adventureDay(d.getTime())}
+function recordAdventureEvent(type){
+ if(!["discover","idea","post"].includes(type))return;
+ const state=readAdventure(),now=Date.now(),day=adventureDay(now),week=adventureWeekStart(now);
+ const duplicateToday=state.events.some(item=>item.type===type&&item.day===day);
+ if(type==="discover"&&duplicateToday)return;
+ if(type!=="discover"&&duplicateToday)return;
+ state.events=state.events.filter(item=>Number(item.at)>now-8*86400000);
+ state.events.push({type,day,week,at:now});
+ if(adventureSave(state))renderCreatorAdventure();
+}
+function renderCreatorAdventure(){
+ const root=$("#creator-adventure");if(!root)return;
+ const state=readAdventure(),today=adventureDay(),week=adventureWeekStart();
+ const todayEvents=new Set(state.events.filter(item=>item.day===today).map(item=>item.type));
+ const weekly=state.events.filter(item=>item.week===week);
+ const counts={idea:weekly.filter(item=>item.type==="idea").length,post:weekly.filter(item=>item.type==="post").length,discover:weekly.filter(item=>item.type==="discover").length};
+ const completed=ADVENTURE_DAILY.filter(item=>todayEvents.has(item.id)).length;
+ const points=state.events.reduce((sum,item)=>sum+(item.type==="discover"||item.type==="idea"||item.type==="post"?10:0),0)+Math.floor(weekly.length/3)*5;
+ $("#adventure-points").textContent=String(points);
+ $("#adventure-daily-count").textContent=completed+" / 3 complete";
+ ADVENTURE_DAILY.forEach(item=>{const card=root.querySelector('[data-adventure-quest="'+item.id+'"]');if(!card)return;const done=todayEvents.has(item.id);card.classList.toggle("is-complete",done);const button=card.querySelector("button");if(button){button.disabled=done;button.textContent=done?"Completed ✓":({discover:"Explore",idea:"Open Studio",post:"Create"}[item.id]);}});
+ const goals=[["ideas",counts.idea,3],["posts",counts.post,2],["visits",counts.discover,5]];
+ goals.forEach(([id,value,target])=>{const label=$("#adventure-week-"+id),bar=$("#adventure-week-"+id+"-bar");if(label)label.textContent+="" ,label.textContent=Math.min(value,target)+" / "+target;if(bar)bar.style.width=Math.min(100,value/target*100)+"%";});
+ const chest=$("#adventure-reward-claim"),title=$("#adventure-reward-title"),copy=$("#adventure-reward-copy");
+ const claimKey="chest-"+today,claimed=state.claimed.includes(claimKey),unlocked=completed===3;
+ if(title)title.textContent=claimed?"Surprise unlocked!":"The Spark Chest";
+ if(copy)copy.textContent=claimed?"Your daily surprise title: "+ADVENTURE_REWARDS[(new Date().getDate()+new Date().getMonth())%ADVENTURE_REWARDS.length]+".":unlocked?"You did it! Claim today's surprise profile title.":"Complete all three daily quests to reveal a surprise profile title.";
+ if(chest){chest.disabled=!unlocked||claimed;chest.textContent=claimed?"Claimed ✓":unlocked?"Reveal surprise ✨":"Locked ✧";}
+}
+$("#creator-adventure")?.addEventListener("click",event=>{const button=event.target.closest("[data-adventure-action]");if(!button)return;const action=button.dataset.adventureAction;if(action==="discover")go("discover");else if(action==="idea"||action==="post")go("create");});
+$("#adventure-reward-claim")?.addEventListener("click",()=>{const state=readAdventure(),today=adventureDay(),done=new Set(state.events.filter(item=>item.day===today).map(item=>item.type));if(ADVENTURE_DAILY.some(item=>!done.has(item.id)))return;const key="chest-"+today;if(state.claimed.includes(key))return;state.claimed.push(key);if(!adventureSave(state)){$("#adventure-status").textContent="Your reward couldn't be saved on this device. Please try again.";return;}const reward=ADVENTURE_REWARDS[(new Date().getDate()+new Date().getMonth())%ADVENTURE_REWARDS.length];$("#adventure-status").textContent="Surprise unlocked: "+reward+"! Your reward is saved on this device.";renderCreatorAdventure();});
+renderCreatorAdventure();
+
 const IDEA_VAULT_KEY="tiknation-idea-vault-v1";
 const IDEA_CATEGORIES=["general","art","gaming","music","comedy","film","learning","lifestyle"];
 function readIdeaVault(){
@@ -564,7 +607,7 @@ function saveCurrentIdea(){
  if(existing){existing.updatedAt=Date.now();try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("That idea is already saved. Its place in your vault is refreshed.");}catch{toast("TikNation could not save to your Idea Vault on this device.");}return}
  if(rows.length>=20){toast("Your Idea Vault is full. Delete an old idea to make room.");return}
  rows.unshift({id:(globalThis.crypto?.randomUUID?.()||("idea-"+Date.now()+"-"+Math.random().toString(36).slice(2))),text:text.slice(0,500),category:IDEA_CATEGORIES.includes(category)?category:"general",updatedAt:Date.now()});
- try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();toast("Saved to your Idea Vault ✨");}
+ try{localStorage.setItem(IDEA_VAULT_KEY,JSON.stringify(rows));renderIdeaVault();recordAdventureEvent("idea");toast("Saved to your Idea Vault ✨");}
  catch{toast("TikNation could not save to your Idea Vault on this device.");}
 }
 $("#save-idea-to-vault")?.addEventListener("click",saveCurrentIdea);
@@ -832,7 +875,7 @@ $("#start-live").addEventListener("click",()=>toast("Live broadcasting is curren
 $("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#edit-profile").addEventListener("click",openProfileEditor);
 $("#post-text").addEventListener("input",()=>{updatePostComposerPreview();savePostDraft()});$("#post-category").addEventListener("change",savePostDraft);
-$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:$("#post-category").value||"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();clearPostDraft(false);$("#post-dialog").close();go("home");toast("Your post is live on TikNation!")});
+$("#post-form").addEventListener("submit",async e=>{if(e.submitter?.value!=="publish")return;e.preventDefault();const caption=$("#post-text").value.trim();if(!caption){toast("Write something before sharing.");return}if(!currentUser||!currentProfile){$("#post-dialog").close();openAuthDialog();setAuthMode("signin");toast("Sign in before publishing a post.");return}const publish=$("#publish-post");publish.disabled=true;publish.textContent="Publishing…";const result=await supabaseClient.from("creator_posts").insert({user_id:currentUser.id,username:currentProfile.username,title:caption.slice(0,60),description:caption,status:"published",content_category:$("#post-category").value||"general",creative_realm:"general"}).select("id,created_at,user_id,username,title,description,media_url,media_type").single();publish.disabled=false;publish.textContent="Share with the Nation ↗";if(result.error){toast(result.error.message||"Your post could not be published.");return}posts.unshift(mapRemotePost(result.data));renderPosts();creatorWorks.unshift(result.data);renderCreatorPortfolio();recordAdventureEvent("post");clearPostDraft(false);$("#post-dialog").close();go("home");toast("Your post is live on TikNation!")});
 $("#community-list").addEventListener("click",async e=>{
  const b=e.target.closest("[data-community-action]");if(!b||b.disabled)return;
  if(!currentUser){openAuthDialog();setAuthMode("signin");toast("Sign in to join and save your communities.");return}
