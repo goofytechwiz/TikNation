@@ -3,12 +3,10 @@ name: TikNation quality checks
 on:
   push:
     branches:
-      - magical-reimagining-2026-12
-      - tiknation-magical-rebuild
+      - main
   pull_request:
     branches:
       - main
-      - magical-reimagining-2026-12
 
 permissions:
   contents: read
