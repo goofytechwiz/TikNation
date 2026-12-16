@@ -2168,3 +2168,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 #discover-feed .post-like-button[aria-pressed="true"]{color:#dc6389;background:#fff0f5;border-color:#f5d6e3}
 @media(max-width:520px){#discover-feed .post-body{padding:12px 13px 14px}#discover-feed .post-media-stage .post-media,#discover-feed .post-media-stage .post-art{height:clamp(165px,57vw,245px)}#discover-feed .post-card-meta{align-items:flex-start}#discover-feed .post-meta-trail{justify-content:flex-start;margin-left:43px}#discover-feed .post-actions{gap:5px}#discover-feed .post-action-button{padding:7px 8px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){#discover-feed .post-card{transition:none}#discover-feed .post-card:hover{transform:none}}
+
+/* Creator Studio — private local Idea Vault */
+.idea-vault-panel{margin:24px 0;padding:clamp(16px,3vw,24px);border:1px solid #dfe8f2;border-radius:22px;background:linear-gradient(135deg,#f2fbff 0%,#f8f5ff 54%,#fff8f1 100%);box-shadow:0 12px 32px #405b7b0c}
+.idea-vault-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.idea-vault-heading h2{margin:5px 0 6px;color:#27314c;font:800 clamp(21px,3vw,28px)/1.1 'Space Grotesk',sans-serif;letter-spacing:-.7px}
+.idea-vault-heading h2 span{color:#9a83d8}
+.idea-vault-heading p{max-width:510px;margin:0;color:#718096;font-size:12px;line-height:1.55}
+.idea-vault-count{flex:none;padding:7px 10px;border:1px solid #e5def8;border-radius:999px;background:#fff;color:#8172a9;font-size:9px;font-weight:900;letter-spacing:.08em}
+.idea-vault-empty{display:flex;align-items:center;gap:14px;margin-top:17px;padding:17px;border:1px dashed #cbd8e8;border-radius:15px;background:#ffffffa8}
+.idea-vault-empty>span{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#dff8f2,#e9e4ff);color:#8471c3;font-size:23px}
+.idea-vault-empty strong{color:#35415a;font-size:13px}
+.idea-vault-empty p{margin:4px 0 0;color:#77849a;font-size:11px;line-height:1.45}
+.idea-vault-list{display:grid;gap:9px;margin-top:14px}
+.idea-vault-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 14px;border:1px solid #e7e8f2;border-radius:14px;background:#fff}
+.idea-vault-card-copy{min-width:0}
+.idea-vault-card-copy>span{display:block;margin-bottom:5px;color:#9284b6;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.idea-vault-card-copy p{margin:0;color:#46536a;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.idea-vault-actions{display:flex;flex:none;gap:7px}
+.idea-vault-actions button{min-height:34px;padding:7px 10px;border:1px solid #dce7f0;border-radius:9px;background:#f5fbff;color:#48627d;font-size:10px;font-weight:850;cursor:pointer}
+.idea-vault-actions .idea-vault-delete{border-color:#f0e0e5;background:#fff8fa;color:#a46b7c}
+.idea-vault-note{margin:12px 0 0;color:#8792a3;font-size:10px;line-height:1.5}
+#save-idea-to-vault{padding:6px 10px;border:1px solid #ded8f2;border-radius:8px;background:#f7f3ff;color:#7462a4;font-size:10px;font-weight:850;cursor:pointer}
+@media(max-width:560px){.idea-vault-heading{display:block}.idea-vault-count{display:inline-flex;margin-top:11px}.idea-vault-card{align-items:flex-start;flex-direction:column}.idea-vault-actions{width:100%}.idea-vault-actions button{flex:1}.idea-vault-empty{align-items:flex-start;padding:13px}}
+@media(prefers-reduced-motion:reduce){.idea-vault-panel *{scroll-behavior:auto}}
