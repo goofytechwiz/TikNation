@@ -863,7 +863,7 @@ $("#video-form").addEventListener("submit",async e=>{
   posts.unshift(mapRemotePost(result.data));renderPosts();
   creatorWorks.unshift(result.data);creatorPublishedTotal+=1;renderCreatorPortfolio();
   $("#video-dialog").close();$("#video-form").reset();resetVideoPreview();$("#video-caption-count").textContent="0 / 500";message.textContent="";
-  go("home");toast("Your video is live on TikNation!");
+  go("home");toast("Your video has been published to TikNation!");
  }catch(error){
   if(uploadedPath){try{await supabaseClient.storage.from("creator-published-media").remove([uploadedPath])}catch(cleanupError){console.warn("Uploaded video cleanup failed:",cleanupError?.message||cleanupError)}}
   message.textContent=error?.message||"Your video could not be published. Please try again.";
@@ -871,7 +871,7 @@ $("#video-form").addEventListener("submit",async e=>{
   publish.disabled=false;publish.textContent="Publish video ↗";
  }
 });
-$("#start-live").addEventListener("click",()=>toast("Live broadcasting is currently limited to approved creators."));
+$("#start-live").addEventListener("click",()=>toast("Live video streaming is not connected yet. No broadcast has been started."));
 $("#live-safety-open")?.addEventListener("click",()=>{$("#safety-dialog").showModal();loadMyReportStatus();loadSafetyVolunteerStatus()});
 $("#edit-profile").addEventListener("click",openProfileEditor);
 $("#post-text").addEventListener("input",()=>{updatePostComposerPreview();savePostDraft()});$("#post-category").addEventListener("change",savePostDraft);
