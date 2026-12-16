@@ -1368,7 +1368,7 @@ document.querySelectorAll("[data-notification-setting]").forEach(control=>contro
 
 $("#settings-reset-preferences").addEventListener("click",()=>{
   if(!window.confirm("Reset display and profile appearance preferences on this device?"))return;
-  ["tiknation-reduced-motion","tiknation-extra-contrast","tiknation-profile-theme"].forEach(key=>localStorage.removeItem(key));
+  ["tiknation-reduced-motion","tiknation-extra-contrast","tiknation-profile-theme","tiknation-profile-banner-style","tiknation-profile-avatar-frame"].forEach(key=>localStorage.removeItem(key));
   applyProfileTheme("sunrise");
   syncTikNationSettings();
   $("#settings-preferences-message").textContent="Your device preferences have been reset.";
@@ -1587,6 +1587,26 @@ document.querySelectorAll("[data-profile-banner-style]").forEach(button=>{
 let savedProfileBannerStyle="sparkle";
 try{savedProfileBannerStyle=localStorage.getItem("tiknation-profile-banner-style")||"sparkle"}catch{}
 applyProfileBannerStyle(savedProfileBannerStyle);
+
+const PROFILE_AVATAR_FRAMES=["none","halo","bloom","orbit"];
+function applyProfileAvatarFrame(frame,announce=false){
+ const chosen=PROFILE_AVATAR_FRAMES.includes(frame)?frame:"halo";
+ const profile=$("#page-profile");
+ if(profile)profile.dataset.profileAvatarFrame=chosen;
+ document.querySelectorAll("[data-profile-avatar-frame]").forEach(button=>{
+  const active=button.dataset.profileAvatarFrame===chosen;
+  button.classList.toggle("selected",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+ try{localStorage.setItem("tiknation-profile-avatar-frame",chosen)}catch{}
+ if(announce)toast("Avatar decoration updated.");
+}
+document.querySelectorAll("[data-profile-avatar-frame]").forEach(button=>{
+ button.addEventListener("click",()=>applyProfileAvatarFrame(button.dataset.profileAvatarFrame,true));
+});
+let savedProfileAvatarFrame="halo";
+try{savedProfileAvatarFrame=localStorage.getItem("tiknation-profile-avatar-frame")||"halo"}catch{}
+applyProfileAvatarFrame(savedProfileAvatarFrame);
 
 $("#settings-reset-password").addEventListener("click",async()=>{
   if(!currentUser||!currentUser.email){toast("Sign in before requesting a password reset.");openAuthDialog();return}
