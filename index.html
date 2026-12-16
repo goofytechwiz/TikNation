@@ -954,6 +954,23 @@
 /* Keep the sign-in dialog from navigating/reloading if the app handler is late. */
 (function(){var f=document.getElementById("auth-form");if(!f)return;f.addEventListener("submit",function(e){e.preventDefault();},{capture:true});})();
 </script>
+  <script>
+  // Capture the first runtime failure in the main app before the auth fallback runs.
+  (function(){
+    window.__TIKNATION_STARTUP_ERROR = "";
+    window.addEventListener("error", function(event){
+      if (event && (String(event.filename || "").includes("/app.js") || String(event.message || "").includes("TikNation"))) {
+        window.__TIKNATION_STARTUP_ERROR = (event.message || "Script error") + (event.lineno ? " (app.js line " + event.lineno + ")" : "");
+      }
+    });
+    window.addEventListener("unhandledrejection", function(event){
+      var reason = event && event.reason;
+      if (!window.__TIKNATION_STARTUP_ERROR && reason) {
+        window.__TIKNATION_STARTUP_ERROR = "Unhandled startup rejection: " + (reason.message || String(reason));
+      }
+    });
+  })();
+  </script>
   <script src="./app.js?v=20261216-auth-session-verify-v4"></script>
 <script>
 /* Independent sign-in fallback: used only if app.js failed before binding auth. */
@@ -1006,7 +1023,7 @@
       window.__TIKNATION_AUTH_FALLBACK_SESSION = saved.data.session;
       const accountButton = document.getElementById("auth-open");
       if (accountButton) accountButton.textContent = "Sign out";
-      message.textContent = "Your account session is saved. TikNation's main app did not finish initializing, so please refresh the page once to finish loading your account.";
+      message.textContent = "Your account session is saved. TikNation's main app did not finish initializing." + (window.__TIKNATION_STARTUP_ERROR ? " Startup error: " + window.__TIKNATION_STARTUP_ERROR : " No JavaScript error was captured before the fallback ran.");
       message.classList.remove("error");
       button.textContent = "Refresh TikNation ↻";
       button.disabled = false;
