@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - magical-reimagining-2026-12
+      - tiknation-magical-rebuild
   pull_request:
     branches:
       - main
+      - magical-reimagining-2026-12
 
 permissions:
   contents: read
