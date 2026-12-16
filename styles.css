@@ -2296,3 +2296,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .academy-challenge-result{text-align:center;padding:23px 12px;border:1px solid #e3e8f1;border-radius:16px;background:#ffffffd9}.academy-challenge-result h3{margin:8px 0;color:#39445e;font:800 22px 'Space Grotesk'}.academy-challenge-result p{color:#758197;font-size:11px}.academy-challenge-result button{margin-top:10px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(100deg,#7acfc2,#9a9be7);color:#fff;font-size:10px;font-weight:900;cursor:pointer}
 .academy-challenge-disclaimer{margin:10px 2px 0;color:#8992a2;font-size:9px;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.academy-challenge-panel *{scroll-behavior:auto}}
+
+
+/* TikNation Safety Academy — earned, printable completion award */
+.academy-certificate-panel{margin:19px 0;padding:clamp(16px,3vw,24px);border:1px solid #dce8f1;border-radius:21px;background:linear-gradient(135deg,#fff9eb,#f0fbff 55%,#f7f0ff);box-shadow:0 10px 28px #586f8b0c}
+.academy-certificate-lock{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.academy-certificate-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#ffe7a9,#d9f5ed);font-size:27px}
+.academy-certificate-lock h2{margin:4px 0;color:#34415b;font:800 clamp(18px,3vw,23px)/1.2 'Space Grotesk',sans-serif}
+.academy-certificate-lock p{margin:5px 0 0;color:#718097;font-size:11px;line-height:1.55}
+.academy-certificate-checklist{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.academy-certificate-checklist span{padding:8px 11px;border:1px solid #e3e8ee;border-radius:999px;background:#fff;color:#68758b;font-size:10px;font-weight:850}
+.academy-certificate-note{grid-column:1/-1!important;margin:0!important;font-size:9px!important;color:#8992a2!important}
+.academy-certificate-earned{position:relative;max-width:760px;margin:0 auto;padding:clamp(22px,5vw,48px);border:5px double #d4b66d;border-radius:12px;background:radial-gradient(ellipse at top,#fff9e9,#fff 58%);text-align:center;box-shadow:0 8px 24px #8a75401a}
+.academy-certificate-art{color:#b58d3f;font-size:26px;letter-spacing:.5em}
+.academy-certificate-kicker{display:block;margin-top:13px;color:#8a754e;font-size:9px;font-weight:900;letter-spacing:.2em}
+.academy-certificate-earned h2{margin:12px 0 7px;color:#34415b;font:800 clamp(24px,5vw,39px)/1.1 'Space Grotesk',sans-serif}
+.academy-certificate-subtitle,.academy-certificate-recognition{max-width:510px;margin:0 auto;color:#68758b;font-size:11px;line-height:1.65}
+.academy-certificate-presented{margin-top:25px;color:#9b855d;font-size:9px;font-weight:900;letter-spacing:.2em}
+.academy-certificate-name-line{width:min(76%,420px);height:27px;margin:0 auto 8px;border-bottom:1px solid #b9a577}
+.academy-certificate-footer{display:flex;justify-content:space-between;gap:15px;margin-top:27px;padding-top:13px;border-top:1px solid #e9dfc8;color:#8a7958;font-size:8px;font-weight:900;letter-spacing:.08em}
+.academy-certificate-footer strong{display:block;margin-top:5px;color:#46536b;font-size:10px;letter-spacing:0}
+.academy-certificate-disclaimer{margin:15px 0 0;color:#8d929d;font-size:8px;line-height:1.5}
+.academy-certificate-print{margin-top:16px;padding:10px 15px;border:0;border-radius:999px;background:linear-gradient(100deg,#69cdbb,#8999e9);color:#fff;font-size:10px;font-weight:900;cursor:pointer}
+.academy-certificate-print:focus-visible{outline:3px solid #9ccbf4;outline-offset:3px}
+@media(max-width:560px){.academy-certificate-lock{grid-template-columns:1fr}.academy-certificate-icon{width:46px;height:46px}.academy-certificate-footer{flex-direction:column;align-items:center}}
+@media print{
+ @page{size:landscape;margin:12mm}
+ body.safety-certificate-print *{visibility:hidden!important}
+ body.safety-certificate-print #academy-certificate,
+ body.safety-certificate-print #academy-certificate *{visibility:visible!important}
+ body.safety-certificate-print #academy-certificate{position:fixed!important;inset:0!important;display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;box-shadow:none!important}
+ body.safety-certificate-print #academy-certificate-earned{display:block!important;max-width:none!important;margin:0!important;padding:35px!important;border:5px double #bda15f!important;box-shadow:none!important;break-inside:avoid}
+ body.safety-certificate-print .academy-certificate-print{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){.academy-certificate-print{transition:none}}
