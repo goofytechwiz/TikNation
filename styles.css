@@ -2224,3 +2224,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .achievement-feature-button.is-featured{border-color:#f1d7a9;background:#fff8e8;color:#9b7541}
 .achievement-feature-button:focus-visible{outline:3px solid #9ccbf4;outline-offset:2px}
 @media(max-width:520px){.achievement-showcase{padding:11px}.achievement-feature-button{min-height:34px;font-size:10px}}
+
+
+/* Profile banner atmosphere choices */
+.profile-banner{position:relative;isolation:isolate;overflow:hidden}
+.profile-banner:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;opacity:.62;transition:opacity .2s ease}
+.profile-banner-copy,.profile-banner-orbit{z-index:1}
+#page-profile[data-profile-banner-style="sparkle"] .profile-banner:after{background-image:radial-gradient(circle at 12% 24%,#ffffff 0 1px,transparent 2px),radial-gradient(circle at 43% 72%,#ffffffd9 0 2px,transparent 3px),radial-gradient(circle at 68% 18%,#ffffff 0 1px,transparent 2px),radial-gradient(circle at 88% 68%,#ffffffd9 0 2px,transparent 3px);background-size:85px 72px,117px 91px,103px 83px,131px 101px}
+#page-profile[data-profile-banner-style="aurora"] .profile-banner:after{background:radial-gradient(ellipse at 15% 110%,#ffffffb8 0 15%,transparent 52%),radial-gradient(ellipse at 82% -10%,#baffed99 0 20%,transparent 58%),linear-gradient(115deg,transparent 28%,#ffffff44 48%,transparent 72%);filter:blur(2px)}
+#page-profile[data-profile-banner-style="confetti"] .profile-banner:after{background-image:radial-gradient(ellipse 3px 7px at 14% 25%,#fff 98%,transparent),radial-gradient(ellipse 3px 7px at 39% 76%,#fff9 98%,transparent),radial-gradient(ellipse 3px 7px at 73% 24%,#fff 98%,transparent),radial-gradient(ellipse 3px 7px at 91% 72%,#fff9 98%,transparent);background-size:92px 84px,121px 97px,113px 91px,137px 105px;transform:rotate(-12deg) scale(1.15)}
+.profile-banner-style-picker{display:grid;gap:8px;margin-top:13px}
+.profile-banner-style-label{color:#78849a;font-size:10px;font-weight:850}
+.profile-banner-style-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.profile-banner-style-choice{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:8px 6px;border:1px solid #ebe5f0;border-radius:12px;background:#fff;color:#5d5b70;font-size:10px;font-weight:800;cursor:pointer}
+.profile-banner-style-choice.selected{border-color:#9d83e8;background:#fcfaff;box-shadow:0 0 0 2px #9d83e822}
+.banner-style-swatch{display:block;flex:none;width:25px;height:25px;border:2px solid #fff;border-radius:8px;box-shadow:0 0 0 1px #dcd6e6}
+.banner-swatch-sparkle{background:radial-gradient(circle at 30% 30%,white 0 1px,transparent 2px),linear-gradient(135deg,#ff9a9e,#a48aff 55%,#62d9c7)}
+.banner-swatch-aurora{background:linear-gradient(145deg,#66d8c8,#9e9cf0 52%,#e8b5df)}
+.banner-swatch-confetti{background:radial-gradient(ellipse 2px 5px at 30% 30%,white 98%,transparent),radial-gradient(ellipse 2px 5px at 70% 65%,#fff9 98%,transparent),linear-gradient(135deg,#ff9a9e,#ffc77b 55%,#a98af6)}
+@media(max-width:480px){.profile-banner-style-choice{flex-direction:column;gap:4px;padding:8px 4px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.profile-banner:after{transition:none}}
