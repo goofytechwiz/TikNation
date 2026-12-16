@@ -409,9 +409,47 @@ function finishSafetyQuiz(){
  const percent=Math.round(safetyQuizScore/safetyQuiz.length*100);
  result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🌟":"✦")+"</span><h3>You scored "+safetyQuizScore+" out of "+safetyQuiz.length+"</h3><p>"+(percent===100?"Brilliant work! You spotted every safe choice.":percent>=67?"Nice work. Review any explanations you want to strengthen.":"Good start. Read the explanations, then give it another try.")+"</p><button type='button' id='academy-quiz-retry'>Try again ↻</button>";
 }
+
+/* Fictional, defensive-only scam recognition simulator. */
+const safetyChallenges=[
+ {type:"DELIVERY MESSAGE",sender:"Parcel Update",detail:"Text message · fictional example",copy:"Your delivery is on hold. Pay a $1.75 redelivery fee in the next 30 minutes using this link.",answers:["Pay the small fee so the parcel arrives.","Open the carrier’s official app or type its known website address to check tracking.","Reply with your full name and address to confirm."],correct:1,flags:["Unexpected fee request and a payment link.","Artificial urgency: a 30-minute deadline.","No independently verified tracking details."],explain:"Do not use the message link. Check tracking through the carrier’s official app or a website address you already trust. Unexpected small fees can be used to steal payment details."},
+ {type:"GIVEAWAY ALERT",sender:"Creator Prize Desk",detail:"Direct message · fictional example",copy:"CONGRATS!!! You won a new phone. Send the one-time code we just texted you to verify your prize.",answers:["Send the code; the prize sounds exciting.","Ask for the prize to be shipped to your home.","Never share the code. Check any promotion through the creator’s verified official account."],correct:2,flags:["You did not enter or verify a real contest.","A one-time sign-in code is being requested.","Excitement and urgency pressure you to act."],explain:"A one-time code is for your account sign-in—not for claiming a prize. Never share it. Verify giveaways from the creator’s genuine, independently located account."},
+ {type:"FAKE SUPPORT",sender:"TikNation Help Team",detail:"Direct message · fictional example",copy:"We detected suspicious activity. Send your password and login code here so our agent can secure your profile.",answers:["Send the details because it says support.","Stop replying. Never share passwords or codes; contact support using the app’s official help route.","Send only the code, not the password."],correct:1,flags:["Support is asking for a password and sign-in code.","The message pushes you to handle account security in a DM.","The sender’s identity is not independently verified."],explain:"Legitimate support should not ask you to reveal your password or one-time sign-in code. Stop the conversation and open support from inside the official app or website."},
+ {type:"JOB OFFER",sender:"Remote Hiring Team",detail:"Email · fictional example",copy:"You are hired today! Buy a starter kit with gift cards and send us the codes. No interview needed.",answers:["Buy the gift cards so you do not lose the job.","Send your ID first to reserve the position.","Do not pay. Verify the company and job using independently found official contact details."],correct:2,flags:["Upfront payment demanded in gift cards.","No interview or normal hiring process.","Pressure to act before verifying the employer."],explain:"Gift-card payments are a major scam warning sign. Real employers do not require you to pay them in gift cards to get hired. Verify the company independently and do not send money or sensitive documents."},
+ {type:"ACCOUNT SECURITY",sender:"Account Notice",detail:"Browser pop-up · fictional example",copy:"Your account will be permanently locked. Scan this QR code on your phone and sign in immediately to keep access.",answers:["Scan it and sign in before the timer ends.","Close the pop-up. Open the service’s official app or type its known address yourself to check account alerts.","Share the QR code with a friend to see if it works."],correct:1,flags:["Unexpected QR code leading to an unknown destination.","Threat of account loss and a countdown.","The alert appears in a pop-up, not a verified account channel."],explain:"QR codes can hide the destination just like shortened links. Do not scan unexpected sign-in codes. Check account alerts directly in the official app or website."}
+];
+let challengeIndex=0,challengeScore=0,challengeAnswered=false;
+function renderSafetyChallenge(){
+ const item=safetyChallenges[challengeIndex];if(!item)return;
+ $("#academy-challenge-type").textContent=item.type;$("#academy-challenge-progress").textContent="SCENARIO "+(challengeIndex+1)+" OF "+safetyChallenges.length;
+ $("#academy-sim-sender").textContent=item.sender;$("#academy-sim-detail").textContent=item.detail;$("#academy-sim-copy").textContent=item.copy;
+ $("#academy-challenge-prompt").textContent="What is the safest response?";
+ $("#academy-challenge-answers").innerHTML=item.answers.map((answer,index)=>"<button type='button' data-challenge-answer='"+index+"'>"+escaped(answer)+"</button>").join("");
+ $("#academy-red-flags").classList.add("hidden");$("#academy-red-flag-list").innerHTML="";
+ $("#academy-challenge-feedback").textContent="";$("#academy-challenge-feedback").className="academy-challenge-feedback";
+ $("#academy-challenge-next").classList.add("hidden");challengeAnswered=false;
+}
+function answerSafetyChallenge(index){
+ if(challengeAnswered)return;const item=safetyChallenges[challengeIndex];if(!item||index<0||index>=item.answers.length)return;
+ challengeAnswered=true;const correct=index===item.correct;if(correct)challengeScore++;
+ $("#academy-challenge-answers [data-challenge-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
+ $("#academy-red-flag-list").innerHTML=item.flags.map(flag=>"<li>"+escaped(flag)+"</li>").join("");$("#academy-red-flags").classList.remove("hidden");
+ const feedback=$("#academy-challenge-feedback");feedback.textContent=(correct?"✓ Great catch! ":"Good learning moment. ")+item.explain;feedback.classList.add(correct?"feedback-correct":"feedback-wrong");
+ const next=$("#academy-challenge-next");next.textContent=challengeIndex===safetyChallenges.length-1?"See challenge results ↗":"Next scenario ↗";next.classList.remove("hidden");
+}
+function finishSafetyChallenge(){
+ $("#academy-challenge-card").classList.add("hidden");const result=$("#academy-challenge-result");result.classList.remove("hidden");
+ const percent=Math.round(challengeScore/safetyChallenges.length*100);
+ result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🏆":"🛡️")+"</span><h3>"+challengeScore+" / "+safetyChallenges.length+" scenarios spotted</h3><p>"+(percent===100?"Perfect detection! You noticed every warning sign.":percent>=60?"Nice work. Keep pausing, checking, and verifying.":"Every scenario is practice. Review the clues and try again—you are building good instincts.")+"</p><button type='button' id='academy-challenge-retry'>Play again ↻</button>";
+}
+function resetSafetyChallenge(){challengeIndex=0;challengeScore=0;challengeAnswered=false;$("#academy-challenge-card")?.classList.remove("hidden");$("#academy-challenge-result")?.classList.add("hidden");renderSafetyChallenge()}
+
 function initSafetyAcademy(){
- renderSafetyAcademyProgress();resetSafetyQuiz();
+ renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge();
  document.addEventListener("click",event=>{
+  const challengeAnswer=event.target.closest("[data-challenge-answer]");if(challengeAnswer){answerSafetyChallenge(Number(challengeAnswer.dataset.challengeAnswer));return}
+  if(event.target.closest("#academy-challenge-next")){if(challengeIndex===safetyChallenges.length-1)finishSafetyChallenge();else{challengeIndex++;renderSafetyChallenge()}return}
+  if(event.target.closest("#academy-challenge-retry")){resetSafetyChallenge();return}
   const answer=event.target.closest("[data-academy-answer]");if(answer){answerSafetyQuiz(Number(answer.dataset.academyAnswer));return}
   if(event.target.closest("#academy-next")){if(safetyQuizIndex===safetyQuiz.length-1)finishSafetyQuiz();else{safetyQuizIndex++;renderSafetyQuizQuestion()}return}
   if(event.target.closest("#academy-quiz-retry")){resetSafetyQuiz();return}
@@ -419,7 +457,7 @@ function initSafetyAcademy(){
  });
 }
 
-function go(page){document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz()}if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+function go(page){document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
