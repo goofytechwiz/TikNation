@@ -489,9 +489,9 @@ function initSafetyAcademy(){
  });
 }
 
-function go(page){document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
-$$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.addEventListener("click",event=>{const trigger=event.target.closest?.("[data-go]");if(!trigger)return;event.preventDefault();go(trigger.dataset.go)});
 $("#profile-open").addEventListener("click",()=>go("profile"));
 $("#creator-dashboard-refresh")?.addEventListener("click",()=>loadCreatorPortfolio());
 $("#search-toggle").addEventListener("click",()=>{$("#search-panel").classList.toggle("hidden");$("#search-input").focus()});
