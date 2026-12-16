@@ -2280,3 +2280,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(prefers-reduced-motion:reduce){.academy-progress-track i,.academy-video-card{transition:none}.academy-video-card:hover{transform:none}}
 
 .academy-complete-button{display:inline-flex;align-self:flex-start;margin-top:9px;padding:7px 9px;border:1px solid #d9e7e3;border-radius:999px;background:#f2fbf6;color:#4c806a;font-size:9px;font-weight:900;cursor:pointer}.academy-complete-button:hover{background:#e7f8ef}.academy-complete-button:focus-visible{outline:3px solid #9ccbf4;outline-offset:2px}
+
+/* Interactive Cyber Safety Challenge */
+.academy-challenge-panel{margin:19px 0;padding:clamp(15px,3vw,22px);border:1px solid #dfe8f2;border-radius:21px;background:linear-gradient(135deg,#effaff,#f4f1ff 58%,#fff7ed);box-shadow:0 10px 28px #586f8b0c}
+.academy-challenge-level{flex:none;padding:7px 10px;border-radius:999px;background:#fff0d9;color:#98713e;font-size:9px;font-weight:900}
+.academy-challenge-card{padding:15px;border:1px solid #e4e9f1;border-radius:17px;background:#ffffffd9}
+.academy-challenge-top{display:flex;justify-content:space-between;gap:10px;color:#7886a0;font-size:9px;font-weight:900;letter-spacing:.07em}
+.academy-sim-message{display:flex;gap:11px;margin:15px 0;padding:15px;border:1px solid #e7e9f0;border-radius:15px;background:#fff;box-shadow:0 6px 16px #63728c0b}
+.academy-sim-avatar{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#ffdfb5,#f3bfd2);color:#8c6070;font-size:18px;font-weight:900}
+.academy-sim-message>div{min-width:0}.academy-sim-message strong{display:block;color:#3e4b62;font-size:12px}.academy-sim-message small{display:block;margin-top:2px;color:#9aa1ae;font-size:9px}.academy-sim-message p{margin:10px 0 0;color:#58667b;font-size:12px;line-height:1.55}
+.academy-challenge-prompt{margin:12px 0;color:#3b4860;font-size:13px;font-weight:900}
+.academy-challenge-answers{display:grid;gap:8px}.academy-challenge-answers button{min-height:43px;padding:10px 12px;border:1px solid #e1e6ef;border-radius:12px;background:#fff;color:#53627a;text-align:left;font:700 11px/1.45 'DM Sans',sans-serif;cursor:pointer}.academy-challenge-answers button:disabled{cursor:default;opacity:1}.academy-challenge-answers button.is-correct{border-color:#a9ddc1;background:#effbf4;color:#397454}.academy-challenge-answers button.is-wrong{border-color:#f1bdc5;background:#fff2f3;color:#a45060}
+.academy-red-flags{margin-top:12px;padding:12px;border:1px solid #f0dfc6;border-radius:12px;background:#fff9ef}.academy-red-flags strong{color:#986b37;font-size:10px}.academy-red-flags ul{margin:7px 0 0;padding-left:18px;color:#7d6b58;font-size:10px;line-height:1.6}
+.academy-challenge-feedback{margin:0;color:#65748a;font-size:11px;line-height:1.55}.academy-challenge-feedback:not(:empty){margin-top:11px;padding:10px;border-radius:10px;background:#f4f7fb}.academy-challenge-feedback.feedback-correct{color:#397454;background:#effbf4}.academy-challenge-feedback.feedback-wrong{color:#95505d;background:#fff2f3}
+.academy-challenge-result{text-align:center;padding:23px 12px;border:1px solid #e3e8f1;border-radius:16px;background:#ffffffd9}.academy-challenge-result h3{margin:8px 0;color:#39445e;font:800 22px 'Space Grotesk'}.academy-challenge-result p{color:#758197;font-size:11px}.academy-challenge-result button{margin-top:10px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(100deg,#7acfc2,#9a9be7);color:#fff;font-size:10px;font-weight:900;cursor:pointer}
+.academy-challenge-disclaimer{margin:10px 2px 0;color:#8992a2;font-size:9px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.academy-challenge-panel *{scroll-behavior:auto}}
