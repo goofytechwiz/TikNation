@@ -225,3 +225,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 #page-home .home-holo-card h2,#page-home .home-holo-card p,#page-home .home-holo-card .eyebrow{color:#303653!important}
 #page-home .daily-spark-art,#page-home .adventure-reward-art{filter:saturate(1.3)!important}
 @media(max-width:700px){#page-home .daily-spark-card,#page-home .creator-adventure,#page-home .academy-home-nudge,#page-home .home-recovery-card{border-radius:22px!important}#page-home .adventure-quest{padding:13px!important}}
+
+
+/* TIKNATION FULL-APP COLOR SYSTEM — every screen belongs to the same creative universe */
+:root{--tn-ink:#273451;--tn-muted:#52617e;--tn-pink:#f45d9b;--tn-orange:#ffad66;--tn-gold:#ffd66e;--tn-violet:#8064df;--tn-blue:#4c9fe0;--tn-teal:#19aa9a;--tn-green:#55bd83;--tn-surface:#fff;--tn-line:#e6dcfa}
+html,body{background:linear-gradient(135deg,#fff4f7 0%,#fff5df 28%,#f0edff 62%,#e6fbf5 100%)!important;color:#273451!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 8% 12%,#ff91bd2b,transparent 27%),radial-gradient(circle at 92% 18%,#62d8d02b,transparent 29%),radial-gradient(circle at 52% 92%,#9a80ef25,transparent 34%)}
+.app-shell{background:rgba(255,255,255,.76)!important;border-left:1px solid #ffffffb8;border-right:1px solid #ffffffb8;box-shadow:0 0 70px #8871bb12!important}
+.topbar{background:linear-gradient(110deg,#fff 0%,#fff6fa 35%,#f5f1ff 70%,#effff9 100%)!important;border:1px solid #fff!important;box-shadow:0 12px 34px #65518a24!important}
+.brand-mark{background:linear-gradient(140deg,#ff668f,#9a65e8 58%,#28bcb0)!important;box-shadow:0 8px 22px #9168d955!important}
+.brand{color:#293858!important}.brand>span:last-child span{color:#885de0!important}
+.top-actions button,.magic-toggle{background:linear-gradient(135deg,#fff,#f1eaff)!important;border:1px solid #fff!important;color:#644e9a!important;box-shadow:0 5px 16px #7860a51b!important}
+.auth-button,.primary-button,.auth-submit{background:linear-gradient(110deg,#ed5798 0%,#8c61df 55%,#18aaa3 100%)!important;color:#fff!important;border:0!important;box-shadow:0 9px 22px #7250b344!important}
+.page-intro{padding:22px 10px 18px!important;border-radius:24px}
+.page-intro h1,.page h1{color:#293858!important;text-shadow:none!important}
+.page-intro h1 span,.page h1 span{background:linear-gradient(95deg,#ec5598,#8061dc 52%,#159f9b)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important}
+.page .eyebrow,.page-intro .eyebrow{color:#7657bd!important}
+.page .section-heading{padding:13px 16px!important;border-radius:18px;background:linear-gradient(100deg,#ffd9e7,#ffe8bd 38%,#ded8ff 72%,#c8f4e8)!important;border:1px solid #fff!important;box-shadow:0 8px 22px #7962a51c!important}
+.page .section-heading h2,.page h2{color:#303a5b!important}
+.page .section-subtitle,.page p{color:#52617e}
+.page .discover-explore-panel,.page .settings-panel,.page .profile-card,.page .create-panel,.page .notice,.page .feed .post-card,.page .live-strip,.page .creator-adventure,.page .academy-home-nudge,.page .home-recovery-card,.page .home-holo-card{background:linear-gradient(140deg,#fff 0%,#fff7fb 45%,#f2faff 100%)!important;border:1px solid #e8def8!important;box-shadow:0 12px 30px #67518d1c!important;color:#303a5b!important}
+.page .discover-world-tile{background:linear-gradient(135deg,#ffdce9,#ffe8bf 48%,#dcd8ff)!important;border:1px solid #fff!important;box-shadow:0 9px 22px #6c568e24!important;color:#303a5b!important}
+.page .discover-world-tile:nth-child(4n+2){background:linear-gradient(135deg,#d3f5ed,#d9e5ff)!important}
+.page .discover-world-tile:nth-child(4n+3){background:linear-gradient(135deg,#ffe0bd,#ffd5e8)!important}
+.page .discover-world-tile:nth-child(4n){background:linear-gradient(135deg,#d9d5ff,#f7d8f0)!important}
+.page button:not(.nav-item):not(.close-button):not(.text-button):not(.feed-switch-button):not(.discover-world-tile){border-color:transparent;}
+.page button:not(.nav-item):not(.close-button):not(.text-button):not(.feed-switch-button):not(.discover-world-tile):not(:disabled){background-image:linear-gradient(110deg,#ee6b9f,#8c6be0 58%,#26aaa2);color:#fff;box-shadow:0 6px 16px #7152a52b}
+.page button:disabled{filter:saturate(.25);opacity:.62}
+.page .text-button,.page a{color:#7657c2}
+.page input,.page textarea,.page select,.account-form input,.account-form textarea,.account-form select,.settings-group input,.settings-group textarea,.settings-group select{background:linear-gradient(120deg,#fff,#fff8fc 60%,#f5fbff)!important;border:1px solid #dcd2f3!important;color:#303a5b!important;box-shadow:inset 0 1px 2px #7b60a50b}
+.page input:focus,.page textarea:focus,.page select:focus{border-color:#9474e5!important;box-shadow:0 0 0 3px #9a7ce52b!important}
+.settings-group,.academy-lesson,.verification-type-card{background:linear-gradient(135deg,#fff 0%,#fff4f9 48%,#f2faff 100%)!important;border:1px solid #e8def8!important;border-radius:18px!important;box-shadow:0 8px 20px #65518a13!important}
+.settings-group h2,.settings-group h3,.academy-lesson summary,.account-form h2,.dialog-head h2{color:#303a5b!important}
+.settings-group-copy,.settings-footnote,.verification-privacy-note,.academy-lesson p,.academy-lesson li{color:#596681!important}
+.settings-action,.settings-group button:not(.settings-action),.verification-type-card button{background:linear-gradient(110deg,#ec609b,#8564dc)!important;color:#fff!important;border:0!important}
+.verification-type-card{background:linear-gradient(135deg,#ffe0eb,#fff0cb 52%,#e1dcff)!important}
+.verification-type-card span{background:linear-gradient(135deg,#ff9dbd,#8c75e8,#54cdbd)!important;color:#fff!important}
+.dialog-head{background:linear-gradient(100deg,#ffdce9,#ffe9c5 45%,#ddd8ff)!important;border-radius:18px 18px 0 0}
+dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;border:1px solid #fff!important;color:#303a5b!important}
+.bottom-nav,.mobile-nav{background:linear-gradient(100deg,#fff 0%,#fff3f8 35%,#f0edff 68%,#edfffa 100%)!important;border:1px solid #fff!important;box-shadow:0 -8px 30px #67518d25!important}
+.nav-item{color:#68718e!important}.nav-item.active{color:#7955cf!important;background:linear-gradient(135deg,#ffe0eb,#e7e0ff,#d8f7ef)!important;border-radius:15px!important}
+.nav-create{background:linear-gradient(135deg,#ef639d,#8b68df,#1ca99e)!important;color:#fff!important;box-shadow:0 6px 18px #7652b744!important}
+.toast{background:linear-gradient(110deg,#594b94,#a14f91,#168f8d)!important;color:#fff!important}
+.pill,.badge,.status-pill{border-color:#fff!important}
+.page .empty-state,.page .empty-state-card{background:linear-gradient(130deg,#ffe1eb,#fff0c8 45%,#e3e0ff 75%,#d4f7ed)!important;border:1px solid #fff!important;border-radius:22px!important;color:#303a5b!important}
+.page .empty-state p,.page .empty-state-card p{color:#53617d!important}
+@media(max-width:700px){.app-shell{background:rgba(255,255,255,.84)!important}.page-intro{padding:17px 5px!important}.page .section-heading{padding:12px!important}.page .settings-group,.page .discover-explore-panel,.page .profile-card,.page .create-panel{border-radius:19px!important}}
