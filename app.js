@@ -53,6 +53,7 @@ function postCard(p,i){
  return '<article class="post-card post-card-'+kind.toLowerCase()+'" data-post-id="'+escaped(p.id||"")+'"><div class="post-media-stage">'+media+'<span class="post-kind-badge">'+kindIcon+' '+kind+'</span></div><div class="post-body"><div class="post-card-meta"><div class="post-author">'+creator+'</div><div class="post-meta-trail">'+category+(date?'<time>'+escaped(date)+'</time>':"")+'</div></div><p>'+escaped(p.caption)+'</p><div class="post-actions"><button type="button" class="post-action-button post-like-button" data-post-action="like" aria-pressed="'+(p.liked?"true":"false")+'" '+(!p.id?'aria-label="Like preview post"':'')+'>'+(p.liked?"♥":"♡")+' <span class="post-like-count">'+escaped(p.likes??0)+'</span></button><button type="button" class="post-action-button" data-post-action="comment">◌ Comment <span class="post-comment-count">'+escaped(p.comments??0)+'</span></button><button type="button" class="post-action-button" data-post-action="share">↗ Share</button></div>'+safety+'</div></article>'
 }
 document.body.dataset.currentPage="home";
+initSafetyAcademy();
 let discoverCategory="all",discoverSort="popular",discoverQuery="";
 const discoverTopics={art:["art","design","draw","doodle","illustration","painting","photo"],gaming:["game","gaming","pixel","stream","console"],music:["music","song","acoustic","sing","band"],comedy:["comedy","funny","joke","humor","sketch"],film:["film","video","movie","cinema","animation"],learning:["learn","lesson","teach","tutorial","education","how"],lifestyle:["life","travel","food","fashion","fitness","daily"]};
 function renderDiscoverFeed(){
@@ -366,7 +367,59 @@ async function loadVerificationPanel(){
   status.innerHTML="<strong>Latest application: "+(names[row.status]||"Received")+"</strong><span>"+String(row.category||"").replaceAll("_"," ")+"</span>"+(row.reviewer_note?"<p>"+escaped(row.reviewer_note)+"</p>":"")+(row.status==="rejected"?"<small>You may reapply after addressing the review feedback.</small>":"");
   if(row.status==="pending"){submit.disabled=true;submit.textContent="Application under review"}else{submit.disabled=false;submit.textContent="Submit a new application ↗"}
 }
-function go(page){document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+
+/* TikNation Safety Academy — defensive learning and device-local lesson progress. */
+const academyLessons=["hacker-types","passwords","mfa","phishing","updates","privacy","backups","recovery"];
+const academyStorageKey="tiknation:safety-academy:completed:v1";
+function getAcademyCompleted(){try{const value=JSON.parse(localStorage.getItem(academyStorageKey)||"[]");return Array.isArray(value)?value.filter(id=>academyLessons.includes(id)):[]}catch{return []}}
+function renderSafetyAcademyProgress(){
+ const completed=getAcademyCompleted(),count=$("#academy-progress-count"),bar=$("#academy-progress-bar"),fill=$("#academy-progress-fill"),note=$("#academy-progress-note");
+ if(count)count.textContent=completed.length+" / "+academyLessons.length+" lessons";
+ if(bar)bar.setAttribute("aria-valuenow",String(completed.length));
+ if(fill)fill.style.width=(completed.length/academyLessons.length*100)+"%";
+ if(note)note.textContent=completed.length===academyLessons.length?"You completed this learning path! Your progress is saved only in this browser.":"Your lesson progress is saved only in this browser on this device.";
+}
+function markAcademyLesson(id){if(!academyLessons.includes(id))return;const done=getAcademyCompleted();if(done.includes(id))return;try{localStorage.setItem(academyStorageKey,JSON.stringify([...done,id]));renderSafetyAcademyProgress()}catch{toast("Progress could not be saved on this device.")}}
+const safetyQuiz=[
+ {q:"A message says your account will be deleted unless you sign in using its link. What should you do?",a:["Click quickly so you do not lose access.","Do not use the link. Open the official app or website yourself to check.","Reply with your password and ask if it is real."],correct:1,why:"Unexpected urgency is a common phishing trick. Go to the service independently using its official app, bookmark, or typed address."},
+ {q:"Which password habit is safest?",a:["Reuse one strong password everywhere.","Use a unique, long password for every account.","Use your birthday with an exclamation mark."],correct:1,why:"A unique password limits the damage if one service is breached. A password manager can help create and store strong passwords."},
+ {q:"What does multifactor authentication (MFA) add?",a:["Another proof of identity beyond your password.","A public profile badge.","A guarantee that scams cannot happen."],correct:0,why:"MFA adds another verification step. It improves protection, but you should still reject unexpected sign-in prompts and never share codes."},
+ {q:"A stranger asks you to read them a one-time sign-in code. What do you do?",a:["Share it if they know your username.","Send a screenshot instead.","Never share it; end the conversation and report suspicious contact."],correct:2,why:"One-time codes can let someone take over your account. Real support staff should not ask you to tell them your sign-in code."},
+ {q:"A pop-up says your device is infected and gives a phone number. What is safest?",a:["Call the number immediately.","Close the pop-up and use trusted security tools or official support.","Install the app it recommends."],correct:1,why:"Scareware pop-ups can impersonate support. Do not call numbers or install tools shown in unexpected warnings."},
+ {q:"You discover an account you use may have been accessed by someone else. What is a good first step?",a:["Use the official service recovery page from a trusted device and secure the account.","Post your password publicly so friends can help.","Delete all your evidence immediately."],correct:0,why:"Use the real service—not a link from a message. Change exposed passwords, review sessions and recovery details, and enable MFA."}
+];
+let safetyQuizIndex=0,safetyQuizScore=0,safetyQuizAnswered=false;
+function resetSafetyQuiz(){safetyQuizIndex=0;safetyQuizScore=0;safetyQuizAnswered=false;$("#academy-quiz")?.classList.remove("hidden");$("#academy-quiz-result")?.classList.add("hidden");renderSafetyQuizQuestion()}
+function renderSafetyQuizQuestion(){
+ const item=safetyQuiz[safetyQuizIndex];if(!item)return;
+ $("#academy-quiz-count").textContent="QUESTION "+(safetyQuizIndex+1)+" OF "+safetyQuiz.length;
+ $("#academy-question").textContent=item.q;$("#academy-feedback").textContent="";$("#academy-feedback").className="academy-feedback";
+ $("#academy-next").classList.add("hidden");safetyQuizAnswered=false;
+ $("#academy-answers").innerHTML=item.a.map((answer,index)=>"<button type='button' data-academy-answer='"+index+"'>"+escaped(answer)+"</button>").join("");
+}
+function answerSafetyQuiz(index){
+ if(safetyQuizAnswered)return;const item=safetyQuiz[safetyQuizIndex];if(!item||index<0||index>=item.a.length)return;
+ safetyQuizAnswered=true;const correct=index===item.correct;if(correct)safetyQuizScore++;
+ $("#academy-answers [data-academy-answer]").forEach((button,i)=>{button.disabled=true;if(i===item.correct)button.classList.add("is-correct");else if(i===index)button.classList.add("is-wrong")});
+ const feedback=$("#academy-feedback");feedback.textContent=(correct?"✓ Correct! ":"Not quite. ")+item.why;feedback.classList.add(correct?"feedback-correct":"feedback-wrong");
+ const next=$("#academy-next");next.textContent=safetyQuizIndex===safetyQuiz.length-1?"See my results ↗":"Next question ↗";next.classList.remove("hidden");
+}
+function finishSafetyQuiz(){
+ $("#academy-quiz").classList.add("hidden");const result=$("#academy-quiz-result");result.classList.remove("hidden");
+ const percent=Math.round(safetyQuizScore/safetyQuiz.length*100);
+ result.innerHTML="<span class='academy-result-star'>"+(percent>=80?"🌟":"✦")+"</span><h3>You scored "+safetyQuizScore+" out of "+safetyQuiz.length+"</h3><p>"+(percent===100?"Brilliant work! You spotted every safe choice.":percent>=67?"Nice work. Review any explanations you want to strengthen.":"Good start. Read the explanations, then give it another try.")+"</p><button type='button' id='academy-quiz-retry'>Try again ↻</button>";
+}
+function initSafetyAcademy(){
+ renderSafetyAcademyProgress();resetSafetyQuiz();
+ document.addEventListener("click",event=>{
+  const answer=event.target.closest("[data-academy-answer]");if(answer){answerSafetyQuiz(Number(answer.dataset.academyAnswer));return}
+  if(event.target.closest("#academy-next")){if(safetyQuizIndex===safetyQuiz.length-1)finishSafetyQuiz();else{safetyQuizIndex++;renderSafetyQuizQuestion()}return}
+  if(event.target.closest("#academy-quiz-retry")){resetSafetyQuiz();return}
+  const lesson=event.target.closest("[data-academy-lesson]");if(lesson){markAcademyLesson(lesson.dataset.academyLesson)}
+ });
+}
+
+function go(page){document.body.dataset.currentPage=page;$(".page").forEach(p=>p.classList.toggle("active",p.id===`page-${page}`));$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content").scrollIntoView({behavior:"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz()}if(page==="profile"){loadCreatorPortfolio()}if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 $("#profile-open").addEventListener("click",()=>go("profile"));
