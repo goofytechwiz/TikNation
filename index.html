@@ -8,7 +8,7 @@
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./tiknation-icon.svg">
   <link rel="stylesheet" href="./styles.css?v=20261216-bottom-nav-v2">
-  <link rel="stylesheet" href="./magic-world.css?v=20261216-explore-worlds-v2">
+  <link rel="stylesheet" href="./magic-world.css?v=20261216-my-world-studio-v1">
   <title>TikNation — A World of Your Own</title>
 </head>
 <body>
@@ -230,7 +230,40 @@
           </div>
           <p>These are identity markers—not achievement awards. Your milestones can grow here as TikNation evolves.</p>
         </section>
-        <section class="profile-customizer" aria-label="Customize profile appearance">
+        <section class="my-world-studio" aria-labelledby="my-world-studio-title">
+  <div class="my-world-studio-heading"><div><span class="eyebrow">YOUR CREATIVE UNIVERSE</span><h3 id="my-world-studio-title">My World Studio <span>✦</span></h3><p>Give your creator space its own name, welcome message and atmosphere.</p></div><span class="my-world-studio-icon" aria-hidden="true">🌈</span></div>
+  <div class="my-world-studio-layout">
+    <div class="my-world-studio-controls">
+      <label for="my-world-name">World name</label>
+      <input id="my-world-name" type="text" maxlength="32" placeholder="e.g. The Dream Garden" autocomplete="off">
+      <label for="my-world-tagline">Welcome message</label>
+      <textarea id="my-world-tagline" rows="3" maxlength="90" placeholder="Tell visitors what makes your world special…"></textarea>
+      <span class="my-world-field-hint">Up to 90 characters. Keep it kind and unmistakably yours.</span>
+      <span class="my-world-palette-label">Choose your world atmosphere</span>
+      <div class="my-world-palette" role="group" aria-label="My World color atmosphere">
+        <button type="button" data-my-world-theme="sunrise" aria-pressed="true"><i class="my-world-swatch world-swatch-sunrise"></i>Sunrise</button>
+        <button type="button" data-my-world-theme="ocean" aria-pressed="false"><i class="my-world-swatch world-swatch-ocean"></i>Ocean</button>
+        <button type="button" data-my-world-theme="orchid" aria-pressed="false"><i class="my-world-swatch world-swatch-orchid"></i>Orchid</button>
+        <button type="button" data-my-world-theme="meadow" aria-pressed="false"><i class="my-world-swatch world-swatch-meadow"></i>Meadow</button>
+      </div>
+      <button type="button" class="my-world-save" id="my-world-save">✦ Save my world</button>
+      <p class="my-world-save-status" id="my-world-save-status" role="status" aria-live="polite">Your design is a private draft on this device until you choose to share it.</p>
+    </div>
+    <div class="my-world-preview-wrap">
+      <span class="my-world-preview-label">LIVE PREVIEW</span>
+      <div class="my-world-preview" id="my-world-preview" data-theme="sunrise">
+        <span class="my-world-preview-orbit orbit-a"></span><span class="my-world-preview-orbit orbit-b"></span>
+        <span class="my-world-preview-star star-a">✦</span><span class="my-world-preview-star star-b">✧</span>
+        <span class="my-world-preview-kicker">WELCOME TO MY WORLD</span>
+        <strong id="my-world-preview-name">My Little Universe</strong>
+        <p id="my-world-preview-tagline">A place for bright ideas, kind people and a little everyday magic.</p>
+        <span class="my-world-preview-portal" aria-hidden="true">✧</span>
+      </div>
+      <small class="my-world-preview-note">Preview only — it does not change your public profile yet.</small>
+    </div>
+  </div>
+</section>
+<section class="profile-customizer" aria-label="Customize profile appearance">
           <div class="profile-customizer-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h3>Profile appearance</h3></div><span class="profile-customizer-hint">SAVED ON THIS DEVICE</span></div>
           <p>Choose the color atmosphere for your creator profile.</p>
           <div class="profile-theme-options" role="group" aria-label="Profile color theme">
@@ -1034,7 +1067,7 @@
 
 
 
-<script src="./app.js?v=20261216-startup-order-v5"></script>
+<script src="./app.js?v=20261216-my-world-studio-v1"></script>
 <script>
 /* Independent sign-in fallback: used only if app.js failed before binding auth. */
 (function () {
