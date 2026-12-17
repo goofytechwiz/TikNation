@@ -1774,6 +1774,44 @@ document.querySelectorAll("[data-profile-tab]").forEach(button => {
 });
 
 
+/* Creator World Studio: editable preview with an explicit device-local draft save. */
+(()=>{
+ const nameInput=$("#my-world-name"),taglineInput=$("#my-world-tagline"),preview=$("#my-world-preview");
+ const saveButton=$("#my-world-save"),status=$("#my-world-save-status");
+ if(!nameInput||!taglineInput||!preview||!saveButton||!status)return;
+ const themes=["sunrise","ocean","orchid","meadow"];
+ const defaults={name:"My Little Universe",tagline:"A place for bright ideas, kind people and a little everyday magic.",theme:"sunrise"};
+ let draft={...defaults};
+ try{const saved=JSON.parse(localStorage.getItem("tiknation-my-world-draft")||"null");if(saved&&typeof saved==="object")draft={name:typeof saved.name==="string"?saved.name.slice(0,32):defaults.name,tagline:typeof saved.tagline==="string"?saved.tagline.slice(0,90):defaults.tagline,theme:themes.includes(saved.theme)?saved.theme:defaults.theme}}catch{}
+ function render(){
+  const name=nameInput.value.trim()||defaults.name;
+  const tagline=taglineInput.value.trim()||defaults.tagline;
+  $("#my-world-preview-name").textContent=name;
+  $("#my-world-preview-tagline").textContent=tagline;
+  preview.dataset.theme=draft.theme;
+  document.querySelectorAll("[data-my-world-theme]").forEach(button=>{
+   const active=button.dataset.myWorldTheme===draft.theme;
+   button.setAttribute("aria-pressed",String(active));
+   button.classList.toggle("selected",active);
+  });
+ }
+ nameInput.value=draft.name===defaults.name?"":draft.name;
+ taglineInput.value=draft.tagline===defaults.tagline?"":draft.tagline;
+ nameInput.addEventListener("input",render);
+ taglineInput.addEventListener("input",render);
+ document.querySelectorAll("[data-my-world-theme]").forEach(button=>button.addEventListener("click",()=>{
+  draft.theme=themes.includes(button.dataset.myWorldTheme)?button.dataset.myWorldTheme:"sunrise";render();
+ }));
+ saveButton.addEventListener("click",()=>{
+  draft.name=nameInput.value.trim().slice(0,32)||defaults.name;
+  draft.tagline=taglineInput.value.trim().slice(0,90)||defaults.tagline;
+  try{localStorage.setItem("tiknation-my-world-draft",JSON.stringify(draft));status.textContent="Saved on this device. Your world is still a private draft.";toast("Your world draft is saved on this device.");}
+  catch{status.textContent="This browser could not save the draft. Check device storage settings and try again.";}
+  render();
+ });
+ render();
+})();
+ 
 /* Creator profile appearance: a device-local visual preference. */
 const PROFILE_THEMES = ["sunrise","ocean","orchid","meadow","candy","starlight"];
 function applyProfileTheme(theme, announce=false){
