@@ -744,3 +744,43 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
 .my-world-preview-note{color:#786d90;font-size:.7rem;line-height:1.4}
 @media(max-width:650px){.my-world-studio-layout{grid-template-columns:1fr}.my-world-preview{min-height:220px}.my-world-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.my-world-studio *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Top-of-page cleanup: separate utility controls from account actions */
+.topbar{height:auto;min-height:72px;gap:18px;padding-top:10px;padding-bottom:10px}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2vw,20px);min-width:0}
+.top-utility,.top-primary-actions{display:flex;align-items:center;gap:9px}
+.top-utility{padding-right:clamp(8px,1.5vw,16px);border-right:1px solid #eadff0}
+.top-primary-actions{gap:10px}
+.top-primary-actions .icon-button,.top-primary-actions .notification-open,.top-primary-actions .inbox-open{flex:0 0 auto}
+.top-primary-actions .notification-open,.top-primary-actions .inbox-open{min-height:40px}
+.top-primary-actions .auth-button{white-space:nowrap}
+.topbar .magic-toggle{border:1px solid #eadcf3;border-radius:999px;padding:9px 12px;background:linear-gradient(110deg,#fff1f7,#f0eaff 58%,#e9fbf4);color:#725b99;font-size:11px;font-weight:850;white-space:nowrap}
+.quick-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0 24px}
+.quick-links button{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 12px;border-radius:14px;text-align:center;justify-content:center;background:linear-gradient(145deg,#fff,#fff7fb 55%,#f2fffb)}
+.quick-links button span{flex:0 0 27px;margin:0}
+@media(max-width:760px){
+ .topbar{min-height:unset;align-items:center;gap:9px;padding:9px 12px}
+ .brand{gap:7px;font-size:19px;flex:0 0 auto}
+ .brand-mark{width:34px;height:34px;font-size:23px}
+ .top-actions{flex:1;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+ .top-utility{gap:5px;padding-right:7px}
+ .top-primary-actions{gap:6px}
+ .topbar .magic-toggle{padding:8px 9px;font-size:10px}
+ .top-primary-actions .inbox-open span:last-child{display:none}
+ .top-primary-actions .inbox-open{width:38px;min-width:38px;padding:0;justify-content:center}
+ .top-primary-actions .auth-button{padding:9px 11px;font-size:10px}
+ .top-primary-actions .icon-button,.top-primary-actions .notification-open{width:36px;height:36px;min-height:36px}
+ .topbar .avatar-small{width:36px;height:36px}
+ main{padding-top:22px}
+ .quick-links{gap:7px}
+ .quick-links button{flex-direction:column;gap:4px;padding:9px 5px;font-size:10px}
+ .quick-links button span{width:25px;height:25px;flex-basis:25px}
+}
+@media(max-width:390px){
+ .topbar{align-items:flex-start;flex-wrap:wrap}
+ .brand{margin-right:auto}
+ .top-actions{flex:1 0 100%;justify-content:space-between}
+ .top-utility{padding-right:10px}
+ .top-primary-actions{flex:1;justify-content:flex-end}
+}
