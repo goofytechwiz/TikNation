@@ -680,3 +680,22 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
 @media(max-width:760px){.explore-world-portals{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portal-artwork{min-height:94px}.portal-copy{padding:11px}.portal-copy p{min-height:44px}}
 @media(max-width:360px){.portal-copy h3{font-size:.92rem}.portal-kicker{font-size:.56rem}}
 @media(prefers-reduced-motion:reduce){.portal-copy button{transition:none!important}}
+
+
+/* Distinct miniature environments for each Explore World */
+.explore-world-portal{position:relative;isolation:isolate;transition:transform .24s ease,box-shadow .24s ease}
+.explore-world-portal:hover,.explore-world-portal:focus-within{transform:translateY(-4px);box-shadow:0 16px 30px #78649b2b}
+.portal-artwork:before,.portal-artwork:after{content:"";position:absolute;pointer-events:none}
+.portal-art .portal-artwork:before{width:135px;height:44px;left:-20px;bottom:-12px;border-radius:50%;background:linear-gradient(90deg,#ff8fbd99,#ffd879aa,#8ddfcaaa);filter:blur(7px);transform:rotate(-18deg);animation:atelier-drift 7s ease-in-out infinite alternate}
+.portal-art .portal-artwork:after{width:22px;height:22px;right:17%;top:17px;border:3px solid #fff9;border-radius:7px;box-shadow:-42px 34px 0 -5px #ffffffa8,35px 50px 0 -7px #ffffffb8;transform:rotate(22deg)}
+.portal-game .portal-artwork:before{inset:0;background:linear-gradient(90deg,#ffffff25 1px,transparent 1px),linear-gradient(#ffffff25 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(135deg,#000,transparent 80%);opacity:.8}
+.portal-game .portal-artwork:after{width:13px;height:13px;right:19%;top:22px;background:#fff9;box-shadow:-54px 37px 0 #ffffff9c,-24px 62px 0 #ffffff80,30px 58px 0 #ffffffb0;animation:pixel-hop 3.2s steps(3,end) infinite}
+.portal-film .portal-artwork:before{inset:0;background:linear-gradient(115deg,transparent 27%,#fff8 49%,transparent 67%);transform:translateX(-100%);animation:cinema-sweep 6s ease-in-out infinite}
+.portal-film .portal-artwork:after{width:100%;height:13px;left:0;bottom:0;background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/18px 13px repeat-x,linear-gradient(#ffffff55,#ffffff55);opacity:.85}
+.portal-music .portal-artwork:before{width:120px;height:44px;left:50%;bottom:5px;transform:translateX(-50%);background:repeating-linear-gradient(90deg,#ffffffb8 0 5px,transparent 5px 12px);mask-image:linear-gradient(0deg,#000 0 30%,transparent 95%);animation:sound-pulse 1.8s ease-in-out infinite alternate}
+.portal-music .portal-artwork:after{width:90px;height:34px;left:50%;top:10px;transform:translateX(-50%);border-top:2px solid #ffffffa8;border-radius:50%;filter:drop-shadow(0 5px 5px #fff8)}
+@keyframes atelier-drift{to{transform:translate(17px,-7px) rotate(-9deg)}}
+@keyframes pixel-hop{50%{transform:translate(-8px,5px)}}
+@keyframes cinema-sweep{0%,20%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+@keyframes sound-pulse{to{height:28px;opacity:.65}}
+@media(prefers-reduced-motion:reduce){.explore-world-portal,.portal-artwork:before,.portal-artwork:after{animation:none!important;transition:none!important}}
