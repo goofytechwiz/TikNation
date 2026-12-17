@@ -784,3 +784,31 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
  .top-utility{padding-right:10px}
  .top-primary-actions{flex:1;justify-content:flex-end}
 }
+
+
+/* Home organization: one clear welcome hero instead of two competing banners */
+#page-home>.home-hero{margin:4px 0 18px;min-height:275px;align-items:stretch}
+#page-home>.home-hero .hero-copy{gap:0;align-items:flex-start}
+#page-home>.home-hero .home-hero-eyebrow{margin:0 0 12px;color:#fff;font-size:9px;letter-spacing:.16em}
+#page-home>.home-hero .home-hero-title{margin:0 0 11px;color:#fff;font:800 clamp(32px,5vw,49px)/1.02 'Space Grotesk';letter-spacing:-1.5px}
+#page-home>.home-hero .home-hero-title span{color:#fff4b8;text-shadow:0 2px 16px #fff6}
+#page-home>.home-hero .hero-copy>p:not(.eyebrow){max-width:390px;margin:0 0 12px;color:#fff;font-size:14px;line-height:1.6}
+#page-home>.home-hero #faith-trust-dust{margin:0 0 17px;padding:7px 11px;border:1px solid #ffffff75;background:#ffffff25;color:#fff;font-size:9px;letter-spacing:.08em;box-shadow:none}
+#page-home>.home-hero #faith-trust-dust span{color:#fff2b7}
+#page-home>.home-hero .primary-button{margin-top:0;background:#fff;color:#7659b4;box-shadow:0 7px 18px #533d8b35}
+#page-home>.home-hero .hero-art{min-height:275px}
+#page-home>.quick-links{margin-top:16px}
+#page-home>.explore-worlds-home{margin-top:23px}
+#page-home>.feed-heading{margin-bottom:13px}
+@media(max-width:700px){
+ #page-home>.home-hero{grid-template-columns:1fr .58fr;min-height:230px}
+ #page-home>.home-hero .hero-art{min-height:230px}
+ #page-home>.home-hero .home-hero-title{font-size:clamp(30px,7vw,39px)}
+}
+@media(max-width:480px){
+ #page-home>.home-hero{grid-template-columns:1fr;min-height:0}
+ #page-home>.home-hero .hero-copy{padding:23px 21px 17px}
+ #page-home>.home-hero .home-hero-title{font-size:34px}
+ #page-home>.home-hero .hero-art{min-height:118px}
+ #page-home>.home-hero .hero-note{font-size:9px;bottom:7%;left:8%}
+}
