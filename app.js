@@ -505,7 +505,7 @@ function initSafetyAcademy(){
 
 initSafetyAcademy();
 
-function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
+function go(page){const target=document.getElementById(`page-${page}`);if(!target)return;document.body.dataset.currentPage=page;$$(".page").forEach(p=>p.classList.toggle("active",p===target));$$("[data-page]").forEach(button=>{const active=button.dataset.page===page;button.classList.toggle("active",active);if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});$("#main-content")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});if(page==="safety-academy"){renderSafetyAcademyProgress();resetSafetyQuiz();resetSafetyChallenge()}if(page==="dreamboard"){loadDreamboard()}if(page==="profile"){loadCreatorPortfolio()}if(page==="discover"){recordAdventureEvent("discover") }if(page==="settings"){loadVerificationPanel();window.TikNationVerificationAcademyRefresh?.();window.TikNationFounderLockRoomRefresh?.()}}
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
 document.addEventListener("click",event=>{const trigger=event.target.closest?.("[data-go]");if(!trigger)return;event.preventDefault();go(trigger.dataset.go)});
 document.addEventListener("click",event=>{const portal=event.target.closest?.("[data-enter-world]");if(!portal)return;const target=document.querySelector(`[data-discover-category="${portal.dataset.enterWorld}"]`);if(!target)return;go("discover");target.click();$("#discover-query").value="";discoverQuery="";renderDiscoverFeed();});
@@ -2608,3 +2608,57 @@ $("#verification-application-form")?.addEventListener("submit",async event=>{
   checkFounder().then(async allowed=>{if(allowed)await Promise.all([loadAudit(),loadSecurityAudit(),loadVerifiedRecoveryQueue(),loadRecoveryCases(),loadSafetyVolunteerReviewQueue()])});
  });
 })();
+
+
+// The Dreamboard: public announcements, invitations, events and creator celebrations.
+let dreamboardRows=[];
+let dreamboardFilter="all";
+function renderDreamboard(){
+ const host=$("#dreamboard-list");if(!host)return;
+ const rows=dreamboardRows.filter(row=>dreamboardFilter==="all"||row.category===dreamboardFilter);
+ if(!rows.length){host.innerHTML='<div class="dreamboard-empty"><span>✧</span><strong>The board is waiting for its first spark.</strong><p>Share an invitation, announce an event, celebrate a creator, or start a discussion.</p></div>';return}
+ host.innerHTML=rows.map(row=>{
+  const name=row.author_name||"TikNation member",icon={announcement:"📣",event:"🎉",invitation:"💌",spotlight:"🌟",discussion:"🗣️"}[row.category]||"✧";
+  const date=row.created_at?new Date(row.created_at).toLocaleDateString([],{month:"short",day:"numeric"}):"";
+  const link=row.link_url?'<a class="dreamboard-post-link" href="'+escaped(row.link_url)+'" target="_blank" rel="noopener noreferrer">Open invitation ↗</a>':"";
+  const own=currentUser&&row.author_id===currentUser.id?'<button type="button" class="dreamboard-delete" data-delete-dreamboard="'+escaped(row.id)+'">Delete</button>':"";
+  return '<article class="dreamboard-post"><div class="dreamboard-post-top"><span class="dreamboard-post-icon">'+icon+'</span><span class="dreamboard-post-category">'+escaped(row.category)+'</span><time>'+escaped(date)+'</time></div><h3>'+escaped(row.title)+'</h3><p>'+escaped(row.body)+'</p><div class="dreamboard-post-footer"><span>By '+escaped(name)+'</span><div>'+link+'<button type="button" class="dreamboard-share" data-share-dreamboard="'+escaped(row.id)+'">Share ↗</button>'+own+'</div></div></article>';
+ }).join("");
+}
+async function loadDreamboard(){
+ const host=$("#dreamboard-list");if(!host||!supabaseClient){if(host)host.innerHTML='<p class="subcopy">The Dreamboard is reconnecting. Please refresh in a moment.</p>';return}
+ host.innerHTML='<p class="subcopy">Gathering the latest from the Nation…</p>';
+ const result=await supabaseClient.from("dreamboard_posts").select("id,author_id,category,title,body,link_url,created_at").order("created_at",{ascending:false}).limit(80);
+ if(result.error){host.innerHTML='<p class="subcopy">The Dreamboard could not load. Please refresh and try again.</p>';return}
+ dreamboardRows=result.data||[];
+ const ids=[...new Set(dreamboardRows.map(row=>row.author_id))];
+ const profiles=ids.length?await supabaseClient.from("profiles").select("id,username,display_name").in("id",ids):{data:[],error:null};
+ const names=new Map((profiles.data||[]).map(row=>[row.id,row.display_name||row.username||"TikNation member"]));
+ dreamboardRows=dreamboardRows.map(row=>({...row,author_name:names.get(row.author_id)||"TikNation member"}));
+ renderDreamboard();
+}
+$("#dreamboard-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser){openAuthDialog();toast("Sign in to post on the Dreamboard.");return}
+ const title=$("#dreamboard-title").value.trim(),body=$("#dreamboard-body").value.trim(),category=$("#dreamboard-category").value,link=$("#dreamboard-link").value.trim();
+ if(title.length<3||!body){toast("Add a title and a message before posting.");return}
+ if(link&&!/^https?:\/\//i.test(link)){toast("Invitation links must start with https:// or http://.");return}
+ const button=$("#dreamboard-publish");button.disabled=true;button.textContent="Posting…";
+ const result=await supabaseClient.from("dreamboard_posts").insert({author_id:currentUser.id,category,title,body,link_url:link||null}).select("id,author_id,category,title,body,link_url,created_at").single();
+ button.disabled=false;button.textContent="Post to the Dreamboard ↗";
+ if(result.error){toast("Your Dreamboard post could not be published.");return}
+ const row={...result.data,author_name:currentProfile?.display_name||currentProfile?.username||"TikNation member"};
+ dreamboardRows.unshift(row);renderDreamboard();$("#dreamboard-form").reset();toast("Your post is on the Dreamboard!");
+});
+$("#dreamboard-filters")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-dreamboard-filter]");if(!button)return;dreamboardFilter=button.dataset.dreamboardFilter;
+ $("#dreamboard-filters").querySelectorAll("button").forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active))});renderDreamboard();
+});
+$("#dreamboard-list")?.addEventListener("click",async event=>{
+ const remove=event.target.closest("[data-delete-dreamboard]"),share=event.target.closest("[data-share-dreamboard]");
+ if(remove){if(!currentUser)return;remove.disabled=true;const result=await supabaseClient.from("dreamboard_posts").delete().eq("id",remove.dataset.deleteDreamboard).eq("author_id",currentUser.id);if(result.error){remove.disabled=false;toast("This Dreamboard post could not be deleted.");return}dreamboardRows=dreamboardRows.filter(row=>row.id!==remove.dataset.deleteDreamboard);renderDreamboard();toast("Your post was removed.");return}
+ if(share){const row=dreamboardRows.find(item=>item.id===share.dataset.shareDreamboard);if(!row)return;const url=location.origin+location.pathname+"?dreamboard=1#dreamboard";try{if(navigator.share)await navigator.share({title:"TikNation Dreamboard",text:"Join me on the Dreamboard! "+row.title,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText("Join me on TikNation's Dreamboard! "+row.title+" — "+url);toast("Dreamboard invitation copied!")}else toast("Sharing is not supported by this browser yet.")}catch(error){if(error?.name!=="AbortError")toast("This invitation could not be shared.")}}
+});
+$("#dreamboard-invite")?.addEventListener("click",async()=>{
+ const url=location.origin+location.pathname+"?dreamboard=1#dreamboard",text="Come join me on TikNation's Dreamboard — our place for community news, events, invitations, and creator celebrations! "+url;
+ try{if(navigator.share)await navigator.share({title:"Join the TikNation Dreamboard",text,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);toast("Dreamboard invitation link copied!")}else toast("Sharing is not supported by this browser yet.")}catch(error){if(error?.name!=="AbortError")toast("The invitation could not be shared.")}
+});
