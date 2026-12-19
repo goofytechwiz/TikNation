@@ -2662,3 +2662,70 @@ $("#dreamboard-invite")?.addEventListener("click",async()=>{
  const url=location.origin+location.pathname+"?dreamboard=1#dreamboard",text="Come join me on TikNation's Dreamboard — our place for community news, events, invitations, and creator celebrations! "+url;
  try{if(navigator.share)await navigator.share({title:"Join the TikNation Dreamboard",text,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);toast("Dreamboard invitation link copied!")}else toast("Sharing is not supported by this browser yet.")}catch(error){if(error?.name!=="AbortError")toast("The invitation could not be shared.")}
 });
+
+
+// Private group messaging uses the existing member-only conversation tables.
+async function loadGroupInbox(){
+ const host=$("#group-inbox-list");if(!host)return;
+ if(!currentUser||!supabaseClient){host.innerHTML='<p class="subcopy">Sign in to see your group chats.</p>';return}
+ host.innerHTML='<p class="subcopy">Loading group chats…</p>';
+ const result=await supabaseClient.from("group_conversations").select("id,title,created_at").order("created_at",{ascending:false}).limit(60);
+ if(result.error){host.innerHTML='<p class="subcopy">Group chats could not load. Please refresh.</p>';return}
+ const rows=result.data||[];
+ host.innerHTML=rows.length?rows.map(row=>'<button type="button" class="inbox-row group-inbox-row" data-open-group-chat="'+escaped(row.id)+'" data-group-chat-title="'+escaped(row.title)+'"><span class="comment-avatar group-chat-avatar">✦</span><span class="inbox-row-copy"><strong>'+escaped(row.title)+'</strong><small>Private group · Open conversation</small></span><time>'+escaped(new Date(row.created_at).toLocaleDateString())+'</time></button>').join(""):'<p class="subcopy">No group chats yet. Start one and invite your people.</p>';
+}
+function openGroupChat(conversationId,title){
+ if(!currentUser){openAuthDialog();toast("Sign in to open group chats.");return}
+ activeGroupConversationId=conversationId;$("#group-thread-title").textContent=title||"Group chat";$("#group-thread-status").textContent="Loading your crew…";$("#group-thread-list").innerHTML="";$("#group-thread-dialog").showModal();loadGroupMessages();
+}
+async function loadGroupMessages(){
+ if(!currentUser||!activeGroupConversationId)return;
+ const host=$("#group-thread-list");
+ const result=await supabaseClient.from("group_conversation_messages").select("id,sender_id,body,created_at").eq("conversation_id",activeGroupConversationId).order("created_at",{ascending:true}).limit(150);
+ if(result.error){$("#group-thread-status").textContent="Group messages could not load. Please try again.";return}
+ const rows=result.data||[],ids=[...new Set(rows.map(row=>row.sender_id))];
+ const profiles=ids.length?await supabaseClient.from("profiles").select("id,username,display_name").in("id",ids):{data:[],error:null};
+ const names=new Map((profiles.data||[]).map(row=>[row.id,row.display_name||row.username||"TikNation member"]));
+ host.innerHTML=rows.length?rows.map(row=>'<article class="message-bubble '+(row.sender_id===currentUser.id?"mine":"theirs")+'"><small class="group-message-author">'+escaped(names.get(row.sender_id)||"TikNation member")+'</small><p>'+escaped(row.body)+'</p><small>'+escaped(new Date(row.created_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</small></article>').join(""):'<p class="subcopy">Your group is ready. Send the first message!</p>';
+ $("#group-thread-status").textContent="Private group · "+rows.length+" message"+(rows.length===1?"":"s");host.scrollTop=host.scrollHeight;
+}
+$("#messages-open")?.addEventListener("click",()=>loadGroupInbox());
+$("#group-chat-create")?.addEventListener("click",()=>{
+ if(!currentUser){openAuthDialog();toast("Sign in to start a group chat.");return}
+ $("#group-chat-dialog").showModal();
+});
+$("#group-chat-close")?.addEventListener("click",()=>$("#group-chat-dialog").close());
+$("#group-thread-close")?.addEventListener("click",()=>$("#group-thread-dialog").close());
+$("#group-inbox-list")?.addEventListener("click",event=>{
+ const row=event.target.closest("[data-open-group-chat]");if(!row)return;
+ $("#inbox-dialog").close();openGroupChat(row.dataset.openGroupChat,row.dataset.groupChatTitle);
+});
+$("#group-chat-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser||!supabaseClient)return;
+ const title=$("#group-chat-title").value.trim().slice(0,80);
+ const handles=[...new Set($("#group-chat-members").value.split(/[\s,;]+/).map(value=>value.trim().replace(/^@/,"").toLowerCase()).filter(Boolean))];
+ if(title.length<2||!handles.length){toast("Add a group name and at least one creator username.");return}
+ const button=$("#group-chat-submit");button.disabled=true;button.textContent="Creating…";
+ const lookups=await Promise.all(handles.map(username=>supabaseClient.from("profiles").select("id,username").ilike("username",username).limit(1).maybeSingle()));
+ const matched=lookups.map(item=>item.data).filter(Boolean);
+ const memberIds=[...new Set([currentUser.id,...matched.map(item=>item.id)])];
+ if(memberIds.length<2){button.disabled=false;button.textContent="Create group ↗";toast("No matching creator usernames were found. Check the usernames and try again.");return}
+ const created=await supabaseClient.from("group_conversations").insert({created_by:currentUser.id,title}).select("id,title").single();
+ if(created.error){button.disabled=false;button.textContent="Create group ↗";toast("The group chat could not be created.");return}
+ const joined=await supabaseClient.from("group_conversation_participants").insert(memberIds.map(user_id=>({conversation_id:created.data.id,user_id})));
+ button.disabled=false;button.textContent="Create group ↗";
+ if(joined.error){toast("The group was created, but its invitations could not be completed. Please try again.");return}
+ const missing=handles.filter(handle=>!matched.some(item=>String(item.username||"").toLowerCase()===handle));
+ $("#group-chat-dialog").close();$("#group-chat-form").reset();$("#inbox-dialog").close();
+ toast(missing.length?"Group created. Some usernames were not found: "+missing.map(name=>"@"+name).join(", "):"Your group chat is ready!");
+ openGroupChat(created.data.id,created.data.title);loadGroupInbox();
+});
+$("#group-message-form")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser||!activeGroupConversationId)return;
+ const field=$("#group-message-input"),button=$("#group-message-send"),body=field.value.trim();if(!body)return;
+ button.disabled=true;
+ const result=await supabaseClient.from("group_conversation_messages").insert({conversation_id:activeGroupConversationId,sender_id:currentUser.id,body});
+ button.disabled=false;
+ if(result.error){toast("Your group message could not be sent. Check that you're still a member.");return}
+ field.value="";await loadGroupMessages();toast("Group message sent.");
+});
