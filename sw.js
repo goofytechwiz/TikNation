@@ -1,11 +1,11 @@
-const CACHE = "tiknation-shell-v148";
+const CACHE = "tiknation-shell-v149";
 const CORE = [
   "./",
   "./index.html",
   "./safety-handbook.html",
   "./styles.css?v=20261216-bottom-nav-v2",
   "./magic-world.css?v=20261219-dreamboard-v1",
-  "./app.js?v=20261219-messaging-dreamboard-v1",
+  "./app.js?v=20261219-messaging-dreamboard-v2",
   "./supabase-config.js",
   "./vendor/supabase.js?v=20261213-global-name-fix",
   "./manifest.json",
