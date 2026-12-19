@@ -812,3 +812,64 @@ dialog{background:linear-gradient(145deg,#fff,#fff6fb 55%,#f0fbff)!important;bor
  #page-home>.home-hero .hero-art{min-height:118px}
  #page-home>.home-hero .hero-note{font-size:9px;bottom:7%;left:8%}
 }
+
+
+/* TikNation Dreamboard */
+.dreamboard-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:18px 0;padding:clamp(18px,3vw,28px);border:1px solid #fff;border-radius:24px;background:radial-gradient(circle at 88% 18%,#fff9 0 5%,transparent 28%),linear-gradient(115deg,#fff0f6,#f0edff 52%,#e6fbf4);box-shadow:0 14px 34px #75608f1c}
+.dreamboard-hero h2{margin:7px 0;color:#303653;font-size:clamp(1.25rem,3vw,1.8rem)}
+.dreamboard-hero p{max-width:620px;margin:0;color:#5e6680;line-height:1.55}
+.dreamboard-invite-button,.group-chat-create{flex:0 0 auto;border:1px solid #e6d7f4;border-radius:14px;padding:12px 16px;background:linear-gradient(110deg,#fff,#fff0f7 55%,#f1edff);color:#765b9b;font-weight:850;box-shadow:0 6px 18px #8f78b51c}
+.dreamboard-compose{margin:20px 0;padding:clamp(16px,3vw,24px);border:1px solid #fff;border-radius:22px;background:#fffdfd;box-shadow:0 10px 28px #75608f12}
+.dreamboard-section-heading,.dreamboard-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.dreamboard-section-heading h2,.dreamboard-feed-heading h2{margin:5px 0;color:#303653;font-size:1.3rem}
+.dreamboard-section-heading>span{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#f5eaff;color:#a77bc9;font-size:1.35rem}
+#dreamboard-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+#dreamboard-form label{grid-column:1/-1;margin-top:5px;color:#4a4c69;font-size:.8rem;font-weight:850}
+#dreamboard-form input,#dreamboard-form textarea,#dreamboard-form select{box-sizing:border-box;width:100%;min-width:0;padding:11px 12px;border:1px solid #e7dff0;border-radius:12px;background:#fff;color:#333951;font:inherit;font-size:.9rem}
+#dreamboard-title,#dreamboard-body,#dreamboard-link{grid-column:1/-1}
+#dreamboard-form textarea{resize:vertical;min-height:90px}
+#dreamboard-form input:focus,#dreamboard-form textarea:focus,#dreamboard-form select:focus{outline:2px solid #bca7eb;outline-offset:1px}
+.dreamboard-compose-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px}
+.dreamboard-compose-footer small{max-width:480px;color:#827a91;font-size:.72rem;line-height:1.45}
+.dreamboard-filters{display:flex;flex-wrap:wrap;gap:6px}
+.dreamboard-filters button{border:1px solid #e7dff0;border-radius:999px;padding:7px 10px;background:#fff;color:#726985;font-size:.72rem;font-weight:800}
+.dreamboard-filters button.is-active{border-color:#c4a9e8;background:#f4edff;color:#7656a3}
+.dreamboard-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dreamboard-post{min-width:0;padding:17px;border:1px solid #eee5f4;border-radius:18px;background:linear-gradient(145deg,#fff,#fff9fc 55%,#f7fffc);box-shadow:0 8px 20px #78618b0d}
+.dreamboard-post-top{display:flex;align-items:center;gap:8px}
+.dreamboard-post-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#ffe7f0,#e9e4ff);font-size:1rem}
+.dreamboard-post-category{color:#8b70a6;font-size:.67rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.dreamboard-post time{margin-left:auto;color:#9690a1;font-size:.7rem}
+.dreamboard-post h3{margin:13px 0 6px;color:#303653;font-size:1.04rem;overflow-wrap:anywhere}
+.dreamboard-post>p{margin:0;color:#59617a;font-size:.86rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.dreamboard-post-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;padding-top:12px;border-top:1px solid #f0e8f4}
+.dreamboard-post-footer>span{color:#8a8197;font-size:.72rem}
+.dreamboard-post-footer>div{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.dreamboard-post-link,.dreamboard-share,.dreamboard-delete{border:0;background:none;color:#8266ad;font-size:.73rem;font-weight:850;text-decoration:none}
+.dreamboard-delete{color:#ad657b}
+.dreamboard-empty{grid-column:1/-1;padding:30px 18px;border:1px dashed #d9c9e8;border-radius:18px;text-align:center;background:linear-gradient(130deg,#fff7fb,#f7f4ff,#f1fffa)}
+.dreamboard-empty>span{color:#b78bd2;font-size:1.8rem}
+.dreamboard-empty strong{display:block;margin:7px 0;color:#45425f}
+.dreamboard-empty p,.dreamboard-footnote{color:#817990;font-size:.8rem;line-height:1.5}
+.dreamboard-footnote{margin:16px 2px}
+.quick-links{grid-template-columns:repeat(5,minmax(0,1fr))}
+.inbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 7px;color:#75628c;font-size:.82rem}
+.group-inbox-toolbar{padding-top:16px;border-top:1px solid #f0e7f4}
+.group-chat-avatar{background:linear-gradient(135deg,#e8d8ff,#d9f5ed);color:#8965b5}
+.group-chat-form{display:grid;gap:9px;padding:16px}
+.group-chat-form label{margin-top:5px;color:#4b4b67;font-size:.82rem;font-weight:850}
+.group-chat-form input,.group-chat-form textarea{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #e7dff0;border-radius:12px;background:#fff;color:#343650;font:inherit}
+.group-chat-form small{color:#837991;font-size:.74rem;line-height:1.45}
+.group-message-author{display:block;margin-bottom:5px;color:#8466a7;font-size:.7rem;font-weight:850}
+#group-thread-dialog{max-width:560px}
+@media(max-width:650px){
+ .dreamboard-hero{align-items:flex-start;flex-direction:column}
+ .dreamboard-invite-button{width:100%}
+ .dreamboard-list{grid-template-columns:1fr}
+ .dreamboard-feed-heading{align-items:flex-start;flex-direction:column}
+ .dreamboard-filters{width:100%}
+ .dreamboard-compose-footer{align-items:stretch;flex-direction:column}
+ .dreamboard-compose-footer .primary-button{width:100%}
+ .quick-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.dreamboard-post,.dreamboard-invite-button{transition:none!important}}
