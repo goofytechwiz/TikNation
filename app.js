@@ -2710,15 +2710,16 @@ $("#group-chat-form")?.addEventListener("submit",async event=>{
  const matched=lookups.map(item=>item.data).filter(Boolean);
  const memberIds=[...new Set([currentUser.id,...matched.map(item=>item.id)])];
  if(memberIds.length<2){button.disabled=false;button.textContent="Create group ↗";toast("No matching creator usernames were found. Check the usernames and try again.");return}
- const created=await supabaseClient.from("group_conversations").insert({created_by:currentUser.id,title}).select("id,title").single();
+ const conversationId=crypto.randomUUID();
+ const created=await supabaseClient.from("group_conversations").insert({id:conversationId,created_by:currentUser.id,title});
  if(created.error){button.disabled=false;button.textContent="Create group ↗";toast("The group chat could not be created.");return}
- const joined=await supabaseClient.from("group_conversation_participants").insert(memberIds.map(user_id=>({conversation_id:created.data.id,user_id})));
+ const joined=await supabaseClient.from("group_conversation_participants").insert(memberIds.map(user_id=>({conversation_id:conversationId,user_id})));
  button.disabled=false;button.textContent="Create group ↗";
  if(joined.error){toast("The group was created, but its invitations could not be completed. Please try again.");return}
  const missing=handles.filter(handle=>!matched.some(item=>String(item.username||"").toLowerCase()===handle));
  $("#group-chat-dialog").close();$("#group-chat-form").reset();$("#inbox-dialog").close();
  toast(missing.length?"Group created. Some usernames were not found: "+missing.map(name=>"@"+name).join(", "):"Your group chat is ready!");
- openGroupChat(created.data.id,created.data.title);loadGroupInbox();
+ openGroupChat(conversationId,title);loadGroupInbox();
 });
 $("#group-message-form")?.addEventListener("submit",async event=>{
  event.preventDefault();if(!currentUser||!activeGroupConversationId)return;
