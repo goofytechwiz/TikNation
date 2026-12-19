@@ -2730,3 +2730,5 @@ $("#group-message-form")?.addEventListener("submit",async event=>{
  if(result.error){toast("Your group message could not be sent. Check that you're still a member.");return}
  field.value="";await loadGroupMessages();toast("Group message sent.");
 });
+
+if(new URLSearchParams(location.search).get("dreamboard")==="1"){go("dreamboard")}
