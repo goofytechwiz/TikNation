@@ -1057,7 +1057,24 @@
       <div><span class="eyebrow">YOUR CREATOR CONNECTIONS</span><h2 id="inbox-title">Your inbox</h2><p>Private conversations with creators.</p></div>
       <button type="button" class="dialog-close" id="inbox-close" aria-label="Close inbox">×</button>
     </div>
+    <div class="inbox-toolbar"><strong>Private chats</strong><button type="button" id="group-chat-create" class="group-chat-create">＋ New group</button></div>
     <div id="inbox-list" class="inbox-list" aria-live="polite"><p class="subcopy">Sign in to see your conversations.</p></div>
+    <div class="inbox-toolbar group-inbox-toolbar"><strong>Group chats</strong></div>
+    <div id="group-inbox-list" class="inbox-list" aria-live="polite"><p class="subcopy">Your group chats will appear here.</p></div>
+  </dialog>
+  <dialog id="group-chat-dialog" class="group-chat-dialog" aria-labelledby="group-chat-title-heading">
+    <div class="message-dialog-head"><div><span class="eyebrow">BRING YOUR PEOPLE TOGETHER</span><h2 id="group-chat-title-heading">Start a group chat</h2><p>Create a private space for your crew.</p></div><button type="button" class="dialog-close" id="group-chat-close" aria-label="Close group chat form">×</button></div>
+    <form id="group-chat-form" class="group-chat-form">
+      <label for="group-chat-title">Group name</label><input id="group-chat-title" maxlength="80" minlength="2" placeholder="The Dream Team ✨" required>
+      <label for="group-chat-members">Invite creator usernames</label><textarea id="group-chat-members" rows="3" placeholder="@creator1, @creator2" required></textarea>
+      <small>Use TikNation usernames separated by commas or spaces. Only matched accounts will be invited.</small>
+      <button type="submit" id="group-chat-submit" class="primary-button">Create group ↗</button>
+    </form>
+  </dialog>
+  <dialog id="group-thread-dialog" class="message-thread-dialog" aria-labelledby="group-thread-title">
+    <div class="message-dialog-head"><div><span class="eyebrow">YOUR PRIVATE CREW</span><h2 id="group-thread-title">Group chat</h2><p id="group-thread-status" role="status" aria-live="polite">Loading group…</p></div><button type="button" class="dialog-close" id="group-thread-close" aria-label="Close group chat">×</button></div>
+    <div id="group-thread-list" class="message-thread-list" aria-live="polite"></div>
+    <form id="group-message-form" class="message-form"><label for="group-message-input">Your message</label><div class="message-compose-row"><textarea id="group-message-input" maxlength="2000" rows="2" placeholder="Say hello to your crew…" required></textarea><button type="submit" class="primary-button" id="group-message-send">Send ↗</button></div><small>Group messages are visible only to conversation members.</small></form>
   </dialog>
   <dialog id="message-thread-dialog" class="message-thread-dialog" aria-labelledby="message-thread-title">
     <div class="message-dialog-head">
