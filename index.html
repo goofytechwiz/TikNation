@@ -53,6 +53,7 @@
           <button type="button" data-go="create"><span>✦</span> Create</button>
           <button type="button" data-go="discover"><span>⌕</span> Discover</button>
           <button type="button" data-go="community"><span>♡</span> Community</button>
+          <button type="button" data-go="dreamboard"><span>✧</span> Dreamboard</button>
           <button type="button" data-go="live"><span>◉</span> Live Worlds</button>
         </nav>
         <section class="explore-worlds-home" aria-labelledby="explore-worlds-title">
@@ -141,7 +142,29 @@
           </div>
         </details>
       </section>
-      <section class="page" id="page-discover">
+      
+      <section class="page" id="page-dreamboard">
+        <div class="page-intro"><p class="eyebrow">THE NATION'S COMMUNITY WALL</p><h1>The <span>Dreamboard.</span></h1><p class="subcopy">A bright place for announcements, invitations, events, creator spotlights, and conversations.</p></div>
+        <section class="dreamboard-hero">
+          <div><span class="eyebrow">✦ YOUR PEOPLE · YOUR MOMENTS · YOUR WORLD</span><h2>Pin a little magic to the Nation.</h2><p>Share something worth gathering around. Invite friends to join the board and keep the community connected.</p></div>
+          <button type="button" id="dreamboard-invite" class="dreamboard-invite-button">💌 Invite people ↗</button>
+        </section>
+        <section class="dreamboard-compose" aria-labelledby="dreamboard-compose-title">
+          <div class="dreamboard-section-heading"><div><span class="eyebrow">ADD YOUR SPARK</span><h2 id="dreamboard-compose-title">Post to the Dreamboard</h2></div><span>✧</span></div>
+          <form id="dreamboard-form">
+            <label for="dreamboard-category">What are you sharing?</label>
+            <select id="dreamboard-category"><option value="announcement">📣 Announcement</option><option value="event">🎉 Community event</option><option value="invitation">💌 Invitation</option><option value="spotlight">🌟 Creator spotlight</option><option value="discussion" selected>🗣️ Discussion</option></select>
+            <label for="dreamboard-title">Title</label><input id="dreamboard-title" maxlength="120" minlength="3" placeholder="Give your post a lovely headline…" required>
+            <label for="dreamboard-body">Your message</label><textarea id="dreamboard-body" maxlength="1800" rows="4" placeholder="What's happening in your corner of TikNation?" required></textarea>
+            <label for="dreamboard-link">Optional invitation or event link</label><input id="dreamboard-link" type="url" placeholder="https://…">
+            <div class="dreamboard-compose-footer"><small>Be welcoming. Never post private contact details or someone else's information without permission.</small><button type="submit" id="dreamboard-publish" class="primary-button">Post to the Dreamboard ↗</button></div>
+          </form>
+        </section>
+        <div class="dreamboard-feed-heading"><div><span class="eyebrow">FRESH FROM THE NATION</span><h2>What's happening?</h2></div><div id="dreamboard-filters" class="dreamboard-filters" role="group" aria-label="Filter Dreamboard posts"><button type="button" class="is-active" data-dreamboard-filter="all" aria-pressed="true">All</button><button type="button" data-dreamboard-filter="announcement" aria-pressed="false">News</button><button type="button" data-dreamboard-filter="event" aria-pressed="false">Events</button><button type="button" data-dreamboard-filter="invitation" aria-pressed="false">Invites</button><button type="button" data-dreamboard-filter="spotlight" aria-pressed="false">Spotlights</button></div></div>
+        <div id="dreamboard-list" class="dreamboard-list" aria-live="polite"><p class="subcopy">The Dreamboard is loading…</p></div>
+        <p class="dreamboard-footnote">✦ Public board posts are visible to everyone. Your private messages stay private.</p>
+      </section>
+<section class="page" id="page-discover">
         <div class="page-intro discover-intro"><p class="eyebrow">FOLLOW YOUR CURIOSITY</p><h1>Find your next <span>favorite.</span></h1><p class="subcopy">A little inspiration is waiting around every corner. Explore creations, meet new voices, and find your people.</p></div>
         <div class="discover-explore-panel">
           <label class="discover-search" for="discover-query"><span aria-hidden="true">⌕</span><input id="discover-query" type="search" placeholder="Search creators, creations, or ideas…" autocomplete="off"><kbd>EXPLORE</kbd></label>
