@@ -2666,6 +2666,7 @@ $("#dreamboard-invite")?.addEventListener("click",async()=>{
 
 // Private group messaging uses the existing member-only conversation tables.
 let activeGroupConversationId = null;
+let groupMessageChannel = null;
 async function loadGroupInbox(){
  const host=$("#group-inbox-list");if(!host)return;
  if(!currentUser||!supabaseClient){host.innerHTML='<p class="subcopy">Sign in to see your group chats.</p>';return}
@@ -2678,6 +2679,8 @@ async function loadGroupInbox(){
 function openGroupChat(conversationId,title){
  if(!currentUser){openAuthDialog();toast("Sign in to open group chats.");return}
  activeGroupConversationId=conversationId;$("#group-thread-title").textContent=title||"Group chat";$("#group-thread-status").textContent="Loading your crew…";$("#group-thread-list").innerHTML="";$("#group-thread-dialog").showModal();loadGroupMessages();
+ if(groupMessageChannel)supabaseClient.removeChannel(groupMessageChannel);
+ groupMessageChannel=supabaseClient.channel("group-chat-"+conversationId).on("postgres_changes",{event:"INSERT",schema:"public",table:"group_conversation_messages",filter:"conversation_id=eq."+conversationId},()=>loadGroupMessages()).subscribe();
 }
 async function loadGroupMessages(){
  if(!currentUser||!activeGroupConversationId)return;
@@ -2696,7 +2699,7 @@ $("#group-chat-create")?.addEventListener("click",()=>{
  $("#group-chat-dialog").showModal();
 });
 $("#group-chat-close")?.addEventListener("click",()=>$("#group-chat-dialog").close());
-$("#group-thread-close")?.addEventListener("click",()=>$("#group-thread-dialog").close());
+$("#group-thread-close")?.addEventListener("click",()=>{if(groupMessageChannel){supabaseClient.removeChannel(groupMessageChannel);groupMessageChannel=null}activeGroupConversationId=null;$("#group-thread-dialog").close()});
 $("#group-inbox-list")?.addEventListener("click",event=>{
  const row=event.target.closest("[data-open-group-chat]");if(!row)return;
  $("#inbox-dialog").close();openGroupChat(row.dataset.openGroupChat,row.dataset.groupChatTitle);
