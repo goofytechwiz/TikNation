@@ -2665,6 +2665,7 @@ $("#dreamboard-invite")?.addEventListener("click",async()=>{
 
 
 // Private group messaging uses the existing member-only conversation tables.
+let activeGroupConversationId = null;
 async function loadGroupInbox(){
  const host=$("#group-inbox-list");if(!host)return;
  if(!currentUser||!supabaseClient){host.innerHTML='<p class="subcopy">Sign in to see your group chats.</p>';return}
